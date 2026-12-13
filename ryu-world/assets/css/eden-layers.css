@@ -1,0 +1,723 @@
+/* =========================================================
+   龍の世界 / 悠久の楽園 ― 四つの層
+   =========================================================
+   入口：楽園の断面図 → 第四層から第一層へ登っていく。
+   色があるのは第四層だけ。上へ登るほど白と黒になる。
+   （層ごとの見え方は eden-layers.js が --w4 / --w3 / --w2 / --wd / --w1 で渡す）
+   ========================================================= */
+
+:root {
+    --w4: 0;
+    --w3: 0;
+    --w2: 0;
+    --wd: 0;
+    --w1: 0;
+    --wx: 1;        /* 入口（断面図）にいる度合い */
+    --line: rgba(242, 240, 234, 0.82);
+    --dim: rgba(242, 240, 234, 0.55);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+
+body.eden-layers {
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+
+/* ---------- 背景の景色 ---------- */
+
+#scenes {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.scene {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s linear;
+}
+
+.scene canvas {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(100vw, 133.333vh);
+    height: min(75vw, 100vh);
+    transform: translate(-50%, -50%);
+    display: block;
+    -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 55%, transparent 100%);
+    mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 55%, transparent 100%);
+}
+
+/* 第四層：扉の景色。灰の景色に、ゆっくり移ろう色の光を重ねる */
+#scene-gate {
+    opacity: calc(var(--w4) * 0.85);
+}
+
+.scene-hue {
+    position: absolute;
+    inset: -20%;
+    mix-blend-mode: color;
+    opacity: 0.55;
+    background:
+        radial-gradient(circle at 20% 30%, hsla(345, 70%, 62%, 0.9), transparent 42%),
+        radial-gradient(circle at 78% 26%, hsla(205, 75%, 60%, 0.9), transparent 44%),
+        radial-gradient(circle at 60% 78%, hsla(140, 55%, 55%, 0.85), transparent 42%),
+        radial-gradient(circle at 28% 80%, hsla(42, 85%, 60%, 0.85), transparent 40%),
+        radial-gradient(circle at 50% 50%, hsla(275, 55%, 62%, 0.8), transparent 50%);
+    animation: hue-drift 38s ease-in-out infinite alternate;
+}
+
+@keyframes hue-drift {
+    from { transform: translate(-3%, -2%) rotate(0deg); }
+    to   { transform: translate(3%, 2%) rotate(20deg); }
+}
+
+/* 第一層：龍の眠る間 */
+#scene-dragon {
+    opacity: calc(var(--w1) * 0.75);
+}
+
+#sky {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* 文字を読みやすくする、うすい闇（白い龍の間では、文字の通り道を濃く） */
+#veil {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg,
+            transparent 18%,
+            rgba(0, 0, 0, calc(0.25 + var(--w1) * 0.5)) 36%,
+            rgba(0, 0, 0, calc(0.25 + var(--w1) * 0.5)) 64%,
+            transparent 82%),
+        radial-gradient(ellipse 70% 80% at 50% 50%, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.7));
+    opacity: calc(1 - var(--wx) * 0.6);
+}
+
+/* 枠の中では、音楽のボタンは枠の側に出す */
+.in-eden-shell #music-toggle {
+    display: none;
+}
+
+main {
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ---------- 入口：断面図 ---------- */
+
+#cross {
+    min-height: 100vh;
+    padding: clamp(4.5rem, 10vh, 6rem) clamp(1.2rem, 5vw, 4rem) 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1rem, 3vh, 2rem);
+}
+
+.cross-head {
+    text-align: center;
+}
+
+.cross-head .en,
+.layer-head .en {
+    margin: 0 0 0.6rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.5em;
+    color: var(--dim);
+}
+
+.cross-head h1 {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 4.6vw, 2.8rem);
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+}
+
+.cross-head .lead {
+    margin: 1.1rem 0 0;
+    font-size: 0.86rem;
+    line-height: 2.1;
+    letter-spacing: 0.14em;
+    color: var(--dim);
+}
+
+.cross-body {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: stretch;
+    gap: clamp(1rem, 4vw, 3rem);
+}
+
+.cross-figure {
+    position: relative;
+    height: min(62vh, 560px);
+    aspect-ratio: 0.62;
+}
+
+#cross-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+}
+
+/* 層の名前：JSが各層の高さに合わせて top を決める */
+.cross-list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 14rem;
+}
+
+.cross-list li {
+    position: absolute;
+    left: 0;
+    transform: translateY(-50%);
+    white-space: nowrap;
+}
+
+.cross-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    color: inherit;
+    text-decoration: none;
+    padding: 0.25rem 0;
+    opacity: 0.62;
+    transition: opacity 0.3s, transform 0.3s;
+}
+
+.cross-list a::before {
+    content: "";
+    width: 1.6rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+    align-self: center;
+}
+
+.cross-list .num {
+    font-size: 0.72rem;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+}
+
+.cross-list .name {
+    font-size: 0.95rem;
+    letter-spacing: 0.18em;
+}
+
+.cross-list .is-door .name,
+.cross-list .is-door .num {
+    font-size: 0.72rem;
+}
+
+.cross-list a:hover,
+.cross-list a:focus-visible,
+.cross-list a.is-hot {
+    opacity: 1;
+    transform: translateX(4px);
+}
+
+.ascend {
+    margin-top: 0.5rem;
+    padding: 0.8rem 2.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.82rem;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+    background: rgba(0, 0, 0, 0.35);
+    transition: background 0.3s, border-color 0.3s;
+}
+
+.ascend::after {
+    content: "  ↓";
+    letter-spacing: 0;
+}
+
+.ascend:hover,
+.ascend:focus-visible {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 720px) {
+    .cross-body {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+    .cross-figure {
+        height: min(52vh, 440px);
+    }
+    .cross-list {
+        width: auto;
+    }
+    .cross-list li {
+        position: static;
+        transform: none;
+    }
+    .cross-list a::before {
+        width: 0.8rem;
+    }
+}
+
+
+/* ---------- 左端の小さな断面図 ---------- */
+
+#gauge {
+    position: fixed;
+    left: clamp(0.8rem, 2.4vw, 1.8rem);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    opacity: calc(1 - var(--wx));
+    pointer-events: none;
+    transition: opacity 0.3s;
+}
+
+body.is-climbing #gauge {
+    pointer-events: auto;
+}
+
+#gauge svg {
+    width: 34px;
+    height: auto;
+    overflow: visible;
+}
+
+#gauge .g-body {
+    fill: rgba(0, 0, 0, 0.55);
+}
+
+#gauge .g-edge {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.75);
+    stroke-width: 1;
+}
+
+#gauge .g-band {
+    fill: transparent;
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 0.6;
+    cursor: pointer;
+    transition: fill 0.3s;
+}
+
+#gauge .g-band.is-now {
+    fill: rgba(255, 255, 255, 0.22);
+}
+
+#gauge .g-band[data-layer="4"].is-now {
+    fill: rgba(200, 170, 255, 0.28);
+}
+
+#gauge .g-mark {
+    fill: #fff;
+}
+
+#gauge .g-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.66rem;
+    letter-spacing: 0.24em;
+    color: var(--dim);
+}
+
+#gauge .g-list li {
+    display: none;
+}
+
+#gauge .g-list li.is-now {
+    display: block;
+    color: #f2f0ea;
+}
+
+@media (max-width: 720px) {
+    #gauge .g-list { display: none; }
+    #gauge svg { width: 24px; }
+}
+
+
+/* ---------- 層 ---------- */
+
+.layer {
+    min-height: 150vh;
+    padding: 30vh clamp(1.4rem, 8vw, 6rem) 20vh clamp(4rem, 12vw, 9rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3.2rem;
+    text-align: center;
+}
+
+.layer.is-door {
+    min-height: 110vh;
+}
+
+.layer-head .num {
+    margin: 0 0 1rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.5em;
+    text-indent: 0.5em;
+    color: var(--dim);
+}
+
+.layer-head h2 {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    letter-spacing: 0.36em;
+    text-indent: 0.36em;
+}
+
+.layer-head .sub {
+    margin: 0.8rem 0 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.3em;
+}
+
+.layer-head .en {
+    margin-top: 1.1rem;
+}
+
+.lines {
+    max-width: 30rem;
+}
+
+.lines p {
+    margin: 0 0 2.4rem;
+    font-size: 0.92rem;
+    line-height: 2.2;
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 18px rgba(0, 0, 0, 0.9);
+}
+
+.lines p:last-child {
+    margin-bottom: 0;
+}
+
+.lines .voice {
+    margin-top: 3rem;
+    font-size: 1rem;
+    line-height: 2.4;
+}
+
+/* 一文ずつ浮かび上がる */
+.has-reveal .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 1.4s ease, transform 1.4s ease;
+}
+
+.has-reveal .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* 場所への道しるべ */
+.places {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.place {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 11rem;
+    padding: 1rem 1.6rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.45);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.3s, border-color 0.3s;
+}
+
+.place:hover,
+.place:focus-visible {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.75);
+}
+
+.place-name {
+    font-size: 0.92rem;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+}
+
+.place-en {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+}
+
+
+/* ---------- 第三層：七つの天界 ---------- */
+
+.heavens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+}
+
+.heavens li {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 1.4rem;
+    width: calc(13rem + var(--i, 0) * 1.6rem);
+    padding: 0.7rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.heavens li:last-child {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.h-num {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--dim);
+}
+
+.h-name {
+    font-size: 1rem;
+    letter-spacing: 0.3em;
+}
+
+.dominions .dom-title {
+    margin: 0 0 1.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.4em;
+    color: var(--dim);
+}
+
+.dominions ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 1.8rem;
+    max-width: 34rem;
+}
+
+.dominions li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.88rem;
+    letter-spacing: 0.16em;
+}
+
+.dominions small {
+    font-size: 0.64rem;
+    color: var(--dim);
+    letter-spacing: 0.3em;
+}
+
+.ekamata {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+    max-width: 46rem;
+    text-align: left;
+}
+
+.ekamata > img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 0 30px rgba(255, 240, 200, 0.12));
+}
+
+.ekamata .lilin {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1.4rem;
+    order: 3;
+}
+
+.ekamata .lilin img {
+    height: clamp(42px, 7vw, 70px);
+    width: auto;
+    opacity: 0.85;
+}
+
+.ekamata figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.fig-en {
+    font-size: 0.62rem;
+    letter-spacing: 0.4em;
+    color: var(--dim);
+}
+
+.fig-name {
+    font-size: 1.2rem;
+    letter-spacing: 0.3em;
+}
+
+.fig-text {
+    font-size: 0.84rem;
+    line-height: 2.1;
+    letter-spacing: 0.1em;
+}
+
+@media (max-width: 720px) {
+    .ekamata {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    .ekamata figcaption { align-items: center; }
+}
+
+
+/* ---------- 第二層：二本の樹 ---------- */
+
+.trees {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 6vw, 5rem);
+}
+
+.tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    color: inherit;
+    text-decoration: none;
+}
+
+.tree img {
+    height: min(52vh, 440px);
+    width: auto;
+    transition: filter 0.4s, transform 0.6s;
+}
+
+.tree:hover img,
+.tree:focus-visible img {
+    filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.25));
+    transform: translateY(-4px);
+}
+
+.tree-name {
+    font-size: 1rem;
+    letter-spacing: 0.36em;
+    text-indent: 0.36em;
+}
+
+.tree-text {
+    font-size: 0.78rem;
+    line-height: 2;
+    letter-spacing: 0.1em;
+    color: var(--dim);
+}
+
+@media (max-width: 720px) {
+    .tree img { height: 34vh; }
+    .tree-text { font-size: 0.72rem; }
+}
+
+
+/* ---------- 大樹の扉：十のセフィロト ---------- */
+
+.sephirot {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, auto);
+    gap: 0.9rem 1.6rem;
+    font-size: 0.86rem;
+    letter-spacing: 0.2em;
+}
+
+.sephirot li {
+    padding: 0.4rem 0.2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 720px) {
+    .sephirot { grid-template-columns: repeat(2, auto); }
+}
+
+
+/* ---------- 第一層の終わり ---------- */
+
+.to-top {
+    color: var(--dim);
+    font-size: 0.74rem;
+    letter-spacing: 0.3em;
+    text-decoration: none;
+}
+
+.to-top::before {
+    content: "↑ ";
+}
+
+.to-top:hover {
+    color: #fff;
+}
+
+.credit {
+    margin: 2rem 0 0;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    color: rgba(242, 240, 234, 0.4);
+}
+
+/* スマホ：文字が画面いっぱいに広がるので、龍の間の闇も全体に */
+@media (max-width: 720px) {
+    #veil {
+        background:
+            linear-gradient(rgba(0, 0, 0, calc(0.2 + var(--w1) * 0.5)), rgba(0, 0, 0, calc(0.2 + var(--w1) * 0.5))),
+            radial-gradient(ellipse 70% 80% at 50% 50%, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0.7));
+    }
+    .layer {
+        padding-left: 3.2rem;
+        padding-right: 1.2rem;
+    }
+}

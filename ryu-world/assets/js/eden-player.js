@@ -469,6 +469,28 @@
             this.running = false;
         }
 
+        /* 止めたところから続ける（緑の旗はもう一度押さない） */
+        resume() {
+
+            if (this.running) return;
+
+            this.running = true;
+            this.lastStep = performance.now();
+
+            const loop = (now) => {
+                if (!this.running) return;
+                if (now - this.lastStep >= this.frameTime - 1) {
+                    this.lastStep = now;
+                    this.step();
+                    this.render();
+                }
+                requestAnimationFrame(loop);
+            };
+
+            requestAnimationFrame(loop);
+
+        }
+
         hats(t, opcode, broadcastName) {
 
             const out = [];
