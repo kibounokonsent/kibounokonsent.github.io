@@ -4,3 +4,6 @@ index.html をブラウザで開くと遊べます。
 （音が鳴らないときは、フォルダごとローカルサーバーで開いてください）
 
 体験版は、向日葵畑に着いたところまでです。
+
+効果音：効果音ラボ / Casper's Sidekick（www.casper.tw/sound-effects）
+Powered by Stability AI
