@@ -3183,11 +3183,14 @@ function buildMountain(pal,big){big=big||1;
 }
 // ---- 地平線へ向かって小さく、密に、霞んでいくひまわり畑 ----
 function fieldRows(x,w,d0,d1,seed,set){set=set||SUNFL;const R=seeded(seed);const dead=set===WILT;
-  for(let d=d0;d<d1;d+=.012+.04*d*d){const y=HZ+(GROUND-6-HZ)*Math.pow(d,1.55),sc=.035+.4*Math.pow(d,1.35);
-    x.fillStyle=dead?(d<.3?'#4e4630':'#352e1e'):(d<.3?'#3e4a22':'#1f2a12');x.fillRect(0,y-4-sc*(dead?40:70),w,GROUND-y+sc*(dead?40:70)+6);
-    if(sc<.08){for(let px=R()*4;px<w;px+=2.5+sc*30){x.fillStyle=dead?(R()<.7?'#6a5232':'#4a3820'):(R()<.7?'#e9b52e':'#a8781a');const r=1+sc*16;x.beginPath();x.arc(px,y-sc*120+R()*2,r,0,7);x.fill()}}
-    else if(dead)for(let px=-20+R()*sc*60;px<w+20;px+=sc*(60+R()*50))sprSk(x,set[Math.floor(R()*4)],px,y+R()*4,sc*(.9+R()*.2),R()<.5);
-    else for(let px=-20+R()*sc*40;px<w+20;px+=sc*(38+R()*34))drawLush(x,Math.floor(R()*12),px,y+R()*4,180*sc*(.88+R()*.24),R()<.5)}}
+  // 畑のうねり：ゆるい起伏（奥ほど小さく見える）、背丈の波、ところどころ花のまばらな場所。同じ景色がずっと続かないように
+  const hill=(px,sc)=>sc*(60*Math.sin(px*.0017+1.3)+32*Math.sin(px*.0043+4.1)+10*Math.sin(px*.011+.7)),tall=px=>.8+.32*(.5+.5*Math.sin(px*.0039+2.2)*Math.sin(px*.0013+.4)),
+    gap=px=>{const v=Math.sin(px*.0029+5.1)*Math.sin(px*.00087+1.7);return v>.42?Math.min(1,(v-.42)*3.5):0};
+  for(let d=d0;d<d1;d+=.012+.04*d*d){const y=HZ+(GROUND-6-HZ)*Math.pow(d,1.55),sc=.035+.4*Math.pow(d,1.35),th=sc*(dead?40:70);
+    x.fillStyle=dead?(d<.3?'#4e4630':'#352e1e'):(d<.3?'#3e4a22':'#1f2a12');x.beginPath();x.moveTo(-4,GROUND+6);for(let px=-4;px<=w+8;px+=8)x.lineTo(px,y-4-th*(.55+.45*tall(px))-hill(px,sc));x.lineTo(w+8,GROUND+6);x.closePath();x.fill();
+    if(sc<.08){for(let px=R()*4;px<w;px+=2.5+sc*30){const g=gap(px),r0=R(),r1=R();if(g>0&&r1<g*.8)continue;x.fillStyle=dead?(r0<.7?'#6a5232':'#4a3820'):(r0<.7?'#e9b52e':'#a8781a');const r=1+sc*16;x.beginPath();x.arc(px,y-sc*120*tall(px)-hill(px,sc)+R()*2,r,0,7);x.fill()}}
+    else if(dead)for(let px=-20+R()*sc*60;px<w+20;px+=sc*(60+R()*50)){const id=set[Math.floor(R()*4)],yy=y+R()*4-hill(px,sc),k=sc*(.9+R()*.2)*tall(px),fl=R()<.5;if(R()<gap(px)*.8)continue;sprSk(x,id,px,yy,k,fl)}
+    else for(let px=-20+R()*sc*40;px<w+20;px+=sc*(38+R()*34)){const v=Math.floor(R()*12),yy=y+R()*4-hill(px,sc),hh=180*sc*(.88+R()*.24)*tall(px),fl=R()<.5;if(R()<gap(px)*.85)continue;drawLush(x,v,px,yy,hh,fl)}}}
 function mkClouds(pal){return mkStrip(W*1.6,HZ+40,5,(x,w,h)=>{const R=seeded(97);const sx=w*.42,sy=HZ-34;
   for(let i=0;i<420;i++){const cx=R()*w,cy=30+Math.pow(R(),1.3)*(h-120),r=16+R()*52*(1-cy/h*.5);
     const dx=(cx-sx)/w,dy=(cy-sy)/h,dist=Math.min(1,Math.hypot(dx*1.2,dy*1.6));
@@ -3505,8 +3508,9 @@ function thHit1(p,hb,TH){if(TH.cut||!thActive(TH)||p.hitSet.has('th'+TH.x))retur
   for(let i=0;i<10;i++)part({x:TH.x+rnd(-18,26),y:GROUND-rnd(10,64),vx:p.face*rnd(60,220)+rnd(-40,40),vy:rnd(-220,-60),life:rnd(.8,1.6),size:rnd(2.5,4.5),color:['#2e5a30','#1f3d22','#3a6a3a','#28472a'][Math.random()*4|0],type:'petal',g:260,drag:.8});
   if(TH.hp<=0){TH.cut=true;TH.fall={t:0,dir:p.face||1};SFX.bigcut&&SFX.bigcut();for(let i=0;i<22;i++)part({x:TH.x+rnd(-20,30),y:GROUND-rnd(6,70),vx:p.face*rnd(80,300),vy:rnd(-300,-80),life:rnd(1,2),size:rnd(3,5),color:['#2e5a30','#1f3d22','#3a6a3a','#28472a'][Math.random()*4|0],type:'petal',g:260,drag:.7});if(hint&&hint.indexOf('茂み')>=0){hint='';hintT=0}}}
 // 足もとの高さ：倒木と丸太橋の上は少し高くなる（なだらかに乗り、なだらかに降りる）
-const F1BUMPS=[{x0:2430,x1:2532,h:23,r:16},{x0:1784,x1:1946,h:13,r:22},{x0:3572,x1:3668,h:20,r:16},{x0:4930,x1:5032,h:23,r:16},{x0:9152,x1:9250,h:23,r:16}];
-function floorAt(x){if(x>SUN_T||zoneSun()||zoneRub()||zoneHill()||zonePine()||zoneSea()||zoneRuin()||zoneSky())return GROUND;let h=0;for(const b of F1BUMPS){if(x<b.x0-b.r||x>b.x1+b.r)continue;const k=x<b.x0?1-(b.x0-x)/b.r:x>b.x1?1-(x-b.x1)/b.r:1;h=Math.max(h,b.h*k*k*(3-2*k))}return GROUND-h}
+const F1BUMPS=[{x0:2430,x1:2532,h:23,r:16},{x0:1784,x1:1946,h:13,r:22},{x0:3572,x1:3668,h:20,r:16},{x0:5040,x1:5142,h:23,r:16},{x0:9152,x1:9250,h:23,r:16}];
+// 天使との戦いの最中は、丸太があってもその上には乗らない（足場が変わると戦いにくい）
+function floorAt(x){if(x>SUN_T||zoneSun()||zoneRub()||zoneHill()||zonePine()||zoneSea()||zoneRuin()||zoneSky()||waveOn)return GROUND;let h=0;for(const b of F1BUMPS){if(x<b.x0-b.r||x>b.x1+b.r)continue;const k=x<b.x0?1-(b.x0-x)/b.r:x>b.x1?1-(x-b.x1)/b.r:1;h=Math.max(h,b.h*k*k*(3-2*k))}return GROUND-h}
 function f1Tick(dt){if(!pl)return;const inF=!zoneSun()&&!zoneRub()&&!zoneHill()&&!zonePine()&&!zoneSea()&&!zoneRuin()&&!zoneSky()&&!(arena||boss&&!boss.gone);
   if(CAPT){CAPT.life-=dt;if(CAPT.life<=0)CAPT=null}if(!inF)return;
   // 見る場所（天使のあとの森でも、戦っていなければ見られる）
@@ -3678,7 +3682,7 @@ function drawFgFauna(c,swy){if(!pl||!c||flags.after)return;const dt=clamp(T-FGFt
       x=a.u-sx;const ay=yB+4+a.y+swy*.3;offBlur('fgr',x-90,ay-110,180,120,'blur(2.2px) brightness(.3) saturate(.8) sepia(.35)',()=>drawRabbit({x,y:ay,sc:.72,f:a.f,hp:a.st==='run'?a.hp:0,ear:a.ear,nose:a.nose}))}
     else{if(a.st==='idle'){a.peck=Math.max(0,Math.sin(a.t*2.6+a.ph))**10;if(Math.abs(d)<150&&mode==='play'){a.st='fly';a.t=0;a.f=d>0?-1:1;a.vx=a.f*rnd(160,220);a.vy=-rnd(120,170)}}
       else{a.vy=Math.max(-200,a.vy-dt*40);a.u+=a.vx*dt;a.y+=a.vy*dt}
-      x=a.u-sx;const ky=yB-20+a.y+swy*.3;offBlur('fgk',x-70,ky-80,140,110,'blur(1px)',()=>{ctx.translate(x,ky);ctx.scale(2.3,2.3);drawKotori({x:0,by:0,y:0,f:a.f,st:a.st,t:a.t,ph:a.ph,peck:a.peck||0,flt:'brightness(.45) saturate(.3) sepia(.2)'})})}
+      x=a.u-sx;const ky=yB+6+a.y+swy*.3;offBlur('fgk',x-70,ky-80,140,110,'blur(1px)',()=>{ctx.translate(x,ky);ctx.scale(2.3,2.3);drawKotori({x:0,by:0,y:0,f:a.f,st:a.st,t:a.t,ph:a.ph,peck:a.peck||0,flt:'brightness(.34) saturate(.2) sepia(.4)'})})}
     // 足もとの手前に草をかぶせて、地面に立っているように見せる
     if(a.gk>.01){ctx.save();ctx.globalAlpha*=a.gk;ctx.drawImage(gb.front,gx-gb.w/2,yB-gb.top,gb.w,gb.h);ctx.restore()}}}
 function gc0(){return pal().near.split(',').map(v=>Math.round(+v*.42)).join(',')}
@@ -4458,7 +4462,15 @@ function buildSunZone(){
   const sw=p=>SZ*p+W+80,pf=PAL.field;
   LAY.clouds=mkClouds(pf);LAY.sclouds=mkSunsetClouds();
   LAY.sTree=mkStrip(sw(.04),GROUND,1,(x,w)=>{const R=seeded(33);for(let px=0;px<w;px+=4+R()*18){if(R()<.18)continue;const id=TREES[Math.floor(R()*5)];sprSk(x,id,px,HZ+2,.045+R()*.05,R()<.5)}
-    for(let px=0;px<w;px+=220+R()*420){for(let j=0;j<3+R()*6;j++)sprSk(x,TREES[Math.floor(R()*5)],px+j*14,HZ+2,.08+R()*.05,R()<.5)}tint(x,w,GROUND,'84,58,84',.82)});
+    for(let px=0;px<w;px+=220+R()*420){for(let j=0;j<3+R()*6;j++)sprSk(x,TREES[Math.floor(R()*5)],px+j*14,HZ+2,.08+R()*.05,R()<.5)}
+    // 地平線の目印：遠くの農家（切妻屋根と煙突、横に納屋）と、井戸の風車（羽根車と尾）。逆光の影として、霞の色で沈める
+    const farm=(fx,k)=>{const b=HZ+2;x.fillStyle='#000';x.beginPath();x.moveTo(fx-14*k,b);x.lineTo(fx-14*k,b-9*k);x.lineTo(fx-2*k,b-17*k);x.lineTo(fx+10*k,b-9*k);x.lineTo(fx+10*k,b);x.closePath();x.fill();x.fillRect(fx+4*k,b-19*k,2.2*k,6*k);
+      x.beginPath();x.moveTo(fx+10*k,b);x.lineTo(fx+10*k,b-7*k);x.lineTo(fx+17*k,b-11*k);x.lineTo(fx+26*k,b-7*k);x.lineTo(fx+26*k,b);x.closePath();x.fill()};
+    const mill=(mx,k)=>{const b=HZ+2,top=b-34*k;x.fillStyle='#000';x.beginPath();x.moveTo(mx-5*k,b);x.lineTo(mx-.8*k,top);x.lineTo(mx+.8*k,top);x.lineTo(mx+5*k,b);x.lineTo(mx+3.6*k,b);x.lineTo(mx,top+6*k);x.lineTo(mx-3.6*k,b);x.closePath();x.fill();
+      for(let i=0;i<9;i++){const an=i/9*Math.PI*2;x.save();x.translate(mx,top);x.rotate(an);x.beginPath();x.moveTo(-.3*k,1*k);x.lineTo(-.7*k,6*k);x.lineTo(.7*k,6*k);x.lineTo(.3*k,1*k);x.fill();x.restore()}
+      x.beginPath();x.moveTo(mx,top-.8*k);x.lineTo(mx+11*k,top-2.5*k);x.lineTo(mx+11*k,top+2.5*k);x.lineTo(mx,top+.8*k);x.fill()};
+    for(let px=w*.18;px<w;px+=w*.42){farm(px,1.7);mill(px+70,.75);if(px+620<w)farm(px+620,1.2)}
+    tint(x,w,GROUND,'84,58,84',.82)});
   const rows=[['s1',0,.28,.1,1.3,.38],['s2',.28,.52,.22,.9,.22],['s3',.52,.76,.42,.6,.1],['s4',.76,.93,.7,.3,.04]];
   // 咲いている畑と、輪廻のあとの枯れた畑（同じ並びで作り、あとで入れ替える）
   // 畑の奥にぽつんと立つ大きな木（いただいた木の絵を逆光のシルエットにし、太陽側の縁だけ明るく）
@@ -4543,12 +4555,19 @@ function wstrip(k,par,z0,y,amp){SWAYA=(amp||0)*(1-OMEN*.88);SWAYG=.25*Math.max(0
 function drawSunBG(){
   OMEN=rinneOmen();drawSky();const p=pal();
   strip(LAY.sTree,.04,SUN_X,0);haze(HZ-30,HZ+20,p.haze,.45);
-  wstrip('s1',.1,SUN_X,0,.006);fogBand(HZ-70,.35,5,.06);
+  wstrip('s1',.1,SUN_X,0,.006);fogBand(HZ-70,.35,5,.06);if(wiltK<.5)drawFarFlock();
   wstrip('s2',.22,SUN_X,0,.012);
   if(boss&&boss.type==='rinne'&&boss.far){const b=boss;ctx.save();ctx.translate(W*.62,b.fy);ctx.scale(b.fs,b.fs);ctx.globalAlpha=.8;drawRinneBody({...b,x:0,y:0},.8,0);ctx.restore();haze(HZ-40,GROUND,pal().haze,.0)}
   wstrip('s3',.42,SUN_X,0,.02);fogBand(GROUND-150,.18,10,.3);
   wstrip('s4',.7,SUN_X,0,.03);
+  drawWindWaves();
 }
+// 風の波：風が畑を渡るとき、葉が裏返って明るい帯が奥から手前へ、横へと流れていく（実際の麦畑・ひまわり畑で見える光の波）
+const WW=[{x:0,v:70,w:260,a:.07,ph:0},{x:500,v:55,w:340,a:.05,ph:2},{x:900,v:85,w:200,a:.06,ph:4}];
+function drawWindWaves(){if(wiltK>.6)return;const p=pal(),k=(1-wiltK)*(1-OMEN*.9);if(k<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const o of WW){const span=W+o.w*2+400,x=((o.x+T*o.v)%span+span)%span-o.w-200,g=.6+.4*Math.sin(T*.4+o.ph);
+    for(const [y0,y1,f] of [[HZ+4,HZ+60,.5],[HZ+40,GROUND-80,1],[GROUND-110,GROUND-10,.8]]){const yc=(y0+y1)/2,hh=(y1-y0)/2,xs=x+(yc-HZ)*.35;const gr=ctx.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'rgba('+p.sun+','+(o.a*g*f*k)+')');gr.addColorStop(1,'rgba('+p.sun+',0)');
+      ctx.save();ctx.translate(xs,yc);ctx.scale(o.w*(.5+.5*f),hh);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,1,0,7);ctx.fill();ctx.restore()}}ctx.restore()}
 // 地面と、すぐ後ろの木々・揺れるひまわり
 const NEAR=(()=>{const R=seeded(81);const a=[];for(let x=SUN_X-60;x<LEN+60;x+=22+R()*26)a.push({x,i:Math.floor(R()*4),sc:.46+R()*.1,ph:R()*6,lean:(R()-.5)*.14,fl:R()<.5});return a})();
 const BUSH=(()=>{const R=seeded(87);const a=[];for(let x=380;x<SUN_X-120;x+=170+R()*110){const pine=R()<.9;if(x>1600&&x<2160){R();R();R();R();continue}/* 川のまわりには木を置かない */a.push({x,pine,id:pine?PINES[Math.floor(R()*4)]:TREES[Math.floor(R()*5)],sc:pine?.3+R()*.12:.45+R()*.15,sy:pine?2.4:1,fl:R()<.5,lift:pine&&R()<.6?.2+R()*.6:0})}return a.sort((p,q)=>p.sc-q.sc)})();
@@ -4612,8 +4631,19 @@ function drawGround(){
 function drawFrontGround(){if(zoneSky())return;const sun=zoneSun(),ru=zoneRuin(),rub=zoneRub(),hill=zoneHill();const G=ru?LAY.ruin&&LAY.ruin.fgnd:hill?LAY.hill&&LAY.hill.fgnd:rub?LAY.rub&&LAY.rub.fgnd:sun?LAY.sFgnd:mtL()&&mtL().fgnd,z0=ru?RX0:hill?HX0:rub?RUB_X:sun?SUN_X:mz0();if(!G)return;
   const x0=cam.x-60,x1=cam.x+W+60;bandImg(G,z0,GROUND+5-FG_LIP,Math.max(x0,z0),Math.min(x1,z0+G.width),[dipCut()]);
   if(sun&&!rub&&wiltK>0){ctx.save();ctx.globalAlpha=wiltK*.45;ctx.fillStyle='#1a1610';ctx.fillRect(x0,GROUND+5,x1-x0,H);ctx.restore()}}
+// 花をかき分けて進む：ブレニアックが通ると、膝まわりの花が左右へ押し倒され、通り過ぎるとゆっくり起き上がる（道は作らない）
+const KPART=new Map(),PBIN=6;let PARTt=0;
+function partTick(){const dt=clamp(T-PARTt,0,.05);PARTt=T;if(!pl)return;const mv=Math.min(1,Math.abs(pl.vx||0)/120);
+  for(const [i,o] of KPART){o.p=Math.max(0,o.p-dt*(.55+.6*o.p));if(o.p<=0)KPART.delete(i)}
+  const c=Math.floor(pl.x/PBIN);for(let i=c-9;i<=c+9;i++){const bx=(i+.5)*PBIN,d=bx-pl.x,ad=Math.abs(d),t=clamp(1-ad/50,0,1)*(.55+.45*mv);if(t<=0)continue;let o=KPART.get(i);if(!o){o={p:0,dir:Math.sign(d)||1};KPART.set(i,o)}if(t>o.p){o.p=o.p+(t-o.p)*Math.min(1,dt*10);if(ad>4)o.dir=Math.sign(d)}}}
+function drawKneeParted(G,x0,x1){const Y=GROUND-58,base=G.height-10,sx0=x=>clamp(Math.floor(x-SUN_X),0,G.width-1);let run=x0;
+  const flush=(a,b)=>{if(b<=a)return;const s0=sx0(a),wd=Math.min(G.width-s0,Math.ceil(b-a)+1);if(wd>0)ctx.drawImage(G,s0,0,wd,G.height,SUN_X+s0,Y,wd,G.height)};
+  const keys=[...KPART.keys()].sort((a,b)=>a-b);for(const i of keys){const o=KPART.get(i),bx=i*PBIN;if(bx+PBIN<x0||bx>x1||o.p<.02)continue;flush(run,bx);
+    // 根元を軸に、ブレニアックから離れる向きへ倒す（上ほど大きく横へずれる）。倒れたぶん少し低くなる
+    const s0=sx0(bx),sk=-o.dir*o.p*.9,sq=1-.18*o.p;ctx.save();ctx.translate(bx,Y+base);ctx.transform(1,0,sk,sq,0,0);ctx.drawImage(G,s0,0,PBIN+1,G.height,0,-base,PBIN+1,G.height);ctx.restore();run=bx+PBIN}
+  flush(run,x1)}
 function drawFrontGrass(){if(zoneSky())return;const sun=zoneSun();
-  if(sun&&LAY.sKnee){const x0=cam.x-60,x1=cam.x+W+60;for(const [k,a] of [['sKnee',1-wiltK*wiltK],['sKneew',Math.sqrt(wiltK)]]){if(a<=0)continue;const G=LAY[k],sx=clamp(Math.floor(x0-SUN_X),0,G.width-1),wd=Math.min(G.width-sx,x1-x0);ctx.save();ctx.globalAlpha=a;ctx.drawImage(G,sx,0,wd,G.height,SUN_X+sx,GROUND-58,wd,G.height);ctx.restore()}}const rub=zoneRub(),hill=zoneHill();const G=zoneRuin()?null:hill?LAY.hill&&LAY.hill.grassF:rub?LAY.rub&&LAY.rub.grassF:sun?LAY.sGrassF:mtL()&&mtL().grassF,z0=hill?HX0:rub?RUB_X:sun?SUN_X:mz0();if(!G)return;
+  if(sun&&LAY.sKnee){const x0=cam.x-60,x1=cam.x+W+60;partTick();for(const [k,a] of [['sKnee',1-wiltK*wiltK],['sKneew',Math.sqrt(wiltK)]]){if(a<=0)continue;const G=LAY[k];ctx.save();ctx.globalAlpha=a;drawKneeParted(G,x0,x1);ctx.restore()}}const rub=zoneRub(),hill=zoneHill();const G=zoneRuin()?null:hill?LAY.hill&&LAY.hill.grassF:rub?LAY.rub&&LAY.rub.grassF:sun?LAY.sGrassF:mtL()&&mtL().grassF,z0=hill?HX0:rub?RUB_X:sun?SUN_X:mz0();if(!G)return;
   const x0=cam.x-60,x1=cam.x+W+60;bandImg(G,z0,GROUND-50,Math.max(x0,z0),Math.min(x1,z0+G.width),[dipCut()])}
 // 前景：地表の霧、真っ黒な手前の草木、光の中の塵
 let fgFade=1;
