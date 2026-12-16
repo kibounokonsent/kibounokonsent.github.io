@@ -1,9 +1,14 @@
 ブレニアック　体験版
 
+原作：nekopika
+制作：コンセント
+
 index.html をブラウザで開くと遊べます。
 （音が鳴らないときは、フォルダごとローカルサーバーで開いてください）
 
 体験版は、向日葵畑に着いたところまでです。
 
+エンディング曲：山本リョーマ「Sunflowers life」
 効果音：効果音ラボ / Casper's Sidekick（www.casper.tw/sound-effects）
 Powered by Stability AI
+制作ツール：Claude Opus 5.5（Anthropic）
