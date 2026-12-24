@@ -230,6 +230,10 @@ textarea.txt { resize: vertical; line-height: 1.8; font-family: var(--font-read)
 .intro-must { margin: 0 0 6px; padding: 12px 16px; border-radius: 14px; font-size: 14px; background: linear-gradient(180deg, rgba(120, 176, 96, .28), rgba(120, 176, 96, .13)); }
 /* 絵は、長押しや右クリック、ドラッグで保存できないように */
 img, svg, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; } img { pointer-events: none; } .cm-book, .cm-th, .cm-set { -webkit-user-select: none; user-select: none; }
+/* とくべつな演出の相談 */
+.wish { margin: 12px 0 0; padding: 14px 16px 13px; border-radius: 14px; font-size: 14px; line-height: 1.75; background: linear-gradient(180deg, rgba(110, 100, 200, .24), rgba(110, 100, 200, .1)); }
+.wish b { display: block; font: 700 17px/1.5 var(--font-display); color: #3a2a6a; } .wish p { margin: 2px 0 0; }
+.wish ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0; padding: 0; list-style: none; } .wish li { padding: 5px 13px; border-radius: 99px; font-size: 13px; color: #33255c; background: linear-gradient(180deg, #fffdfa, #e4def6); box-shadow: 0 1px 3px rgba(60, 46, 120, .28); }
 /* 表紙づくりの道具（js/cover-parts.js）を、用紙の色に合わせる */
 .desk .cm-tabs { border-bottom: 0; gap: 6px; } .desk .cm-tab { border: 0; border-radius: 99px; padding: 7px 15px; color: var(--ink); background: linear-gradient(180deg, #fffdf6, #eadcbd); box-shadow: 0 1px 3px rgba(90, 66, 30, .34); } .desk .cm-tab.on, .desk .cm-chip.on { background: linear-gradient(180deg, #4a5ab4, #27337a); color: #fff; }
 .desk .cm-chip { border: 0; padding: 6px 13px; color: var(--ink); background: linear-gradient(180deg, #fffdf6, #eadcbd); box-shadow: 0 1px 3px rgba(90, 66, 30, .34); } .desk .cm-group h4 { color: #7d5215; font-size: 13px; } .desk .cm-dice { border: 0; padding: 3px 11px; color: #7d5215; background: rgba(120, 88, 40, .15); }
@@ -627,11 +631,14 @@ img, svg, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; } img {
     ({ intro, name, text, cover, persona, type, lines, try: tryOut, bind })[STEPS[S.step].key]();
   }
 
+  // とくべつな演出の相談（はじめに と 綴じる に出す。例を足すときは li をふやす）
+  const WISH = `<div class="wish"><b>「こんな本にしたい」も相談できます</b><p>この部屋にない演出も、管理人さんと話しあえば、その本だけに付けられることがあります。</p><ul><li>読むたびに中身が変わる本</li><li>読み進めると文字がバグっていく本</li></ul><p>ほかの思いつきでも大丈夫。ファイルを渡すときに、いっしょに伝えてください。</p></div>`;
   function intro() {
     const has = S.title || S.text || Object.values(S.lines).some((a) => a.flat().length);
     desk.innerHTML = `<h2>本を寄贈しよう</h2><p class="lead">あなたの物語を本にして、トルサ図書館の書架にならべる部屋です。4つの順番で作ります。</p>
       <ol class="intro-grid"><li><b>書く</b>題名と作者、それから本文。書いてあるものを貼るだけでOK。</li><li><b>飾る</b>部品をえらんで表紙をつくる。「おまかせ」もあるよ。</li><li><b>命をふきこむ</b>性格をえらぶと、セリフのお手本が入る。</li><li><b>綴じる</b>できたファイルを、図書館の管理人さんに渡す。</li></ol>
       <p class="intro-must"><b>自分で書くのは「題名・作者・本文」だけでも大丈夫。</b>性格をひとつえらべば、セリフはお手本のままで綴じられます。</p>
+      ${WISH}
       <p class="note">書きかけの本は、このブラウザに自動で残ります。とじても、あとで続きから書けます。</p>
       <div class="row-btns" style="margin-top:14px">${has ? `<button type="button" class="btn primary" id="contBtn">続きから書く</button><button type="button" class="btn" id="newBtn">新しい本を書く</button>` : `<button type="button" class="btn primary" id="startBtn">はじめる</button>`}<button type="button" class="btn" id="loadBtn">綴じた本を開いて直す</button></div>`;
     const b = (id, f) => { const el = $(id); if (el) el.addEventListener("click", f); };
@@ -911,7 +918,8 @@ img, svg, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; } img {
       </div></div>
       <div class="done-box" id="doneBox" hidden><b>できあがり！</b> 「<span id="fname"></span>」ができました。
         <ol id="doneSteps"></ol>
-        <div class="row-btns" style="margin-top:10px"><button type="button" class="btn small" id="dlAgain">もう一度ダウンロード</button><button type="button" class="btn small" id="admCopy" title="本のデータ（data/works.json と data/books.json に貼る JSON）を、クリップボードにコピー">JSONをコピー</button><button type="button" class="btn small" id="shareBtn" hidden>送る（共有）</button><button type="button" class="btn small" id="another">新しい本を書く</button></div></div>`;
+        <div class="row-btns" style="margin-top:10px"><button type="button" class="btn small" id="dlAgain">もう一度ダウンロード</button><button type="button" class="btn small" id="admCopy" title="本のデータ（data/works.json と data/books.json に貼る JSON）を、クリップボードにコピー">JSONをコピー</button><button type="button" class="btn small" id="shareBtn" hidden>送る（共有）</button><button type="button" class="btn small" id="another">新しい本を書く</button></div></div>
+      ${WISH}`;
     desk.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.go)));
     $("bindBtn").addEventListener("click", async () => {
       const bb = $("bindBtn"); bb.disabled = true;
@@ -921,7 +929,7 @@ img, svg, canvas { -webkit-touch-callout: none; -webkit-user-drag: none; } img {
       $("doneSteps").innerHTML = f.zip
         ? "<li>この zip ファイルを、そのまま図書館の管理人さんに渡してね（メールやメッセージで送るのが簡単だよ）。中には、本のファイルと、挿絵の画像が入っているよ。</li><li>管理人さんは、zip を解凍して、中の「寄贈本_○○.txt」の JSON を data/works.json と data/books.json に貼り、「book_images」フォルダを book_data フォルダに入れます。</li><li>書架に入ったら、図書館で会えるよ。</li>"
         : "<li>このファイル（テキストファイル）を、図書館の管理人さんに渡してね（メールやメッセージで送るのが簡単だよ）。中には、管理人さんがそのまま貼れる JSON（本のデータ）が入っているよ。直したくなったら、「綴じた本を開いて直す」でこのファイルを開いてね。</li><li>管理人さんが書架に入れてくれたら、図書館で会えるよ。</li>";
-      guideSay(["わぁ～、すてきな本ができたね～！", "そのファイルを管理人さんに渡してね～。図書館で会えるのを楽しみにしてるよ～。"]);
+      guideSay(["わぁ～、すてきな本ができたね～！", "そのファイルを管理人さんに渡してね～。図書館で会えるのを楽しみにしてるよ～。", "とくべつな演出をつけたいときは、管理人さんに相談してみてね～。"]);
       $("dlAgain").onclick = () => download(f);
       $("admCopy").onclick = async () => { const b = $("admCopy"), ok = await copyText(f.text); b.textContent = ok ? "コピーしました！" : "コピーできませんでした（ダウンロードをお使いください）"; setTimeout(() => { b.textContent = "JSONをコピー"; }, 2200); };
       const file = typeof File !== "undefined" ? new File([f.blob], f.name, { type: f.zip ? "application/zip" : "text/plain" }) : null;
