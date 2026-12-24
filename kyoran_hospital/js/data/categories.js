@@ -6,7 +6,7 @@
      name   : 表示名
      en     : 英字ラベル
      desc   : カテゴリーページの説明
-     icon   : cross / person / scalpel / bed / claw / door / pulse / branch / book
+     icon   : cross / person / scalpel / bed / claw / door / pulse / branch / book / desk
      layout : 一覧の見た目
                 'files'   … 通常のファイル一覧（省略時）
                 'profile' … 大きめの人物プロフィール

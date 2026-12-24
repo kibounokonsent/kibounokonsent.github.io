@@ -18,11 +18,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/horror.css">
 </head>
 <body>
   <!-- ▼ 背景演出（触らなくてOK） -->
   <div class="fx" aria-hidden="true">
     <div class="fx-tiles"></div>
+    <div id="hall" class="fx-hall"><i></i><i></i></div>
     <div class="fx-stains"></div>
     <div class="fx-flicker"></div>
     <div class="fx-grain"></div>
@@ -36,6 +38,10 @@
   </div>
   <div id="blames" class="blames" aria-hidden="true"></div>
   <div class="breathe" aria-hidden="true"></div>
+  <!-- ▼ 停電・手形・画面の端から覗くもの（js/core/horror.js） -->
+  <div id="hands" class="hands" aria-hidden="true"></div>
+  <div id="lurker" class="lurker" aria-hidden="true"></div>
+  <div id="dark" class="dark" aria-hidden="true"><i></i></div>
   <!-- ▼ ページ切り替えの瞬間のノイズ -->
   <div id="trans" class="trans" aria-hidden="true"><i class="trans-roll"></i><i class="trans-band"></i><i class="trans-band"></i></div>
   <!-- ▼ 精神ゲージ 0 のとき：画面を伝う血・飛び散る血・残りの記録数 -->
@@ -77,9 +83,7 @@
         </div>
       </div>
     </div>
-    <svg class="drips" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0H1200V6C1180 6 1176 9 1172 22 1168 34 1160 34 1158 22 1155 8 1120 7 1060 7 1030 7 1024 10 1022 15 1019 24 1012 24 1011 15 1009 7 960 6 900 6 860 6 852 10 850 28 848 44 838 44 836 28 834 10 800 6 720 6 650 6 644 9 642 14 640 19 634 19 633 14 631 8 560 6 480 6 430 6 424 10 422 24 420 36 411 36 410 24 408 10 380 6 300 6 240 6 232 9 230 18 228 26 221 26 220 18 218 9 160 6 100 6 70 6 64 10 62 30 60 46 50 46 49 30 47 10 30 6 0 6Z"/>
-    </svg>
+    <div class="drips" aria-hidden="true"></div>
   </header>
 
   <main id="app" class="main"></main>
@@ -112,6 +116,9 @@
   <script src="js/data/articles/madness.js"></script>
 
   <!-- ▼ 本体（触らなくてOK） -->
+  <script src="js/core/icons.js"></script>
   <script src="js/core/app.js"></script>
+  <!-- ▼ 精神低下の追加演出（この1行を消すと、まるごと無効になります） -->
+  <script src="js/core/horror.js"></script>
 </body>
 </html>

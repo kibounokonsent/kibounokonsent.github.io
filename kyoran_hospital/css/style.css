@@ -11,9 +11,10 @@
   --line-2: #5a2420;
   --text: #e6ddd4;          /* 骨のような白 */
   --dim: #a89a92;
-  --faint: #75685f;
+  --faint: #9c8f84;
   --blood: #8a0b0b;
   --blood-hi: #c8141c;
+  --blood-tx: #e65a5c;        /* 小さい文字用の赤（暗い背景でも読める明るさ） */
   --blood-dk: #4a0505;
   --rust: #6b2f1f;
   --sick: #a9c2a4;          /* 蛍光灯の病んだ緑 */
@@ -62,15 +63,9 @@ button { font: inherit; color: inherit; }
 /* 乾いた血痕 */
 .fx-stains {
   background:
-    radial-gradient(ellipse 280px 190px at 88% 12%, rgba(120,8,8,.28), transparent 70%),
-    radial-gradient(ellipse 90px 70px at 82% 20%, rgba(150,10,10,.22), transparent 70%),
-    radial-gradient(ellipse 420px 260px at 6% 78%, rgba(90,6,6,.24), transparent 70%),
-    radial-gradient(ellipse 60px 140px at 14% 66%, rgba(130,10,10,.2), transparent 70%),
-    radial-gradient(ellipse 340px 200px at 60% 108%, rgba(100,20,10,.25), transparent 70%),
-    radial-gradient(circle 4px at 79% 27%, rgba(150,12,12,.5), transparent),
-    radial-gradient(circle 3px at 85% 30%, rgba(150,12,12,.45), transparent),
-    radial-gradient(circle 6px at 9% 60%, rgba(150,12,12,.4), transparent);
-  filter: blur(.5px);
+    url("../assets/images/scene/blood-splat-1.webp") calc(100% + 90px) -40px / 460px no-repeat,
+    url("../assets/images/scene/blood-splat-2.webp") -170px 74% / 420px no-repeat;
+  opacity: .5;
 }
 /* 切れかけの蛍光灯 */
 .fx-flicker {
@@ -81,14 +76,9 @@ button { font: inherit; color: inherit; }
   0%, 100% { opacity: 1; } 41% { opacity: 1; } 42% { opacity: .2; } 43% { opacity: .9; } 44% { opacity: .1; }
   45% { opacity: 1; } 77% { opacity: 1; } 78% { opacity: .35; } 79% { opacity: 1; }
 }
-/* フィルムのざらつき */
-.fx-grain {
-  inset: -10%;  /* 画面の4倍あった面積を約1.4倍に（動きの幅は同じ） */
-  will-change: transform;
-  opacity: .07;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .85 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grainS 1.2s steps(6) infinite;
-}
+/* フィルムのざらつき（ふだんは止めておき、精神が低いときだけ動かす） */
+.fx-grain { inset: -7%; opacity: .055; background: url("../assets/images/scene/grain.webp"); }
+html[data-fx="on"]:is([data-sanity="low"], [data-sanity="zero"]) .fx-grain { will-change: transform; animation: grainS 1.2s steps(6) infinite; }
 @keyframes grainS {
   0% { transform: translate(0, 0); } 20% { transform: translate(-5%, 3.3%); } 40% { transform: translate(3.3%, -6.6%); }
   60% { transform: translate(-6.6%, -1.6%); } 80% { transform: translate(5%, 5%); } 100% { transform: translate(0, 0); }
@@ -106,7 +96,6 @@ button { font: inherit; color: inherit; }
   letter-spacing: .3em;
   white-space: nowrap;
   animation: whisper 4.2s ease-in-out forwards;
-  filter: blur(1px);
 }
 @keyframes whisper {
   0% { color: rgba(200,20,28,0); transform: translateY(6px); }
@@ -120,7 +109,6 @@ button { font: inherit; color: inherit; }
   position: sticky; top: 0; z-index: 50;
   background: linear-gradient(180deg, rgba(10,5,5,.97), rgba(14,7,7,.94));
   border-bottom: 1px solid var(--blood-dk);
-  backdrop-filter: blur(6px);
 }
 .header-in {
   max-width: var(--w); margin: 0 auto; height: var(--header-h);
@@ -132,9 +120,8 @@ button { font: inherit; color: inherit; }
 .logo-text { font-family: var(--f-title); font-weight: 800; color: var(--text); position: relative; display: inline-block; }
 .logo-text--small { font-size: 22px; letter-spacing: .16em; }
 
-.drips { position: absolute; left: 0; right: 0; top: 100%; width: 100%; height: 26px; fill: var(--blood-dk); opacity: .95; pointer-events: none; }
-.drips path { animation: drip 7s ease-in-out infinite alternate; transform-origin: top; }
-@keyframes drip { from { transform: scaleY(.85); } to { transform: scaleY(1.12); } }
+.drips { position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 110px; pointer-events: none; opacity: .92;
+  background: url("../assets/images/scene/blood-edge.webp") 30% 0 / 1080px 85px repeat-x; }
 
 .nav { display: flex; gap: 4px; }
 .nav a { padding: 6px 12px; font-size: 13.5px; color: var(--dim); letter-spacing: .14em; border-bottom: 1px solid transparent; transition: color .2s, border-color .2s; }
@@ -161,7 +148,7 @@ button { font: inherit; color: inherit; }
 .sanity-label { font-size: 11px; color: var(--dim); letter-spacing: .2em; }
 .sanity-bar { width: 72px; height: 6px; background: #1c0f0e; border: 1px solid #2e1614; position: relative; overflow: hidden; }
 .sanity-fill { position: absolute; inset: 0 auto 0 0; width: var(--v); background: linear-gradient(90deg, var(--blood-dk), var(--blood-hi)); box-shadow: 0 0 8px rgba(200,20,28,.6); transition: width .8s cubic-bezier(.3,1.6,.5,1); }
-.sanity-num { font-family: var(--f-type); font-size: 13px; color: var(--blood-hi); min-width: 2.6em; text-align: right; }
+.sanity-num { font-family: var(--f-type); font-size: 13px; color: var(--blood-tx); min-width: 2.6em; text-align: right; }
 .sanity.hit { animation: hit .5s; }
 @keyframes hit { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); background: rgba(138,11,11,.5); } 40% { transform: translateX(3px); } 60% { transform: translateX(-2px); } }
 .sanity-pop {
@@ -254,6 +241,7 @@ html[data-fx="off"] .trans { display: none; }
 
 /* トップのSVGロゴ（差し替え可：assets/images/logo/logo.svg） */
 .hero-logo--svg { padding: 0 12px; }
+
 .hl { position: relative; display: inline-block; width: min(880px, 100%); line-height: 0; isolation: isolate; }
 /* 読み込み前（<img> のまま）のときだけ CSS で光らせる。読み込み後は .hl-glow（焼き付けた光）に置き換わる */
 .hl:not(.is-live) { filter: drop-shadow(0 0 30px rgba(200,20,28,.4)) drop-shadow(0 0 80px rgba(120,5,10,.45)); }
@@ -281,46 +269,13 @@ html[data-fx="on"][data-sanity="zero"] .hl-main #kh-title *, html[data-fx="on"][
 /* ───────── sections ───────── */
 .sec { margin-top: 64px; }
 .sec--tight { margin-top: 48px; }
-.sec-h { display: flex; align-items: baseline; gap: 16px; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); position: relative; }
+.sec-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line); position: relative; }
 .sec-h::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 80px; height: 2px; background: var(--blood-hi); box-shadow: 0 0 10px var(--blood-hi); }
 .sec-h h2 { margin: 0; font-family: var(--f-title); font-weight: 800; font-size: 23px; letter-spacing: .14em; }
-.sec-en { margin: 0; order: 2; font-family: var(--f-type); font-size: 12px; color: var(--blood-hi); letter-spacing: .3em; }
+.sec-en { margin: 0; order: 2; font-family: var(--f-type); font-size: 12px; color: var(--blood-tx); letter-spacing: .3em; }
 .sec-more { text-align: right; margin: 18px 0 0; font-size: 14px; }
 .sec-more a { color: var(--dim); border-bottom: 1px solid var(--line-2); }
 .sec-more a:hover { color: var(--blood-hi); }
-
-/* 院内案内図（カテゴリー） */
-.wards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.wards--3 { grid-template-columns: repeat(3, 1fr); }
-.wards--feature .ward:first-child { grid-column: span 2; }
-.ward {
-  position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 16px;
-  align-items: center; padding: 22px 22px 18px; min-height: 132px;
-  background: linear-gradient(160deg, rgba(30,17,16,.92), rgba(16,9,9,.92));
-  border: 1px solid var(--line); border-radius: var(--r);
-  transition: border-color .3s, transform .3s, box-shadow .3s;
-}
-.ward::before { /* 扉の小窓の光 */
-  content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 85% 20%, rgba(200,20,28,.0), transparent 60%); transition: background .4s;
-}
-.ward-no { position: absolute; right: 14px; top: 6px; font-family: var(--f-type); font-size: 46px; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(200,20,28,.35); transition: -webkit-text-stroke-color .3s; }
-.ward-icon { grid-row: 1 / 4; width: 46px; height: 46px; padding: 10px; color: var(--blood-hi); border: 1px solid var(--line-2); border-radius: 50%; display: flex; background: rgba(0,0,0,.35); }
-.ward-icon svg { width: 100%; height: 100%; }
-.ward-name { font-family: var(--f-title); font-weight: 800; font-size: 19px; letter-spacing: .12em; line-height: 1.4; }
-.ward-en { font-family: var(--f-type); font-size: 11px; color: var(--faint); letter-spacing: .26em; }
-.ward-count { font-size: 12px; color: var(--dim); margin-top: 4px; }
-.ward:hover { border-color: var(--blood); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(200,20,28,.2) inset; }
-.ward:hover::before { background: radial-gradient(circle at 85% 20%, rgba(200,20,28,.2), transparent 60%); animation: flicker 2s infinite steps(1); }
-.ward:hover .ward-no { -webkit-text-stroke-color: rgba(200,20,28,.8); }
-/* オルドレンジ病棟には立入禁止テープ */
-.ward[data-cat="oldrange"]::after {
-  content: 'DANGER  立入禁止  DANGER  立入禁止  DANGER  立入禁止';
-  position: absolute; left: -20px; right: -20px; bottom: 10px; transform: rotate(-3deg);
-  font-family: var(--f-type); font-size: 9px; letter-spacing: .3em; white-space: nowrap; overflow: hidden;
-  color: #1a0d0b; padding: 1px 0; opacity: .55;
-  background: repeating-linear-gradient(-45deg, #8a6b14 0 10px, #1a120a 10px 20px);
-  mix-blend-mode: normal;
-}
 
 /* ───────── カルテ（記事カード） ───────── */
 .files { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
@@ -342,11 +297,11 @@ html[data-fx="on"][data-sanity="zero"] .hl-main #kh-title *, html[data-fx="on"][
 .thumb--none { display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--f-type); font-size: 10px; line-height: 1.3; letter-spacing: .2em; color: var(--faint);
   background: repeating-linear-gradient(45deg, rgba(255,255,255,.015) 0 6px, transparent 6px 12px), #0d0808; }
 .file-body { min-width: 0; flex: 1; }
-.file-meta { margin: 0; display: flex; justify-content: space-between; gap: 10px; font-family: var(--f-type); font-size: 11px; color: var(--faint); letter-spacing: .12em; }
+.file-meta { margin: 0; display: flex; justify-content: space-between; gap: 10px; font-family: var(--f-type); font-size: 12.5px; color: var(--faint); letter-spacing: .12em; }
 .file-title { margin: 2px 0 4px; font-family: var(--f-title); font-weight: 800; font-size: 18px; letter-spacing: .06em; line-height: 1.5; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .file:hover .file-title { color: #fff; text-shadow: 0 0 12px rgba(200,20,28,.45); }
 .file-sum { margin: 0; font-size: 14px; color: var(--dim); line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.file-date { margin: 6px 0 0; font-size: 11.5px; color: var(--faint); }
+.file-date { margin: 6px 0 0; font-size: 12.5px; color: var(--faint); }
 .files--small .thumb { display: none; }
 .tag-spoiler { font-family: var(--f-body); font-size: 10px; font-weight: 700; letter-spacing: .15em; padding: 1px 7px; color: var(--blood-hi); border: 1px solid var(--blood); line-height: 1.6; }
 
@@ -355,15 +310,16 @@ html[data-fx="on"][data-sanity="zero"] .hl-main #kh-title *, html[data-fx="on"][
 .crumbs a { color: var(--dim); }
 .crumbs a:hover { color: var(--blood-hi); }
 .page-h { position: relative; padding: 10px 0 30px 0; margin-bottom: 30px; border-bottom: 1px solid var(--line); }
-.page-icon { float: right; width: 72px; height: 72px; color: rgba(200,20,28,.4); }
-.page-icon svg { width: 100%; height: 100%; }
-.page-en { margin: 0; font-family: var(--f-type); color: var(--blood-hi); font-size: 12px; letter-spacing: .32em; }
+.page-icon { float: right; display: grid; place-items: center; width: 104px; height: 104px; margin: 0 0 10px 16px; color: #dcdccb; transform: rotate(-1.2deg);
+  background: url("../assets/images/scene/plate.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 6px 8px rgba(0,0,0,.6)); }
+.page-icon svg { width: 60%; height: 60%; }
+.page-en { margin: 0; font-family: var(--f-type); color: var(--blood-tx); font-size: 12px; letter-spacing: .32em; }
 .page-title { margin: 6px 0 0; font-family: var(--f-title); font-weight: 800; font-size: clamp(30px, 5vw, 44px); letter-spacing: .14em; line-height: 1.3; }
 .page-desc { margin: 12px 0 0; color: var(--dim); }
 
 .empty { text-align: center; padding: 70px 20px; border: 1px dashed var(--line-2); color: var(--dim); background: rgba(0,0,0,.25); }
 .empty--big { margin-top: 40px; }
-.empty-en { font-family: var(--f-type); color: var(--blood-hi); letter-spacing: .4em; margin: 0 0 8px; }
+.empty-en { font-family: var(--f-type); color: var(--blood-tx); letter-spacing: .4em; margin: 0 0 8px; }
 .empty .btn { margin-top: 20px; }
 
 .ward-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 50px; padding-top: 22px; border-top: 1px solid var(--line); }
@@ -375,7 +331,7 @@ html[data-fx="on"][data-sanity="zero"] .hl-main #kh-title *, html[data-fx="on"][
 /* ───────── article ───────── */
 .art { position: relative; }
 .art-h { padding-bottom: 28px; margin-bottom: 34px; border-bottom: 1px solid var(--line); position: relative; }
-.art-file { margin: 0; font-family: var(--f-type); color: var(--blood-hi); font-size: 12px; letter-spacing: .3em; }
+.art-file { margin: 0; font-family: var(--f-type); color: var(--blood-tx); font-size: 12px; letter-spacing: .3em; }
 .art-title { position: relative; display: inline-block; margin: 10px 0 0; font-family: var(--f-title); font-weight: 800; font-size: clamp(32px, 6vw, 54px); letter-spacing: .1em; line-height: 1.25;
   text-shadow: 2px 2px 0 var(--blood-dk), 0 0 30px rgba(200,20,28,.35); animation: jitter 8s infinite; }
 .art-title::before { color: var(--blood-hi); animation: glitchA 8s infinite; }
@@ -461,7 +417,7 @@ strong { color: #fff; }
 .art-side { position: sticky; top: calc(var(--header-h) + 24px); }
 .chart { background: var(--paper); border: 1px solid #2e211d; padding: 16px; position: relative; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
 .chart::before { /* クリップ */ content: ''; position: absolute; left: 50%; top: -8px; transform: translateX(-50%); width: 70px; height: 16px; background: linear-gradient(#5a524c, #2b2623); border-radius: 3px 3px 6px 6px; box-shadow: 0 2px 4px rgba(0,0,0,.6); }
-.chart::after { /* 血の手形のような汚れ */ content: ''; position: absolute; right: 8px; bottom: 30px; width: 70px; height: 70px; background: radial-gradient(ellipse 40% 32% at 50% 50%, rgba(140,10,10,.25), transparent 70%), radial-gradient(circle 4px at 20% 80%, rgba(140,10,10,.4), transparent); pointer-events: none; }
+.chart::after { /* 血の手形のような汚れ */ content: ''; position: absolute; right: 8px; bottom: 30px; width: 70px; height: 70px; background: url("../assets/images/scene/blood-splat-3.webp") center / 150% no-repeat; opacity: .55; pointer-events: none; }
 .chart-h { margin: 6px 0 12px; font-family: var(--f-title); font-weight: 800; letter-spacing: .3em; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px double var(--rust); padding-bottom: 8px; }
 .chart-h span { font-family: var(--f-type); font-weight: 400; font-size: 10px; letter-spacing: .2em; color: var(--faint); }
 .chart-img { aspect-ratio: 1 / 1; border: 1px solid #2e211d; background: #0c0807; overflow: hidden; }
@@ -507,7 +463,7 @@ strong { color: #fff; }
 @keyframes madIn { 0% { opacity: 0; } 10% { opacity: 1; background: rgba(200,0,0,.9); } 100% { opacity: 1; } }
 
 /* ───────── 精神ゲージによる変化 ───────── */
-html[data-fx="on"][data-sanity="mid"] .fx-stains { filter: blur(.5px) saturate(1.3) brightness(1.15); }
+
 html[data-fx="on"][data-sanity="mid"] .fx-flicker { animation-duration: 5s; }
 html[data-fx="on"][data-sanity="low"] .fx-stains { filter: saturate(1.6) brightness(1.4); }
 html[data-fx="on"][data-sanity="low"] .fx-flicker { animation-duration: 2.4s; }
@@ -529,7 +485,7 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
 
 /* ───────── footer ───────── */
 .site-footer { position: relative; z-index: 1; border-top: 1px solid var(--blood-dk); background: rgba(6,3,3,.92); }
-.ecg { display: block; width: 100%; height: 40px; stroke: var(--blood-hi); fill: none; stroke-width: 1.5; filter: drop-shadow(0 0 4px var(--blood-hi)); opacity: .7;
+.ecg { display: block; width: 100%; height: 40px; stroke: var(--blood-hi); fill: none; stroke-width: 1.5; opacity: .7;
   stroke-dasharray: 900; stroke-dashoffset: 900; animation: ecg 4s linear infinite; }
 @keyframes ecg { to { stroke-dashoffset: -900; } }
 .footer-in { max-width: var(--w); margin: 0 auto; padding: 18px 20px 30px; text-align: center; }
@@ -547,8 +503,6 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
   .chart-h { grid-column: 1 / -1; }
   .chart-img { grid-row: 2 / 4; }
   .chart-name { text-align: left; margin-top: 0; }
-  .wards, .wards--3 { grid-template-columns: repeat(2, 1fr); }
-  .wards--feature .ward:first-child { grid-column: 1 / -1; }
   .files--small { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 720px) {
@@ -564,12 +518,10 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
   .main { padding: 26px 16px 60px; }
   .hero { padding: 44px 0 40px; }
   .ticker { margin: 0 -16px 10px; }
-  .wards, .wards--3, .files, .files--small { grid-template-columns: 1fr; }
-  .wards--feature .ward:first-child { grid-column: auto; }
-  .ward { min-height: 104px; padding: 18px; }
+  .files, .files--small { grid-template-columns: 1fr; }
   .thumb { width: 64px; height: 64px; }
   .chart { grid-template-columns: 96px 1fr; }
-  .page-icon { width: 48px; height: 48px; }
+  .page-icon { width: 68px; height: 68px; }
   .seal { top: 160px; margin: 0 4px; padding: 26px 18px; }
   .pager { flex-direction: column; }
   .pager a { max-width: none; }
@@ -581,7 +533,7 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
 .group-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 10px; }
 .group-tabs a { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 7px 14px; border: 1px solid var(--line); border-radius: var(--r); color: var(--dim); letter-spacing: .1em; transition: all .2s; }
 .group-tabs a:hover { color: #fff; border-color: var(--blood); }
-.group-tabs small { font-family: var(--f-type); color: var(--blood-hi); }
+.group-tabs small { font-family: var(--f-type); color: var(--blood-tx); }
 .group { margin-top: 46px; scroll-margin-top: calc(var(--header-h) + 30px); }
 
 /* ── profile（主要人物） ── */
@@ -598,7 +550,7 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
 .profile-img span { font-family: var(--f-type); font-size: 11px; letter-spacing: .3em; color: var(--faint); }
 .profile-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, rgba(14,8,8,.8)), repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 4px); pointer-events: none; }
 .profile-body { padding: 22px 24px; min-width: 0; }
-.profile-en { margin: 0; font-family: var(--f-type); font-size: 11px; letter-spacing: .3em; color: var(--blood-hi); }
+.profile-en { margin: 0; font-family: var(--f-type); font-size: 11px; letter-spacing: .3em; color: var(--blood-tx); }
 .profile-name { margin: 4px 0 0; font-family: var(--f-title); font-weight: 800; font-size: clamp(21px, 2vw, 26px); word-break: keep-all; letter-spacing: .08em; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .profile-kana { margin: 0; font-size: 12px; color: var(--faint); letter-spacing: .25em; }
 .profile-sum { margin: 12px 0 14px; font-size: 14px; color: var(--dim); line-height: 1.8; }
@@ -617,7 +569,7 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
   transition: transform .35s, box-shadow .35s;
 }
 .badge::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 52px; background: linear-gradient(90deg, var(--blood-dk), var(--blood) 60%, var(--blood-dk)); }
-.badge::after { /* 指でつまんだ血の跡 */ content: ''; position: absolute; right: -10px; bottom: 20px; width: 70px; height: 50px; background: radial-gradient(ellipse 45% 40% at 40% 50%, rgba(150,10,14,.35), transparent 70%); transform: rotate(-20deg); }
+.badge::after { /* 指でつまんだ血の跡 */ content: ''; position: absolute; right: -10px; bottom: 20px; width: 70px; height: 50px; background: url("../assets/images/scene/blood-splat-1.webp") center / 150% no-repeat; opacity: .55; transform: rotate(-20deg); }
 .badge:hover { transform: rotate(-1.2deg) translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,.7), 0 0 0 1px var(--blood) inset; }
 .badge-hole { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); width: 46px; height: 8px; border-radius: 6px; background: #0b0606; box-shadow: inset 0 1px 2px #000; z-index: 1; }
 .badge-org { position: relative; z-index: 1; margin: 0 0 18px; display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-title); font-weight: 800; font-size: 15px; letter-spacing: .3em; color: #f2e4dc; }
@@ -643,9 +595,7 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
   position: relative; display: block; padding: 26px 20px 18px; color: var(--ink);
   font-family: var(--f-body);
   background:
-    radial-gradient(ellipse 60px 40px at 88% 78%, rgba(120,8,8,.55), transparent 70%),
-    radial-gradient(circle 5px at 80% 70%, rgba(120,8,8,.6), transparent),
-    radial-gradient(circle 3px at 93% 66%, rgba(120,8,8,.55), transparent),
+    url("../assets/images/scene/blood-splat-2.webp") 88% 78% / 192px 192px no-repeat,
     radial-gradient(ellipse 120px 80px at 10% 10%, rgba(90,60,20,.22), transparent 70%),
     radial-gradient(ellipse 160px 90px at 60% 40%, rgba(120,90,40,.12), transparent 70%),
     linear-gradient(175deg, #d8cbb1, var(--paper) 40%, #b9a98d);
@@ -694,8 +644,8 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
   position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 40px 26px;
   padding: 34px 26px 0;
   background:
-    linear-gradient(180deg, transparent calc(100% - 26px), rgba(0,0,0,.6) calc(100% - 26px)),
-    linear-gradient(180deg, #1a1513 0%, #120d0c 70%, #0e0a09 100%);
+    linear-gradient(180deg, rgba(8,5,5,.35), rgba(8,5,5,.1) 40%, transparent calc(100% - 26px), rgba(0,0,0,.35) calc(100% - 26px)),
+    url("../assets/images/scene/wall.webp") 50% 100% / cover #14100e;
   border: 1px solid var(--line); border-radius: var(--r);
   box-shadow: inset 0 30px 60px rgba(0,0,0,.6);
 }
@@ -711,7 +661,7 @@ html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::aft
 .door-leaf {
   position: relative; height: 100%; transform-origin: left center; transition: transform .7s cubic-bezier(.3,.7,.2,1);
   background:
-    radial-gradient(ellipse 30px 50px at 70% 85%, rgba(110,8,10,.55), transparent 70%),
+    var(--splat, linear-gradient(transparent, transparent)),
     radial-gradient(ellipse 40px 20px at 20% 30%, rgba(60,50,30,.5), transparent 70%),
     linear-gradient(180deg, transparent 54%, rgba(0,0,0,.25) 54% 55%, transparent 55%),
     linear-gradient(90deg, #4c5652, #5c6763 40%, #46504c);
@@ -851,28 +801,27 @@ html[data-sanity="zero"] .sanity { border-color: var(--blood-hi); animation: pul
 .noise .noise-grain { animation-play-state: paused; }
 html.is-glitch .noise, html.is-trans .noise { visibility: visible; }
 html.is-glitch .noise .noise-grain, html.is-trans .noise .noise-grain { animation-play-state: running; }
-.noise-grain { position: absolute; inset: -50%; opacity: .5;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain .3s steps(4) infinite; mix-blend-mode: overlay; }
+.noise-grain { position: absolute; inset: -8%; opacity: .3; background: url("../assets/images/scene/grain.webp"); animation: grain .3s steps(4) infinite; }
 .tear { position: absolute; left: 0; right: 0; top: 30vh; height: 6vh; transform: translateX(var(--dx, 20px));
   background: linear-gradient(90deg, rgba(255,0,0,.18), rgba(0,255,255,.12) 40%, rgba(255,255,255,.08) 60%, rgba(255,0,0,.2));
-  border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,0,40,.35); backdrop-filter: invert(.15) hue-rotate(40deg); }
+  border-top: 1px solid rgba(255,255,255,.25); border-bottom: 1px solid rgba(255,0,40,.35); }
 html.is-glitch .noise { opacity: 1; }
-html.is-glitch .main, html.is-glitch .site-header { animation: rgbShift .18s steps(2) infinite; }
+/* トップではロゴ以外を揺らす（線の多いロゴを巻き込むと、描き直しで一瞬固まるため） */
+html.is-glitch:not([data-view="home"]) .main, html.is-glitch[data-view="home"] .main > :not(.hero), html.is-glitch .site-header { animation: rgbShift .18s steps(2) infinite; }
 @keyframes rgbShift {
-  0% { transform: translate(0, 0); filter: drop-shadow(3px 0 0 rgba(255,0,0,.55)) drop-shadow(-3px 0 0 rgba(0,255,255,.45)); }
-  50% { transform: translate(-4px, 1px) skewX(-1.5deg); filter: drop-shadow(-4px 0 0 rgba(255,0,0,.55)) drop-shadow(4px 0 0 rgba(0,255,255,.45)); }
-  100% { transform: translate(3px, -1px); filter: none; }
+  0% { transform: translate(3px, 0); }
+  50% { transform: translate(-5px, 1px); }
+  100% { transform: translate(3px, -1px); }
 }
 
 /* 低下時の常時の荒れ */
-html[data-fx="on"][data-sanity="low"] .fx-grain { opacity: .14; }
+html[data-fx="on"][data-sanity="low"] .fx-grain { opacity: .08; }
 /* 画面が呼吸するように濃くなる：ページ全体に filter をかけ続けると重いので、上に重ねた赤い膜の濃さを変える */
 .breathe { position: fixed; inset: 0; z-index: 78; pointer-events: none; display: none; opacity: 0; will-change: opacity;
   background: radial-gradient(ellipse at center, rgba(150,0,10,.05) 30%, rgba(70,0,0,.16) 100%); }
 html[data-fx="on"][data-sanity="low"] .breathe { display: block; animation: breathe 6s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: 1; } }
-html[data-fx="on"][data-sanity="zero"] .fx-grain { opacity: .2; }
+html[data-fx="on"][data-sanity="zero"] .fx-grain { opacity: .11; }
 /* 0 のときは、赤い脈動（.fx-vignette の heartbeat）が呼吸の役も兼ねる */
 html[data-fx="on"][data-sanity="zero"] body { background: #120404; }
 html[data-fx="on"][data-sanity="zero"] .fx-tiles { filter: hue-rotate(-12deg) saturate(2) brightness(1.15); }
@@ -891,9 +840,8 @@ html[data-fx="on"][data-sanity="zero"] .sec-h h2 { text-shadow: 2px 0 rgba(255,0
 .file.is-mad .file-title { color: #ff6b6b; }
 @keyframes madCard { 0%, 92%, 100% { transform: none; } 93% { transform: translateX(3px) skewX(-2deg); } 95% { transform: translateX(-2px); } }
 .karte.is-mad { --paper: #c9a99a; background:
-    radial-gradient(ellipse 140px 90px at 70% 30%, rgba(130,6,6,.55), transparent 70%),
-    radial-gradient(ellipse 80px 160px at 15% 80%, rgba(130,6,6,.5), transparent 70%),
-    radial-gradient(circle 6px at 40% 60%, rgba(120,6,6,.7), transparent),
+    url("../assets/images/scene/blood-splat-1.webp") 70% 30% / 448px 448px no-repeat,
+    url("../assets/images/scene/blood-splat-2.webp") 15% 80% / 512px 512px no-repeat,
     linear-gradient(175deg, #d2b6a6, #c9a99a 40%, #a88576);
   box-shadow: 0 0 0 2px #8a0b0b, 0 14px 40px rgba(120,0,0,.6); }
 .karte.is-mad .karte-name { color: #7a0006; }
@@ -910,15 +858,15 @@ html[data-fx="off"] .noise, html[data-fx="off"] .blames { display: none; }
 .gate--entrance { display: block; padding: 0; background: #050202; overflow-x: hidden; }
 .ent-scene { position: fixed; inset: 0; pointer-events: none; transform-origin: var(--vx, 50%) var(--vy, 60%);
   background:
+    linear-gradient(180deg, rgba(6,4,4,.25), rgba(6,4,4,.62) 60%, rgba(4,2,2,.92)),
+    url("../assets/images/scene/wall.webp") 50% 0 / auto 128vh,
     radial-gradient(ellipse 60% 40% at 50% 0%, rgba(190,215,190,.13), transparent 70%),
     linear-gradient(180deg, transparent 58%, rgba(0,0,0,.6) 58.3%, transparent 59%),
     repeating-linear-gradient(90deg, transparent 0 119px, rgba(0,0,0,.25) 119px 121px),
     linear-gradient(90deg, #070404, #1b1211 25%, #1d1413 50%, #1b1211 75%, #070404); }
 .ent-scene::after { /* 壁の血の手形・汚れ */ content: ''; position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 140px 90px at 12% 34%, rgba(110,6,8,.35), transparent 70%),
-    radial-gradient(ellipse 30px 120px at 13% 46%, rgba(110,6,8,.3), transparent 70%),
-    radial-gradient(ellipse 200px 120px at 88% 22%, rgba(90,6,6,.3), transparent 70%),
+    url("../assets/images/scene/blood-splat-3.webp") 12% 34% / 420px 420px no-repeat,
     radial-gradient(ellipse 50% 30% at 50% 108%, rgba(0,0,0,.9), transparent); }
 .ent-floor { position: absolute; left: -30%; right: -30%; bottom: 0; height: 42vh; transform-origin: 50% 100%; transform: perspective(420px) rotateX(58deg);
   background: repeating-conic-gradient(#2a2321 0 25%, #120c0b 0 50%) 0 0 / 90px 90px;
@@ -961,15 +909,13 @@ html[data-fx="off"] .noise, html[data-fx="off"] .blames { display: none; }
 .ent-door--spoiler .ent-light { background: radial-gradient(ellipse 60% 70% at 50% 45%, rgba(255,60,60,.85), rgba(110,0,0,.7) 45%, #050000 80%); }
 .ent-leaf { position: absolute; top: 10px; bottom: 0; width: calc(50% - 10px); transition: transform 1s cubic-bezier(.3,.7,.2,1), box-shadow 1s;
   background:
-    radial-gradient(ellipse 26px 40px at 70% 82%, rgba(110,8,10,.5), transparent 70%),
     linear-gradient(180deg, transparent 54%, rgba(0,0,0,.25) 54% 55%, transparent 55%),
     linear-gradient(90deg, #47514d, #5a6561 45%, #434c48);
   border: 1px solid #222826; box-shadow: inset 0 0 18px rgba(0,0,0,.55); }
 .ent-leaf--l { left: 10px; transform-origin: left center; }
 .ent-leaf--r { right: 10px; transform-origin: right center; }
 .ent-door--spoiler .ent-leaf { background:
-    radial-gradient(ellipse 40px 60px at 30% 70%, rgba(130,8,10,.6), transparent 70%),
-    radial-gradient(ellipse 20px 50px at 65% 40%, rgba(130,8,10,.45), transparent 70%),
+    var(--splat, linear-gradient(transparent, transparent)),
     linear-gradient(180deg, transparent 54%, rgba(0,0,0,.25) 54% 55%, transparent 55%),
     linear-gradient(90deg, #3e3a36, #4d4844 45%, #3a3632); }
 .ent-win { position: absolute; left: 50%; top: 13%; width: 54%; height: 26%; transform: translateX(-50%); border: 3px solid #2a302d;
@@ -1068,9 +1014,9 @@ html[data-fx="on"][data-sanity="zero"] .fx-vignette { animation: heartbeat 1.1s 
 /* 古い記録は見づらく、傾き、褪せる */
 html[data-sanity="zero"] :is(.file, .karte, .badge, .profile, .door):not(.is-mad) { transform: rotate(var(--rt, 0deg)); filter: saturate(.45) contrast(1.15); }
 html[data-fx="on"][data-sanity="zero"] :is(.file, .karte, .badge, .profile, .door):not(.is-mad) .file-sum,
-html[data-fx="on"][data-sanity="zero"] :is(.karte, .profile):not(.is-mad) :is(.karte-note, .profile-sum) { filter: blur(.7px); }
+html[data-fx="on"][data-sanity="zero"] :is(.karte, .profile):not(.is-mad) :is(.karte-note, .profile-sum) { opacity: .75; }
 html[data-sanity="zero"] .art:not(.is-mad) :is(.art-main, .art-sum, .art-title) { text-shadow: 3px 0 rgba(200,0,0,.55), -2px 1px rgba(0,255,255,.15); }
-html[data-fx="on"][data-sanity="zero"] .art:not(.is-mad) .art-main { filter: blur(.7px); animation: sway 5s ease-in-out infinite; }
+html[data-fx="on"][data-sanity="zero"] .art:not(.is-mad) .art-main { animation: sway 5s ease-in-out infinite; }
 html[data-sanity="zero"] .art:not(.is-mad) .art-side { transform: rotate(2.5deg); filter: saturate(.3) brightness(.75); }
 html[data-sanity="zero"] .art:not(.is-mad) { cursor: inherit; }
 
@@ -1082,18 +1028,19 @@ html[data-sanity="zero"] :is(.file, .karte).is-mad { transform: none; filter: no
 /* 画面を伝う血 */
 .bleed { display: none; position: fixed; inset: 0; z-index: 79; pointer-events: none; overflow: hidden; }
 html[data-fx="on"][data-sanity="zero"] .bleed { display: block; }
-.bleed i { position: absolute; top: -10px; width: 8px; height: 105vh; border-radius: 0 0 6px 6px; transform: translateY(-100%); will-change: transform, opacity;
-  background: linear-gradient(180deg, #4a0004, #8a0008 60%, #b3000c); box-shadow: 0 0 6px rgba(120,0,0,.6); animation: bleedRun 9s ease-in infinite; }
-.bleed i::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 13px; height: 15px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #b3000c; }
-.bleed i:nth-child(1) { left: 4%; width: 10px; animation-duration: 11s; }
-.bleed i:nth-child(2) { left: 13%; width: 6px; animation-duration: 8s; animation-delay: 2s; }
-.bleed i:nth-child(3) { left: 27%; width: 12px; animation-duration: 14s; animation-delay: 1s; }
-.bleed i:nth-child(4) { left: 41%; width: 5px; animation-duration: 7s; animation-delay: 4s; }
-.bleed i:nth-child(5) { left: 58%; width: 9px; animation-duration: 12s; animation-delay: .5s; }
-.bleed i:nth-child(6) { left: 69%; width: 14px; animation-duration: 16s; animation-delay: 3s; }
-.bleed i:nth-child(7) { left: 81%; width: 7px; animation-duration: 9s; animation-delay: 1.5s; }
-.bleed i:nth-child(8) { left: 90%; width: 11px; animation-duration: 13s; animation-delay: 5s; }
-.bleed i:nth-child(9) { left: 97%; width: 6px; animation-duration: 10s; animation-delay: 2.5s; }
+.bleed i { position: absolute; top: 0; width: 60px; height: 105vh; margin-left: -30px; transform: translateY(-100%); will-change: transform, opacity;
+  background: url("../assets/images/scene/blood-run-1.webp") 50% 100% / 60px 100% no-repeat; animation: bleedRun 9s cubic-bezier(.5,0,.75,.6) infinite; }
+.bleed i:nth-child(3n+2) { background-image: url("../assets/images/scene/blood-run-2.webp"); }
+.bleed i:nth-child(3n) { background-image: url("../assets/images/scene/blood-run-3.webp"); }
+.bleed i:nth-child(1) { left: 4%; animation-duration: 11s; }
+.bleed i:nth-child(2) { left: 13%; animation-duration: 8s; animation-delay: 2s; }
+.bleed i:nth-child(3) { left: 27%; animation-duration: 14s; animation-delay: 1s; }
+.bleed i:nth-child(4) { left: 41%; animation-duration: 7s; animation-delay: 4s; }
+.bleed i:nth-child(5) { left: 58%; animation-duration: 12s; animation-delay: .5s; }
+.bleed i:nth-child(6) { left: 69%; animation-duration: 16s; animation-delay: 3s; }
+.bleed i:nth-child(7) { left: 81%; animation-duration: 9s; animation-delay: 1.5s; }
+.bleed i:nth-child(8) { left: 90%; animation-duration: 13s; animation-delay: 5s; }
+.bleed i:nth-child(9) { left: 97%; animation-duration: 10s; animation-delay: 2.5s; }
 /* 高さを伸ばす代わりに、画面の上に隠れた長い筋を下へずらす（見た目は同じで、レイアウトの再計算が起きない） */
 @keyframes bleedRun { 0% { transform: translateY(-100%); opacity: .9; } 70% { opacity: .9; } 100% { transform: translateY(0); opacity: 0; } }
 
@@ -1101,23 +1048,17 @@ html[data-fx="on"][data-sanity="zero"] .bleed { display: block; }
 .gore { position: fixed; inset: 0; z-index: 86; pointer-events: none; overflow: hidden; }
 .gore-drop { position: absolute; border-radius: 50%; background: #b80d14; box-shadow: 0 0 4px rgba(120,0,0,.8); animation: goreFly .8s cubic-bezier(.2,.6,.4,1) forwards; }
 @keyframes goreFly { 0% { transform: translate(0, 0) scale(1.3); opacity: 1; } 45% { transform: translate(var(--dx), var(--dy)) scale(1); } 100% { transform: translate(calc(var(--dx) * 1.25), calc(var(--dy) + var(--fall))) scale(.5); opacity: 0; } }
-.screen-splat { position: absolute; opacity: .78; animation: splatIn .18s ease-out;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(140,0,8,.9) 0 21%, transparent 22%),
-    radial-gradient(circle at 28% 34%, rgba(140,0,8,.85) 0 8%, transparent 9%),
-    radial-gradient(circle at 74% 62%, rgba(140,0,8,.85) 0 10%, transparent 11%),
-    radial-gradient(circle at 63% 22%, rgba(140,0,8,.8) 0 5%, transparent 6%),
-    radial-gradient(circle at 20% 70%, rgba(140,0,8,.8) 0 4%, transparent 5%),
-    radial-gradient(circle at 86% 40%, rgba(140,0,8,.7) 0 3%, transparent 4%),
-    radial-gradient(circle at 40% 88%, rgba(140,0,8,.7) 0 3%, transparent 4%),
-    linear-gradient(90deg, transparent 47%, rgba(140,0,8,.8) 47% 53%, transparent 53%) 0 50% / 100% 50% no-repeat; }
-@keyframes splatIn { from { transform: scale(.2); } }
+.screen-splat { position: absolute; opacity: .92; background: center / 100% 100% no-repeat; animation: splatIn .12s ease-out; }
+.screen-splat--1 { background-image: url("../assets/images/scene/blood-splat-1.webp"); }
+.screen-splat--2 { background-image: url("../assets/images/scene/blood-splat-2.webp"); }
+.screen-splat--3 { background-image: url("../assets/images/scene/blood-splat-3.webp"); }
+@keyframes splatIn { from { opacity: 0; } }
 
 /* 傷・ひび・血の染み */
 .is-damaged { box-shadow: inset 0 0 calc(var(--dmg, 0) * 90px) rgba(110,0,0,calc(var(--dmg, 0) * .95)) !important; }
 .crack { position: absolute; inset: 0; z-index: 3; pointer-events: none; background-repeat: no-repeat; background-size: 100% 100%; background-position: var(--cx, 0) 0; opacity: calc(var(--dmg, 0) * 1.3); }
-.stain { position: absolute; z-index: 4; pointer-events: none; border-radius: 46% 54% 40% 60% / 55% 45% 55% 45%;
-  background: radial-gradient(ellipse at 45% 45%, rgba(130,0,8,.95) 0 38%, rgba(110,0,6,.6) 52%, transparent 70%); }
+.stain { position: absolute; z-index: 4; pointer-events: none; opacity: .95; background: url("../assets/images/scene/blood-splat-3.webp") center / 100% 100% no-repeat; }
+.stain:nth-of-type(even) { background-image: url("../assets/images/scene/blood-splat-1.webp"); }
 .is-hit { animation: hitShake .3s !important; }
 @keyframes hitShake { 0% { translate: 0 0; filter: brightness(2) sepia(1) hue-rotate(-40deg) saturate(4); } 20% { translate: -6px 3px; } 40% { translate: 5px -4px; } 60% { translate: -4px 2px; } 80% { translate: 3px 0; } 100% { translate: 0 0; } }
 .is-breaking { animation: breakApart .65s forwards !important; pointer-events: none; }
@@ -1192,3 +1133,9 @@ html.is-flat .ecg { animation-play-state: paused; opacity: .25; }
 /* 精神ゲージ 0：音が出ているときは、画面の脈動を実際の心拍に合わせる */
 html[data-snd="on"][data-fx="on"][data-sanity="zero"] .fx-vignette { animation: none; opacity: .8; transition: opacity .4s ease-out; }
 html[data-snd="on"][data-fx="on"][data-sanity="zero"] .fx-vignette.is-beat { opacity: 1; transition: opacity .06s; }
+
+/* 扉の血：全部には付けない。位置も大きさもばらばらに */
+.door:nth-child(5n+1) .door-leaf { --splat: url("../assets/images/scene/blood-splat-2.webp") 120% 62% / 230px 230px no-repeat; }
+.door:nth-child(5n+3) .door-leaf { --splat: url("../assets/images/scene/blood-splat-3.webp") 40% 96% / 210px 210px no-repeat; }
+.door:nth-child(5n+5) .door-leaf { --splat: url("../assets/images/scene/blood-splat-1.webp") -60px 40% / 170px 170px no-repeat; }
+.ent-door--spoiler .ent-leaf--l { --splat: url("../assets/images/scene/blood-splat-1.webp") 60% 88% / 250px 250px no-repeat; }

@@ -7,8 +7,11 @@ kyoran_hospital/
 ├─ index.html
 ├─ 記事の追加方法.md       … ★ 記事の足し方（手順・お手本・よくある失敗）
 ├─ css/style.css            … 見た目（色は :root の変数で変更）
+├─ css/horror.css           … 案内板・監視カメラ・廊下・精神低下の追加演出の見た目
 ├─ js/
 │  ├─ core/app.js           … 本体（基本的に触らない）
+│  ├─ core/icons.js         … アイコンの絵（塗りつぶしのピクトグラム）
+│  ├─ core/horror.js        … 精神低下の追加演出（基本的に触らない）
 │  └─ data/
 │     ├─ config.js          … サイト名・ロゴ・演出のON/OFF・院内放送
 │     ├─ categories.js      … カテゴリー（病棟）一覧
@@ -26,6 +29,7 @@ kyoran_hospital/
 │        └─ madness.js      … 精神ゲージ 0 のときだけの記事
 └─ assets/images/
    ├─ logo/                 … ロゴ画像を置く場所
+   ├─ scene/                … 廊下・監視カメラ・顔写真など、サイト側の絵
    └─ characters/ staff/ patients/ oldrange/ facility/ system/ routes/
 ```
 
@@ -138,7 +142,7 @@ kyoran_hospital/
 
 ## カテゴリーを増やす
 
-1. `categories.js` に1行追加（`icon` は cross / person / scalpel / bed / claw / door / pulse / branch / book から選択、`layout` で一覧の見た目を選択）
+1. `categories.js` に1行追加（`icon` は cross / person / scalpel / bed / claw / door / pulse / branch / book / desk から選択、`layout` で一覧の見た目を選択）
 2. `js/data/articles/` に新しいファイルを作り、`ARTICLES.push( … );` で記事を書く
 3. `index.html` の「▼ 記事データ」に `<script src="js/data/articles/新ファイル.js"></script>` を1行追加
 
@@ -176,6 +180,46 @@ kyoran_hospital/
 
 - **精神安定剤を投与** … 自分の腕に注射する演出のあと、ゲージが減らなくなる（もう一度押すと解除）
 - **正気に戻る** … 鎮静剤の注射のあと 100 に回復。0 のときだけの記事は消え、壊した記事も元に戻る
+
+### 精神低下の追加演出（horror.js）
+
+ゲージが 60 を切ると始まります。すべて `config.js` の `effects` で1つずつ止められます。
+
+| ゲージ | 起きること |
+|---|---|
+| 45〜59 | 背景の廊下と監視カメラで、右の扉の奥に**赤い目**。ときどき**停電**。20秒ほど手を止めていると、画面の端から**オルドレンジが覗く**（動くと引っ込む）。監視カメラ「廊下」が**映像**になる |
+| 30〜44 | 扉から首と鎌が出てくる。院内案内図に**存在しない階（B8）**が増え、押すと精神が 5 減る |
+| 15〜29 | 廊下に全身が出る。画面の内側から**血の手形**。読んでいる文が一瞬**別の文に変わる**。停電中に**目が光る** |
+| 1〜14 | すぐ近くまで来る。手形・停電の間隔が短くなる |
+| 0 | 廊下が赤く染まり、目の前に立つ |
+
+- 近づくときは必ず停電が入り、**明かりが戻ったら近くなっている**。45 を切ると、近づくたびに**足音で画面が揺れる**（`steps`）
+- 端から覗くオルドレンジは 頭・首・鎌 が別々に動く（`scene/lurk-*.webp`）。わざとなめらかにせず、止まる→カクッと切り替わる動きにしてある
+- 別のタブを見ているあいだは、タブの名前が変わる（`tabTitles`）
+- 作者確認用：コンソールで `khHorror('hand')`（`dark` / `peek` / `text` / `floor`）。段階は `khSanity(20)` のように変えられる
+- まるごと外すときは `index.html` の `horror.js` の1行を消す
+
+### 画像がまだない記事
+
+- **人物（院内名簿）は「写真なし」の空欄**になります。記事の `image` に画像を書くと、そこに入ります
+- 施設・用語などは院内の記録写真が出ます。種類は `config.js` の `placeholders`、記事ごとに変えるときは `placeholder: 'operating'` のように書く（`ward` / `door` / `operating` / `monitor` / `exit`）
+
+### オルドレンジの写真
+
+一覧と記事では、描いたオルドレンジ（`assets/images/oldrange/`）を暗い院内に置いて撮った写真（`assets/images/scene/photo-*.webp`）を見せています。
+
+```js
+image: 'assets/images/scene/photo-mantis.webp',
+photo: true,      // 枠いっぱいに写真として表示する
+
+// 本文では、ボタンを押すと元の絵が浮かび上がる
+{ type: 'image', src: '…/photo-mantis.webp', video: '…/mantis.mp4', reveal: 'assets/images/oldrange/mantis.svg', caption: 'オルドレンジ：カマキリ型' },
+```
+
+### 監視カメラと案内板
+
+- カメラの名前・映像は `cameras`（`clip` に動画を書くと、精神が低いあいだだけ流れる）、下の一言は `cameraNotes`
+- 案内板の階の色は `floorColors`（`categories.js` に `color: '#…'` と書くとそちらが優先）
 
 ### 精神ゲージ 0：記事の破壊とジャンプスケア
 

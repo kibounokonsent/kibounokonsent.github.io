@@ -1,0 +1,167 @@
+/* =========================================================
+   狂乱病院 ARCHIVE — 院内の絵と、精神低下の追加演出
+   案内板・監視カメラ・背景の廊下・顔写真・停電・手形など。
+   ========================================================= */
+
+/* スマホで横にはみ出さないように（院内放送の帯・画面外の飾りをここで止める） */
+html, body { overflow-x: clip; }
+.main { overflow-x: clip; }
+.ticker { contain: paint; max-width: none; }
+.fx, .noise, .trans, .hands { contain: strict; }
+
+/* ───────── 背景の廊下 ───────── */
+.fx-hall { opacity: .3; transition: opacity .8s; }
+.fx-hall i { position: absolute; inset: -16% -9% -2%; background: 50% 42% / cover no-repeat; opacity: 0; transition: opacity .25s; }
+.fx-hall i.is-on { opacity: 1; }
+.fx-hall::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,7,7,.25), transparent 30%, rgba(11,7,7,.45) 78%, rgba(11,7,7,.9)); }
+html[data-view="home"] .fx-hall { opacity: .82; }
+html[data-view="home"] .fx-hall::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 46% 30% at 50% 50%, rgba(8,4,4,.62), transparent 100%); }
+html[data-view="article"] .fx-hall { opacity: .2; }
+html[data-fx="on"][data-sanity="zero"] .fx-hall { opacity: .8; }
+html[data-view="home"] .hero-tag, html[data-view="home"] .hero-mode { text-shadow: 0 0 12px #000, 0 1px 3px #000; }
+.hero .btn--ghost { background: rgba(8,5,5,.72); }
+
+/* ───────── 院内案内図（壁掛けの総合案内板） ───────── */
+.guide { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 34px; align-items: stretch; }
+.board {
+  --ink: #2a2723; --ink-2: #5f584d;
+  position: relative; padding: 22px 26px 26px; color: var(--ink);
+  background:
+    radial-gradient(ellipse 340px 120px at 88% 104%, rgba(88,58,24,.42), transparent 70%),
+    radial-gradient(ellipse 200px 260px at -2% 20%, rgba(80,60,30,.32), transparent 70%),
+    linear-gradient(178deg, #d3cfba, #c3bea6 55%, #a9a48c);
+  border: 7px solid #59605b; border-top-color: #747b75; border-bottom-color: #3a403c; border-radius: 3px;
+  box-shadow: 0 0 0 1px #15110f, inset 0 0 60px rgba(60,45,20,.38), 0 22px 44px rgba(0,0,0,.7), 0 0 70px rgba(200,215,185,.07);
+}
+.board::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: url("../assets/images/scene/board-dirt.webp") 0 0 / 100% 100%; }
+.board-screw { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: linear-gradient(45deg, transparent 44%, #2b2926 44% 56%, transparent 56%), radial-gradient(circle at 35% 30%, #cfccc2, #6b6860 70%); box-shadow: 0 1px 2px rgba(0,0,0,.6), 0 6px 7px -2px rgba(98,52,20,.5); }
+.board-screw:nth-of-type(1) { left: 7px; top: 7px; } .board-screw:nth-of-type(2) { right: 7px; top: 7px; transform: rotate(50deg); }
+.board-screw:nth-of-type(3) { left: 7px; bottom: 7px; transform: rotate(110deg); } .board-screw:nth-of-type(4) { right: 7px; bottom: 7px; transform: rotate(20deg); }
+.board-h { position: relative; display: flex; align-items: center; gap: 12px; padding: 0 0 12px; border-bottom: 3px solid var(--ink); }
+.board-h h2 { margin: 0; font-family: var(--f-body); font-weight: 700; font-size: 25px; letter-spacing: .16em; line-height: 1.3; }
+.board-cross { display: grid; place-items: center; width: 32px; height: 32px; color: #e9e5d2; background: #2f6a5d; font-size: 19px; line-height: 1; }
+.board-en { margin-left: auto; font-size: 12.5px; font-weight: 700; letter-spacing: .16em; color: var(--ink-2); }
+.lv { --lv: #4b6a66; position: relative; margin: 0; display: grid; grid-template-columns: 58px 26px minmax(9.5em, auto) minmax(0, 1fr) auto; gap: 0 14px; align-items: center; min-height: 58px; padding: 5px 8px 5px 0; border-bottom: 1px solid rgba(60,50,35,.35); line-height: 1.45; transition: background .2s; }
+.lv-no { align-self: stretch; display: grid; place-items: center; font-weight: 700; font-size: 21px; color: #ece8d6; background: linear-gradient(rgba(255,255,255,.07), rgba(0,0,0,.16)), var(--lv); box-shadow: inset 0 0 12px rgba(0,0,0,.25); }
+.lv-icon { width: 26px; height: 26px; color: var(--ink); }
+.lv-icon svg { display: block; width: 100%; height: 100%; }
+.lv-name { font-weight: 700; font-size: 18px; letter-spacing: .06em; }
+.lv-name small { display: block; font-size: 11.5px; font-weight: 500; letter-spacing: .1em; color: var(--ink-2); }
+.lv-list { min-width: 0; font-size: 13.5px; color: #48423a; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.lv-count { font-weight: 700; font-size: 18px; text-align: right; } .lv-count small { margin-left: 2px; font-size: 11.5px; font-weight: 500; }
+.lv--here { --lv: #6f6b60; }
+.lv--here .lv-here { grid-column: 4 / 6; justify-self: start; padding: 1px 12px; font-size: 13px; font-weight: 700; color: #fff; background: #a3171b; border-radius: 2px; }
+a.lv:hover, a.lv:focus-visible, button.lv:hover { background: rgba(255,252,230,.5); }
+a.lv:hover .lv-name, a.lv:focus-visible .lv-name { color: #8d0f13; }
+a.lv:focus-visible { outline: 3px solid #a3171b; outline-offset: -3px; }
+/* オルドレンジの階には、文字に重ならない位置で規制テープ */
+.lv[data-cat="oldrange"]::after { content: ''; position: absolute; right: -40px; bottom: -7px; width: 190px; height: 15px; transform: rotate(-4deg); pointer-events: none;
+  background: repeating-linear-gradient(-45deg, #c39a1c 0 12px, #1c1814 12px 24px); box-shadow: 0 2px 4px rgba(0,0,0,.45); }
+.lv[data-cat="oldrange"] .lv-count { align-self: start; padding-top: 5px; }
+.board .lv:last-of-type { border-bottom: 0; }
+/* 存在しない階 */
+.lv--phantom { width: 100%; text-align: left; border: 0; background: none; cursor: pointer; font: inherit; color: #6e0c10; line-height: 1.45; animation: phantomIn .7s steps(5) both; }
+.lv--phantom .lv-no { background: #0d0707; color: #c22227; }
+.lv--phantom .lv-name { font-family: var(--f-title); font-weight: 800; }
+.lv--phantom .lv-list { color: #7c1115; }
+@keyframes phantomIn { from { opacity: 0; transform: translateX(-8px) skewX(-6deg); } }
+
+/* ───────── 警備室モニター ───────── */
+.cctv { display: flex; flex-direction: column; padding: 16px 16px 12px; background: linear-gradient(170deg, #3d413b, #282b27 60%, #1c1e1b); border: 1px solid #0c0d0b; border-radius: 9px; box-shadow: inset 0 1px 0 rgba(255,255,255,.13), inset 0 0 30px rgba(0,0,0,.5), 0 22px 44px rgba(0,0,0,.7); }
+.cctv-h { margin: 0 2px 10px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; letter-spacing: .1em; color: #c5c7b6; line-height: 1.4; }
+.cctv-en { font-family: var(--f-type); font-weight: 400; color: #92968a; }
+.cctv-screen { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: #050805; border-radius: 16px / 13px; box-shadow: 0 0 0 7px #0d0f0c, 0 0 0 8px #474b44, inset 0 0 40px #000; margin: 8px; isolation: isolate; }
+.cctv-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
+.cctv-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
+.cctv-screen video[hidden] { display: none; }
+.cctv-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.78)); }
+.cctv-snow { position: absolute; inset: -10%; visibility: hidden; background: #6d766b url("../assets/images/scene/grain.webp"); }
+.cctv.is-lost .cctv-snow { visibility: visible; animation: grain .2s steps(4) infinite; }
+.cctv-cam, .cctv-rec, .cctv-time { position: absolute; font-size: 12px; line-height: 1.4; letter-spacing: .06em; color: #dce8d6; text-shadow: 0 0 3px #000, 0 0 3px #000; font-variant-numeric: tabular-nums; }
+.cctv-cam { left: 14px; top: 11px; } .cctv-time { left: 14px; bottom: 11px; }
+.cctv-rec { right: 14px; top: 11px; } .cctv-rec::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: #e0262b; animation: recBlink 2s steps(1) infinite; }
+@keyframes recBlink { 50% { opacity: .15; } }
+.cctv-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 16px 4px 0; }
+.cctv-btns button { min-height: 40px; font-size: 13px; color: #cfd1c2; background: linear-gradient(#4b4f48, #30332e); border: 1px solid #111310; border-radius: 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 0 #0d0e0c; cursor: pointer; }
+.cctv-btns button.is-on { color: #10180f; font-weight: 700; background: linear-gradient(#bfd3b2, #8fa884); }
+.cctv-btns button:active { transform: translateY(2px); box-shadow: none; }
+.cctv-note { margin: 10px 4px 0; font-size: 13px; color: #a5b39b; min-height: 1.9em; }
+.cctv-note.is-bad { color: #ff7a74; font-weight: 700; }
+
+/* ───────── 画像がない記事の記録写真 ───────── */
+.ph { position: absolute; inset: 0; display: block; overflow: hidden; }
+.thumb--none, .chart-img--none { position: relative; padding: 0; }
+.ph img, .thumb .ph img, .chart-img .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: none; }
+/* 人物の写真は、画像を入れるまで空欄 */
+.ph-text { font-family: var(--f-body); font-size: 11px; letter-spacing: .08em; line-height: 1.5; text-align: center; color: var(--faint); }
+.karte .ph-text { color: var(--ink-2); }
+
+/* ───────── オルドレンジ：暗がりで撮られた写真 ───────── */
+.thumb.is-photo img, .chart-img.is-photo img { object-fit: cover; filter: none; }
+.chart-img.is-photo { aspect-ratio: 4 / 3; }
+.b-figure--photo { max-width: 640px; }
+.b-figure--photo .fig-view { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #050505; }
+.b-figure--photo .fig-view :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; filter: none; transition: opacity .7s; }
+.b-figure--photo .fig-real { padding: 18px; object-fit: contain !important; background: radial-gradient(ellipse at center, #6d706b, #34373a 75%); opacity: 0; }
+.b-figure--photo.is-lit .fig-real { opacity: 1; }
+.fig-btn { min-height: 44px; margin-top: 8px; padding: 0 18px; font-size: 13px; color: var(--text); background: #1b1110; border: 1px solid var(--line); border-radius: 2px; cursor: pointer; }
+.fig-btn:hover { border-color: var(--blood-hi); }
+
+/* ───────── 停電 ───────── */
+.dark { position: fixed; inset: 0; z-index: 79; pointer-events: none; background: #000; opacity: 0; visibility: hidden; }
+.dark.is-on { visibility: visible; animation: powerCut var(--dur, 1.5s) linear both; }
+@keyframes powerCut { 0% { opacity: .75; } 12% { opacity: .15; } 26%, 82% { opacity: .97; } 100% { opacity: 0; } }
+.dark i { position: absolute; width: 74px; height: 16px; opacity: 0; background: radial-gradient(circle 5px at 10px 8px, #f3f0dc 45%, transparent), radial-gradient(circle 5px at 62px 8px, #f3f0dc 45%, transparent); filter: drop-shadow(0 0 7px rgba(255,250,220,.7)); }
+.dark.has-eyes i { animation: eyesIn var(--dur, 1.5s) linear both; }
+@keyframes eyesIn { 0%, 38% { opacity: 0; } 46%, 60% { opacity: .95; transform: none; } 63% { transform: scaleY(.1); } 66%, 78% { opacity: .95; transform: scale(1.25); } 82%, 100% { opacity: 0; } }
+
+/* ───────── 画面の内側から叩く手形 ───────── */
+.hands { position: fixed; inset: 0; z-index: 77; pointer-events: none; overflow: hidden; }
+.hands i { position: absolute; aspect-ratio: 420 / 620; background: url("../assets/images/scene/hand.webp") center / contain no-repeat; transform: rotate(var(--r)) scaleX(var(--fx, 1)); animation: slap 5.5s linear both; }
+@keyframes slap { 0% { opacity: 0; scale: 1.25; } 2% { opacity: .95; scale: 1; } 40% { opacity: .9; translate: 0 0; } 100% { opacity: 0; translate: 0 70px; } }
+.is-slapped .main { translate: 3px -3px; }
+.main { transition: translate .12s; }
+
+/* ───────── 画面の端から覗くもの ───────── */
+.lurker { position: fixed; bottom: -5vh; z-index: 76; height: min(108vh, 165vw); aspect-ratio: 645 / 878; pointer-events: none; visibility: hidden; overflow: hidden; }
+.lurker[data-side="r"] { right: 0; }
+.lurker[data-side="l"] { left: 0; transform: scaleX(-1); }
+.lurker.is-in { visibility: visible; }
+.lk { position: absolute; inset: 0; }   /* 動きは補間しない（カクッと切り替わるのが正しい） */
+.lk img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lk-all { transform: translateX(100%); will-change: transform; }
+.lk-neck { transform-origin: 48.1% 32.8%; } .lk-head { transform-origin: 22.3% 23.5%; } .lk-scythe { transform-origin: 36.6% 69%; }
+.lurker.is-gone .lk-all { transition: transform .13s ease-in; }
+
+/* ───────── 存在しない階 ───────── */
+.b8 { position: fixed; inset: 0; z-index: 130; background: #000; overflow: hidden; display: grid; place-items: center; cursor: pointer; }
+.b8-img { position: absolute; inset: 0; background: 60% 40% / cover no-repeat; animation: b8 4.4s cubic-bezier(.5,0,.9,.5) both; }
+@keyframes b8 { 0%, 16% { opacity: 0; } 30% { opacity: .85; transform: none; } 100% { opacity: 1; transform: scale(1.9); } }
+.b8 p { position: relative; margin: 0; padding: 0 20px; text-align: center; font-family: var(--f-title); font-weight: 800; font-size: clamp(20px, 4vw, 34px); letter-spacing: .14em; color: #f3e4df; text-shadow: 0 0 14px #000, 0 0 40px #000; }
+.b8 b { display: block; font-size: 2.6em; line-height: 1.2; color: #d3141b; }
+
+/* ───────── スマホ ───────── */
+@media (max-width: 980px) { .guide { grid-template-columns: minmax(0, 1fr); } .cctv { width: 100%; max-width: 560px; justify-self: center; } .cctv-screen { flex: none; aspect-ratio: 4 / 3; } }
+@media (max-width: 720px) {
+  .fx-hall i { inset: 3% 0 -21%; }
+  html[data-view="home"] .fx-hall::before { background: linear-gradient(180deg, rgba(8,4,4,.55), rgba(8,4,4,.35) 40%, transparent 60%); }
+  .cctv-screen { flex: none; aspect-ratio: 4 / 3; min-height: 0; }
+  .guide { gap: 24px; }
+  .board { padding: 18px 14px 20px; border-width: 5px; }
+  .board-h h2 { font-size: 21px; } .board-en { display: none; }
+  .lv { grid-template-columns: 48px 22px minmax(0, 1fr) auto; gap: 0 11px; min-height: 60px; }
+  .lv-no { grid-row: 1 / 3; font-size: 18px; } .lv-icon { grid-row: 1 / 3; width: 22px; height: 22px; }
+  .lv-name { font-size: 17px; align-self: end; } .lv-name small { display: none; }
+  .lv-list { grid-column: 3; grid-row: 2; font-size: 12.5px; -webkit-line-clamp: 1; align-self: start; }
+  .lv-count { grid-column: 4; grid-row: 1 / 3; }
+  .lv--here .lv-name { grid-row: 1 / 3; align-self: center; } .lv--here .lv-here { grid-column: 4; grid-row: 1 / 3; }
+  .lv[data-cat="oldrange"]::after { width: 120px; right: -34px; }
+  .hands i { max-width: 46vw; }
+}
+
+/* 画面の外にあるものは動かさない（horror.js が .is-away を付け外しする） */
+.is-away, .is-away * { animation-play-state: paused !important; }
+
+/* 演出OFF・視差効果を減らす：追加演出は出さない */
+html[data-fx="off"] :is(.dark, .hands, .lurker, .cctv-snow) { display: none; }
+@media (prefers-reduced-motion: reduce) { .dark, .hands, .lurker, .cctv-snow { display: none; } }

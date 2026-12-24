@@ -15,6 +15,8 @@ ARTICLES.push(
 
     en: 'EAST OPERATING ROOM',
 
+    placeholder: 'operating',
+
     summary: 'ウェアル・ファラスタが主に使用している手術室。常に血の匂いと腐敗臭がする。',
 
     updated: '2026-10-03',

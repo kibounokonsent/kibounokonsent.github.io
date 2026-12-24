@@ -72,25 +72,9 @@
 
   /* ───────── icons ───────── */
   const P = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const ICONS = {
-    cross: P('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>'),
-    person: P('<circle cx="12" cy="7.5" r="3.5"/><path d="M4.5 21c.6-4.2 3.6-6.5 7.5-6.5s6.9 2.3 7.5 6.5"/><path d="M10.5 7.2h.01M13.5 7.2h.01" stroke-width="2.2"/>'),
-    scalpel: P('<path d="M3 21l9.5-9.5"/><path d="M12.5 11.5L20 4c1 1 1 3-.5 4.5L14 14z"/><path d="M6.5 17.5l1 1"/>'),
-    bed: P('<path d="M3 6v13M21 13v6M3 15h18v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="11.5" r="1.8"/>'),
-    claw: P('<path d="M5 20c2-6 2-11 0-16 4 3 6 7 6 12"/><path d="M11 20c1.5-5 1.5-9 .5-13 3.5 3 5 6.5 4.5 11"/><path d="M17 20c1-3 1-6 .5-8.5 2.5 2 3.5 4.5 3 7.5"/>'),
-    door: P('<path d="M5 21V4a1 1 0 011-1h12a1 1 0 011 1v17"/><path d="M3 21h18"/><path d="M15 12h.01" stroke-width="2.4"/><path d="M8 7h6"/>'),
-    pulse: P('<path d="M2 12h4l2-5 3 10 3-12 2 7h6"/>'),
-    branch: P('<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12c0-3 4-5 10-0"/><path d="M8 12h8"/>'),
-    book: P('<path d="M4 4.5A1.5 1.5 0 015.5 3H20v16H5.5A1.5 1.5 0 004 20.5z"/><path d="M4 20.5A1.5 1.5 0 005.5 22H20v-3"/><path d="M9 8h7"/>'),
-    search: P('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>'),
-    eye: P('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/>'),
-    eyeOff: P('<path d="M3 3l18 18"/><path d="M10.6 5.6A10.6 10.6 0 0112 5.5c6.4 0 10 6.5 10 6.5a17.4 17.4 0 01-3.2 3.9M6.4 6.9C3.6 8.7 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>'),
-    back: P('<path d="M15 5l-7 7 7 7"/>'),
-    next: P('<path d="M9 5l7 7-7 7"/>'),
-    sound: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/>'),
-    mute: P('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
-    list: P('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" />'),
-  };
+  /* 院内サインの絵文字。形は js/core/icons.js の ICON_PATHS にある */
+  const ICONS = Object.fromEntries(Object.entries(ICON_PATHS).map(([k, d]) =>
+    [k, `<svg viewBox="0 0 48 48" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${d}"/></svg>`]));
 
   /* ───────── logo（SITE.logo が空なら文字タイトル） ───────── */
   function logoHTML(kind) {
@@ -103,6 +87,9 @@
   function heroLogoHTML() {
     return `<span class="hl" role="img" aria-label="${esc(SITE.title)} ${esc(SITE.subtitle || '')}"><img class="hl-img" src="${esc(SITE.heroLogo)}" alt=""></span>`;
   }
+
+  /* horror.js への合図 */
+  const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
 
   /* ───────── sanity gauge ───────── */
   const FX = Object.assign({ entryGate: true, sanityGauge: true, sanityLoss: 6, sanityDrain: { seconds: 15, amount: 1 }, redactLoss: 3, whispers: true, corruption: true, zeroRot: 0.22, destroy: true, destroyHits: 7, jumpscare: true, sound: true, soundVolume: 0.7, ambient: true, ambientVolume: 0.6, ecg: true }, SITE.effects || {});
@@ -144,6 +131,7 @@
       if (before > 0 && this.value === 0) { madness(); route(true); }          // 0 のときだけの記事が現れる
       else if (before === 0 && this.value > 0) route(true);                   // 正気に戻ると消える
       if (lvBefore !== lvAfter) { corrupt.restart(); amb.retune(); }
+      emit('kh:sanity', { before, value: this.value });
     },
     lose(n) { if (FX.sanityGauge && !this.locked && this.value > 0) this.set(this.value - n); },
     visit(id) {
@@ -653,8 +641,8 @@
     //       唸り   サー    低音    心拍  ゆらぎ 欠落  物音の間隔(ms)   出る物音（重み）
     high: { hum: .05,  hiss: .016, drone: 0,    bpm: 64,  jit: .02, skip: 0,   ev: [14000, 28000], pool: { drip: 3, buzz: 3, chime: 1, squeak: 1 } },
     mid:  { hum: .065, hiss: .03,  drone: .03,  bpm: 84,  jit: .07, skip: .03, ev: [9000, 18000],  pool: { drip: 2, buzz: 3, squeak: 2, clang: 1, chime: 1, steps: 1 } },
-    low:  { hum: .08,  hiss: .05,  drone: .08,  bpm: 108, jit: .2,  skip: .08, ev: [6000, 12000],  pool: { drip: 1, buzz: 2, squeak: 1, clang: 2, steps: 2, knock: 1, wail: 1, chime: 1 } },
-    zero: { hum: .1,   hiss: .08,  drone: .14,  bpm: 126, jit: .28, skip: .1,  ev: [3500, 8000],   pool: { buzz: 2, clang: 1, steps: 2, knock: 2, wail: 2, breath: 2 }, flat: [18000, 34000] },
+    low:  { hum: .08,  hiss: .05,  drone: .08,  bpm: 108, jit: .2,  skip: .08, ev: [6000, 12000],  pool: { drip: 1, buzz: 2, squeak: 1, clang: 2, steps: 2, knock: 1, wail: 1, chime: 1, scratch: 1 } },
+    zero: { hum: .1,   hiss: .08,  drone: .14,  bpm: 126, jit: .28, skip: .1,  ev: [3500, 8000],   pool: { buzz: 2, clang: 1, steps: 2, knock: 2, wail: 2, breath: 2, scratch: 2 }, flat: [18000, 34000] },
   };
   const amb = {
     on: false, n: null, verb: null, timers: [], nextFlat: 0, flatUntil: 0,
@@ -888,6 +876,17 @@
         [[800, 6], [1150, 7]].forEach(([ff, q]) => { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q; s.connect(bp); bp.connect(lp); });
         lp.connect(env); env.connect(o); s.start(t); s.stop(t + d + .05); v.start(t); v.stop(t + d + .05);
       },
+      /* 壁の向こうを、爪で引っかく */
+      scratch() {
+        const c = actx, o = this.place(c, rnd(-.9, .9), .5, .5);
+        let k = 0;
+        for (let i = 0, n = 3 + Math.floor(Math.random() * 4); i < n; i++) {
+          const d = rnd(.16, .42), t = c.currentTime + k;
+          sfx.noise(c, o, t, d, .16, 'bandpass', rnd(2200, 3400), rnd(1200, 1900), 5);
+          sfx.noise(c, o, t, d * .8, .1, 'bandpass', rnd(4200, 5600), 2600, 9);
+          k += d + rnd(.05, .3);
+        }
+      },
       /* 耳元の息づかい */
       breath() {
         const c = actx, t = c.currentTime, o = this.place(c, Math.random() < .5 ? -.95 : .95, 1, .05);
@@ -1030,8 +1029,8 @@
     for (let i = 0; i < 1 + big; i++) {
       const s = document.createElement('span');
       s.className = 'stain';
-      const size = rnd(18, 46) * big;
-      s.style.cssText = `left:${x - r.left + rnd(-14, 14) - size / 2}px;top:${y - r.top + rnd(-14, 14) - size / 2}px;width:${size}px;height:${size * rnd(.6, 1)}px;transform:rotate(${rnd(0, 360)}deg)`;
+      const size = rnd(46, 110) * big;
+      s.style.cssText = `left:${x - r.left + rnd(-14, 14) - size / 2}px;top:${y - r.top + rnd(-14, 14) - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${rnd(0, 360)}deg)`;
       el.appendChild(s);
     }
   }
@@ -1051,8 +1050,8 @@
     if (!fxActive()) return;
     const layer = $('#gore');
     const s = document.createElement('span');
-    s.className = 'screen-splat';
-    const size = rnd(120, 260);
+    s.className = `screen-splat screen-splat--${1 + Math.floor(Math.random() * 3)}`;
+    const size = rnd(260, 520);
     s.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;transform:rotate(${rnd(0, 360)}deg)`;
     layer.appendChild(s);
     const all = layer.querySelectorAll('.screen-splat');
@@ -1293,9 +1292,16 @@
   const spoilTag = (a) => (a.spoiler ? '<span class="tag-spoiler">ネタバレ</span>' : '');
   const stampTag = (a, cls) => (a.stamp ? `<span class="${cls}">${esc(a.stamp)}</span>` : '');
 
+  /* 画像がまだない記事：施設や用語などは院内の記録写真で埋める（config.js の placeholders）。
+     人物は画像を入れるまで空欄のまま。勝手に絵を当てない。 */
+  function noPhoto(a) {
+    const src = a.cat === 'people' ? '' : (SITE.placeholderFiles || {})[a.placeholder || (SITE.placeholders || {})[a.cat]];
+    return src ? `<span class="ph"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></span>` : '<span class="ph-text">写真<br>なし</span>';
+  }
+
   const thumb = (a, cls = '') => a.image
-    ? `<div class="thumb ${cls}"><img src="${esc(a.image)}" alt="" loading="lazy"></div>`
-    : `<div class="thumb thumb--none ${cls}" aria-hidden="true"><span>NO<br>IMAGE</span></div>`;
+    ? `<div class="thumb ${cls} ${a.photo ? 'is-photo' : ''}"><img src="${esc(a.image)}" alt="" loading="lazy"></div>`
+    : `<div class="thumb thumb--none ${cls}" aria-hidden="true">${noPhoto(a)}</div>`;
 
   function card(a) {
     return `
@@ -1317,7 +1323,7 @@
     /* 主要人物：大きなプロフィール */
     profile: (items) => `<div class="profiles">${items.map((a) => `
       <a class="profile" href="#/article/${a.id}">
-        <div class="profile-img">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : '<span>NO IMAGE</span>'}</div>
+        <div class="profile-img">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : noPhoto(a)}</div>
         <div class="profile-body">
           <p class="profile-en">${esc(a.en || '')}</p>
           <h3 class="profile-name">${esc(a.title)}${spoilTag(a)}</h3>
@@ -1334,7 +1340,7 @@
         <span class="badge-hole" aria-hidden="true"></span>
         <p class="badge-org">${esc(SITE.title)}<span>STAFF ID</span></p>
         <div class="badge-main">
-          <div class="badge-photo">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : '<span>NO<br>PHOTO</span>'}</div>
+          <div class="badge-photo">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : noPhoto(a)}</div>
           <div class="badge-id">
             <p class="badge-name">${esc(a.title)}</p>
             ${a.kana ? `<p class="badge-kana">${esc(a.kana)}</p>` : ''}
@@ -1351,7 +1357,7 @@
         <span class="karte-clip" aria-hidden="true"></span>
         <header class="karte-h"><span>診療録</span><span>患者番号 ${fileNo(a)}</span></header>
         <div class="karte-top">
-          <div class="karte-photo">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : '<span>写真<br>なし</span>'}</div>
+          <div class="karte-photo">${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : noPhoto(a)}</div>
           <div class="karte-who">
             <p class="karte-label">氏名</p>
             <p class="karte-name">${esc(a.title)}</p>
@@ -1366,7 +1372,7 @@
       </a>`).join('')}</div>`,
 
     /* 病院施設：扉の並ぶ廊下 */
-    doors: (items) => `<div class="corridor">${items.map(door).join('')}</div>`,
+    doors: (items) => `<div class="corridor">${items.map(door).join('')}${items.length < 5 ? ['施錠中', '使用禁止', '施錠中', '施錠中'].slice(0, 5 - items.length).map(lockedDoor).join('') : ''}</div>`,
   };
 
   function door(a) {
@@ -1384,14 +1390,19 @@
       </a>`;
   }
 
+  /* まだ記録のない扉 */
+  function lockedDoor(sign, i) {
+    return `
+      <div class="door is-locked" aria-hidden="true">
+        <p class="door-plate"><span class="door-room">ROOM ---</span><span class="door-name">${i === 1 ? '██████' : '未記録'}</span></p>
+        <div class="door-frame"><div class="door-leaf"><span class="door-window"></span><span class="door-knob"></span><span class="door-sign">${sign}</span></div></div>
+      </div>`;
+  }
+
   /* 記事がないときの空欄 */
   function emptyFor(layout, text) {
     if (layout === 'doors') {
-      return `<div class="corridor">${['施錠中', '施錠中', '使用禁止', '施錠中'].map((s, i) => `
-        <div class="door is-locked" aria-hidden="true">
-          <p class="door-plate"><span class="door-room">ROOM ---</span><span class="door-name">${i === 2 ? '██████' : '未記録'}</span></p>
-          <div class="door-frame"><div class="door-leaf"><span class="door-window"></span><span class="door-knob"></span><span class="door-sign">${s}</span></div></div>
-        </div>`).join('')}</div>
+      return `<div class="corridor">${['施錠中', '施錠中', '使用禁止', '施錠中', '施錠中'].map(lockedDoor).join('')}</div>
         <p class="corridor-note">${esc(text || '扉はまだ開かない。')}</p>`;
     }
     if (layout === 'karte') return `<div class="kartes"><div class="karte is-blank"><span class="karte-clip"></span><header class="karte-h"><span>診療録</span><span>患者番号 ---</span></header><p class="karte-blank">${esc(text || '空床。')}</p></div></div>`;
@@ -1421,7 +1432,9 @@
         const rows = tableRows(b);
         return `<div class="b-table-wrap"><table class="b-table">${b.head ? `<thead><tr>${b.head.map((h) => `<th>${inline(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       }
-      case 'image': return `<figure class="b-figure"><img src="${esc(b.src)}" alt="${esc(b.caption || '')}" loading="lazy">${b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''}</figure>`;
+      /* reveal があるときは「暗い写真」→ ボタンで元の絵が浮かび上がる */
+      case 'image': if (b.reveal) return `<figure class="b-figure b-figure--photo"><div class="fig-view">${b.video ? `<video src="${esc(b.video)}" poster="${esc(b.src)}" muted loop playsinline preload="none" aria-label="${esc(b.caption || '')}"></video>` : `<img src="${esc(b.src)}" alt="${esc(b.caption || '')}" loading="lazy">`}<img class="fig-real" data-src="${esc(b.reveal)}" alt=""></div><button type="button" class="fig-btn" aria-pressed="false">明るく補正する</button>${b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''}</figure>`;
+        return `<figure class="b-figure"><img src="${esc(b.src)}" alt="${esc(b.caption || '')}" loading="lazy">${b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''}</figure>`;
       case 'flow': return `<ol class="b-flow">${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ol>`;
       case 'html': return b.html; // 上級者向け：生のHTML
       default: return '';
@@ -1436,6 +1449,45 @@
       <p><strong>ネタバレあります！</strong><span>特別病棟モード：結末・物語の裏側を含むすべての記録を表示しています。</span></p>
       <button type="button" class="spoil-banner-btn" data-set-mode="safe">ネタバレなしに戻す</button>
     </div>`;
+  }
+
+  /* 壁に掛かった総合案内板。階の色は config.js の floorColors */
+  function floorBoard() {
+    const col = SITE.floorColors || [];
+    return `
+      <div class="board">
+        <i class="board-screw"></i><i class="board-screw"></i><i class="board-screw"></i><i class="board-screw"></i>
+        <header class="board-h"><span class="board-cross" aria-hidden="true">✚</span><h2>院内案内図</h2><span class="board-en">FLOOR GUIDE</span></header>
+        <p class="lv lv--here"><span class="lv-no">1F</span><span class="lv-icon">${ICONS.desk}</span><span class="lv-name">夜間受付<small>RECEPTION</small></span><span class="lv-here">現在地</span></p>
+        ${CATS().map((c, i) => {
+          const list = inCat(c.id).filter((a) => !a.madness), n = inCat(c.id).length;
+          const names = list.slice(0, 3).map((a) => esc(a.title)).join('・') + (list.length > 3 ? '　ほか' : '');
+          return `<a class="lv" href="#/cat/${c.id}" data-cat="${c.id}" style="--lv:${esc(c.color || col[i % col.length] || '#4b6a66')}">
+            <span class="lv-no">${esc(c.ward)}</span>
+            <span class="lv-icon">${ICONS[c.icon] || ''}</span>
+            <span class="lv-name">${esc(c.name)}<small>${esc(c.en)}</small></span>
+            <span class="lv-list">${names || '空室'}</span>
+            <span class="lv-count">${n ? `${n}<small>件</small>` : '－'}</span>
+          </a>`;
+        }).join('')}
+      </div>`;
+  }
+
+  /* 監視カメラ（映像の切り替えと「何か」が映る処理は horror.js） */
+  function cctv() {
+    const cams = SITE.cameras || [];
+    if (!cams.length || FX.cctv === false) return '';
+    return `
+      <div class="cctv" id="cctv">
+        <p class="cctv-h"><span>警備室モニター</span><span class="cctv-en">SECURITY</span></p>
+        <div class="cctv-screen">
+          <img id="cctv-img" src="${esc(cams[0].images[0])}" alt="監視カメラの映像"><video id="cctv-vid" muted loop playsinline preload="none" hidden></video>
+          <i class="cctv-scan" aria-hidden="true"></i><i class="cctv-snow" aria-hidden="true"></i>
+          <span class="cctv-cam" id="cctv-cam">CAM 01　${esc(cams[0].name)}</span><span class="cctv-rec">REC</span><span class="cctv-time" id="cctv-time"></span>
+        </div>
+        <div class="cctv-btns">${cams.map((c, i) => `<button type="button" data-cam="${i}" class="${i ? '' : 'is-on'}">${esc(c.name)}</button>`).join('')}</div>
+        <p class="cctv-note" id="cctv-note">異常なし</p>
+      </div>`;
   }
 
   function viewHome() {
@@ -1456,20 +1508,9 @@
         <p class="hero-mode">現在の入院区分：<strong>${MODE_TEXT[mode || 'safe'].ward}（${MODE_TEXT[mode || 'safe'].label}）</strong></p>
       </section>
       ${notices ? `<div class="ticker" aria-label="院内放送"><div class="ticker-track">${notices}<span class="sep">✚</span>${notices}<span class="sep">✚</span></div></div>` : ''}
-      <section class="sec">
-        <header class="sec-h"><p class="sec-en">FLOOR GUIDE</p><h2>院内案内図</h2></header>
-        <div class="wards ${CATS().length % 4 === 3 ? 'wards--feature' : CATS().length % 3 === 0 ? 'wards--3' : ''}">
-          ${CATS().map((c) => {
-            const n = inCat(c.id).length;
-            return `<a class="ward" href="#/cat/${c.id}" data-cat="${c.id}">
-              <span class="ward-no">${esc(c.ward)}</span>
-              <span class="ward-icon">${ICONS[c.icon] || ''}</span>
-              <span class="ward-name">${esc(c.name)}</span>
-              <span class="ward-en">${esc(c.en)}</span>
-              <span class="ward-count">${n ? `記録 ${n} 件` : '空室'}</span>
-            </a>`;
-          }).join('')}
-        </div>
+      <section class="sec guide">
+        ${floorBoard()}
+        ${cctv()}
       </section>
       <section class="sec">
         <header class="sec-h"><p class="sec-en">RECENT RECORDS</p><h2>最近更新された記録</h2></header>
@@ -1557,7 +1598,7 @@
           <aside class="art-side">
             <div class="chart">
               <p class="chart-h">${chartName[0]} <span>${chartName[1]}</span></p>
-              ${a.image ? `<div class="chart-img"><img src="${esc(a.image)}" alt="${esc(a.title)}"></div>` : `<div class="chart-img chart-img--none" aria-hidden="true"><span>NO IMAGE</span></div>`}
+              ${a.image ? `<div class="chart-img ${a.photo ? 'is-photo' : ''}"><img src="${esc(a.image)}" alt="${esc(a.title)}"></div>` : `<div class="chart-img chart-img--none" aria-hidden="true">${noPhoto(a)}</div>`}
               <p class="chart-name">${esc(a.title)}</p>
               ${info.length ? `<dl class="chart-dl">${info.map(([k, v, sp]) => `<dt>${esc(k)}</dt><dd class="${sp ? 'is-spoil' : ''}">${inline(v)}</dd>`).join('')}</dl>` : ''}
             </div>
@@ -1675,8 +1716,20 @@
     hud();
     corrupt.scan();
     heroLogo.mount();
+    document.documentElement.dataset.view = head || 'home';
+    emit('kh:render', { view: head || 'home', arg });
     if (readingId) sanity.visit(arg);
   }
+
+  app.addEventListener('click', (e) => {
+    const btn = e.target.closest('.fig-btn'); if (!btn) return;
+    const fig = btn.closest('.b-figure'), real = fig.querySelector('.fig-real'), lit = !fig.classList.contains('is-lit');
+    if (!real.getAttribute('src')) real.src = real.dataset.src;
+    fig.classList.toggle('is-lit', lit); btn.setAttribute('aria-pressed', String(lit)); btn.textContent = lit ? '元の写真に戻す' : '明るく補正する';
+  });
+
+  /* 登場アニメは1回だけ（残しておくと、ノイズのたびにページが組み上がり直してしまう） */
+  app.addEventListener('animationend', (e) => { if (e.target === app && app.classList.contains('is-in') && !document.documentElement.classList.contains('is-glitch')) app.classList.remove('is-in'); });
 
   /* 精神ゲージ 0：古い記録を叩く（リンク遷移より先に横取りする） */
   document.addEventListener('click', (e) => {
@@ -1722,7 +1775,7 @@
 
     const fxBtn = $('#fx-toggle');
     const paintFx = () => { document.documentElement.dataset.fx = effectsOn ? 'on' : 'off'; fxBtn.textContent = effectsOn ? '演出：ON' : '演出：OFF'; };
-    fxBtn.addEventListener('click', () => { effectsOn = !effectsOn; local.set('kh-effects', effectsOn); paintFx(); paintSnd(); if (effectsOn) amb.start(); else amb.stop(); });
+    fxBtn.addEventListener('click', () => { effectsOn = !effectsOn; local.set('kh-effects', effectsOn); paintFx(); emit('kh:sanity', { before: sanity.value, value: sanity.value }); paintSnd(); if (effectsOn) amb.start(); else amb.stop(); });
     paintFx();
 
     /* 音のON/OFF（ヘッダーのスピーカー） */
@@ -1765,6 +1818,9 @@
     paintMode();
     corrupt.restart();
   }
+
+  /* horror.js（精神低下の追加演出）から使う部品 */
+  window.KH = { sanity, sfx, amb, corrupt, fxActive, FX, rnd, pick, esc };
 
   shell();
   window.addEventListener('hashchange', () => { sfx.page(); route(); });

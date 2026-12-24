@@ -8,12 +8,14 @@ ARTICLES.push(
     en: 'ORDRANGE',
     summary: 'オールド・レンジニウムが生み出した生物兵器。複数の種類が存在する。',
     updated: '2026-10-02',
-    image: '',
+    image: 'assets/images/scene/photo-beast.webp',
+    photo: true,
     keywords: ['生物兵器', 'オルドレンジ'],
     info: [
       ['分類', '生物兵器'],
       ['創造者', '[[old-rangenium]]'],
-      ['種類', '複数（[[oldrange-mantis]]ほか）'],
+      ['種類', '複数（[[oldrange-mantis]]・[[oldrange-wolf]]ほか）'],
+      ['特徴', '一つ目'],
       ['最大級', '全長10km超'],
     ],
     sections: [
@@ -37,13 +39,14 @@ ARTICLES.push(
         body: [
           { type: 'table', head: ['種類', '大きさ', '備考'], rows: [
             ['[[oldrange-mantis]]', '約5m', '現在出ている一例'],
+            ['[[oldrange-wolf]]', '約4m', '群れで動く'],
             ['[[oldrange-large|大型種]]', '30m超', '様々な種類'],
             ['[[oldrange-large|ムカデ型]]', '全長10km超', '最大級'],
           ] },
         ],
       },
     ],
-    related: ['oldrange-mantis', 'oldrange-large', 'old-rangenium', 'route-normal'],
+    related: ['oldrange-mantis', 'oldrange-wolf', 'oldrange-large', 'old-rangenium', 'route-normal'],
   },
 
   {
@@ -52,15 +55,16 @@ ARTICLES.push(
     title: 'オルドレンジ：カマキリ型',
     kana: 'おるどれんじかまきりがた',
     en: 'ORDRANGE / MANTIS',
-    summary: '約5m。黒い骨とも機械ともつかない身体と、赤い瞳。鎌はどんなものでも切り裂く。',
+    summary: '約5m。黒い骨とも機械ともつかない身体と、赤い一つ目。鎌はどんなものでも切り裂く。',
     updated: '2026-10-02',
-    image: 'assets/images/oldrange/mantis.svg',
+    image: 'assets/images/scene/photo-mantis.webp',
+    photo: true,
     keywords: ['カマキリ', '鎌'],
     info: [
       ['分類', '[[oldrange]]'],
       ['体長', '約5m'],
       ['外見', '黒い骨／機械のような身体'],
-      ['瞳', '赤'],
+      ['瞳', '赤（一つ目）'],
       ['速度', '音速超'],
     ],
     sections: [
@@ -68,7 +72,7 @@ ARTICLES.push(
         h: '概要',
         body: [
           '[[oldrange]]のうち、現在出ている一例。',
-          { type: 'image', src: 'assets/images/oldrange/mantis.svg', caption: 'オルドレンジ：カマキリ型' },
+          { type: 'image', src: 'assets/images/scene/photo-mantis.webp', video: 'assets/images/scene/mantis.mp4', reveal: 'assets/images/oldrange/mantis.svg', caption: 'オルドレンジ：カマキリ型' },
         ],
       },
       {
@@ -77,7 +81,7 @@ ARTICLES.push(
           { type: 'list', items: [
             '大きさは約5m',
             '黒い骨のような、機械のような身体',
-            '赤い瞳',
+            '赤い一つ目',
             '腕や足などが==浮いている==',
           ] },
         ],
@@ -100,9 +104,69 @@ ARTICLES.push(
         ],
       },
     ],
-    related: ['oldrange', 'oldrange-large', 'old-rangenium'],
+    related: ['oldrange', 'oldrange-wolf', 'oldrange-large', 'old-rangenium'],
   },
 
+  {
+    id: 'oldrange-wolf',
+    cat: 'oldrange',
+    title: 'オルドレンジ：オオカミ型',
+    kana: 'おるどれんじおおかみがた',
+    en: 'ORDRANGE / WOLF',
+    summary: '約4m。群れで動く四足のオルドレンジ。音速を超える足を持ち、動きは獣に近い。',
+    updated: '2026-12-24',
+    image: 'assets/images/scene/photo-wolf.webp',
+    photo: true,
+    keywords: ['オオカミ', '狼', '群れ', '四足'],
+    info: [
+      ['分類', '[[oldrange]]'],
+      ['体長', '約4m'],
+      ['外見', '黒い身体／四足'],
+      ['瞳', '赤（一つ目）'],
+      ['速度', '音速超'],
+      ['行動', '群れ'],
+    ],
+    sections: [
+      {
+        h: '概要',
+        body: [
+          '[[oldrange]]のうち、四足で動く種類。==群れで動く==。',
+          { type: 'image', src: 'assets/images/scene/photo-wolf.webp', video: 'assets/images/scene/wolf.mp4', reveal: 'assets/images/oldrange/oldrange-03.svg', caption: 'オルドレンジ：オオカミ型' },
+        ],
+      },
+      {
+        h: '外見',
+        body: [
+          { type: 'list', items: [
+            '大きさは約4m',
+            '黒い身体と、背中に並ぶ棘',
+            '赤い一つ目',
+            '長い尾',
+          ] },
+        ],
+      },
+      {
+        h: '行動',
+        body: [
+          { type: 'table', head: ['項目', '記録'], rows: [
+            ['群れ', '群れで動く'],
+            ['動き', '獣に近く、威圧的'],
+          ] },
+        ],
+      },
+      {
+        h: '能力',
+        body: [
+          { type: 'table', head: ['項目', '記録'], rows: [
+            ['瞬発力', '凄まじい。音速を超える'],
+            ['耐久力', '凄まじい。どんな攻撃も通さない'],
+            ['再生', '破損しても再生する'],
+          ] },
+        ],
+      },
+    ],
+    related: ['oldrange', 'oldrange-mantis', 'oldrange-large'],
+  },
 
   {
     id: 'oldrange-large',
@@ -112,7 +176,8 @@ ARTICLES.push(
     en: 'ORDRANGE / LARGE',
     summary: 'カマキリ型以外にも様々な種類が存在する。30m超、そして全長10km超のムカデ型。',
     updated: '2026-10-02',
-    image: 'assets/images/oldrange/centipede.svg',
+    image: 'assets/images/scene/photo-centipede.webp',
+    photo: true,
     keywords: ['ムカデ', '大型', '30m', '10km'],
     info: [
       ['分類', '[[oldrange]]'],
@@ -131,12 +196,12 @@ ARTICLES.push(
         h: 'ムカデ型',
         body: [
           'さらに、==全長10kmを超えるムカデ型==も存在している。',
-          { type: 'image', src: 'assets/images/oldrange/centipede.svg', caption: 'オルドレンジ：ムカデ型' },
+          { type: 'image', src: 'assets/images/scene/photo-centipede.webp', reveal: 'assets/images/oldrange/centipede.svg', caption: 'オルドレンジ：ムカデ型' },
           { type: 'note', title: '記録', text: '詳細は未記載。' },
         ],
       },
     ],
-    related: ['oldrange', 'oldrange-mantis'],
+    related: ['oldrange', 'oldrange-mantis', 'oldrange-wolf'],
   }
 );
 

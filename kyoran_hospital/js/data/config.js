@@ -37,7 +37,17 @@ const SITE = {
      ambient       : 環境音（蛍光灯の唸り・空調のサー音・院内の物音）。精神ゲージが減るほど不穏になる
      ambientVolume : 環境音だけの音量（0〜1）
      ecg           : 心電図モニターの「ピッ…ピッ…」。ゲージが減るほど速く・不規則に、0 では心停止音も
-     whispers      : 背景にまれに浮かぶ囁き */
+     whispers      : 背景にまれに浮かぶ囁き
+     ── ここから下は js/core/horror.js の演出（ゲージが 60 を切ると始まる） ──
+     hall          : 背景の廊下。ゲージが減るたびにオルドレンジが近づいてくる
+     cctv          : トップの監視カメラ
+     blackout      : 停電
+     steps         : 近づいてくるときの足音と、画面の揺れ
+     handprints    : 画面を内側から叩く、血の手形
+     peek          : 手を止めていると、画面の端からオルドレンジが覗く
+     falseText     : 読んでいる文が、一瞬だけ別の文に変わる
+     phantomFloor  : 案内板に、存在しない階が増える
+     tabTitle      : 別のタブを見ているあいだ、タブの名前が変わる */
   /* entryGate を false にしたときの初期モード：'safe'（ネタバレなし） / 'spoiler'（ネタバレあり） */
   defaultMode: 'safe',
 
@@ -58,6 +68,15 @@ const SITE = {
     ambientVolume: 0.6,
     ecg: true,
     whispers: true,
+    hall: true,
+    cctv: true,
+    blackout: true,
+    handprints: true,
+    steps: true,
+    peek: true,
+    falseText: true,
+    phantomFloor: true,
+    tabTitle: true,
   },
 
   /* トップページを流れる「院内放送」。空の配列 [] にすると非表示 */
@@ -87,4 +106,39 @@ const SITE = {
     'たすけて', 'ここからだして', 'みている', 'つぎはあなた',
     'しんさつのじかんです', 'めだまをください', 'にげられない', 'わらって',
   ],
+
+  /* 読んでいる文が、一瞬だけこれに変わる（ゲージ 30 未満） */
+  falseTexts: [
+    'おまえが読んでいるのを、ずっと見ている。', 'この先を読んではいけない。', 'うしろに、いる。',
+    'もう何度も、ここへ来ているだろう。', 'あなたの病室は、用意できています。', '読むのをやめたら、来る。',
+  ],
+  /* 別のタブを見ているあいだの、タブの名前（ゲージ 60 未満） */
+  tabTitles: ['うしろ', 'どこへ いくの', 'まだ みてるよ', 'もどってきて'],
+
+  /* 院内案内図の階の色（上から順に。categories.js に color: '#…' と書くとそちらが優先） */
+  floorColors: ['#3f6b66', '#8b6a33', '#8d1f1c', '#55704e', '#3f5a76', '#6d4c5e', '#3a2a2a'],
+
+  /* 背景の廊下：左から順に、ゲージ 60以上／45〜59／30〜44／15〜29／1〜14／0 */
+  hallImages: [0, 1, 2, 3, 4, 5].map((n) => `assets/images/scene/hall-${n}.webp`),
+
+  /* 監視カメラ。images は左がふだん、右へ行くほど精神が低いときの映像（枚数は自由）。
+     clip を書くと、精神が低いあいだだけ映像が流れる */
+  cameras: [
+    { name: '廊下',   images: ['assets/images/scene/cam-hall-0.webp'], clip: 'assets/images/scene/cam-hall.mp4' },
+    { name: '手術室', images: ['assets/images/scene/cam-operating-0.webp', 'assets/images/scene/cam-operating-1.webp'] },
+    { name: '非常口', images: ['assets/images/scene/cam-exit-0.webp', 'assets/images/scene/cam-exit-1.webp'] },
+  ],
+
+  /* モニターの下の一言。左から順に、ふだん／ゲージ 45〜59／30〜44／15〜29／1〜14／0 */
+  cameraNotes: ['異常なし', '扉の奥に、赤い光。', '扉から、何か出てくる。', '廊下に、いる。', 'こちらに気づいている。', 'カメラの前に、いる。'],
+
+  /* 画像のない記事に出す記録写真。左が cat の名前、右が下の placeholderFiles の名前。
+     院内名簿（people）は対象外：人物は image を書くまで「写真なし」のまま */
+  placeholders: {
+    overview: 'ward', facility: 'door', system: 'monitor', glossary: 'ward', routes: 'exit',
+  },
+  placeholderFiles: {
+    ward: 'assets/images/scene/photo-ward.webp', door: 'assets/images/scene/photo-door.webp', monitor: 'assets/images/scene/photo-monitor.webp',
+    exit: 'assets/images/scene/exit-0.webp', operating: 'assets/images/scene/operating-0.webp',
+  },
 };
