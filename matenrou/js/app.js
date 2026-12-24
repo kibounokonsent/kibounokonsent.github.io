@@ -79,7 +79,7 @@
   /* 紋章 */
   function sigil(sideName) {
     var k = sideName === 'heaven' ? 'angel' : sideName === 'abyss' ? 'demon' : 'human';
-    return '<span class="sigil ' + (sideName || 'none') + '" aria-hidden="true">' + emblem(k) + '</span>';
+    return '<span class="sigil ' + (sideName || 'none') + '" aria-hidden="true">' + ORN.halo() + emblem(k) + '</span>';
   }
   function embOfArticle(id) { return SIN_EMB.indexOf(id) >= 0 ? [id] : null; }
   function embOfKind(text) { for (var i = 0; i < KINDS.length; i++) if (text && String(text).indexOf(KINDS[i][1]) >= 0) return KINDS[i][0]; return ''; }
@@ -87,7 +87,8 @@
     var ids = [].concat(id);
     return ids.map(function (k, i) { return '<span class="emb-wrap" style="--d:' + ((delay || 0) + i * 0.5) + 's">' + emblem(k, reduced ? '' : 'drawn') + '</span>'; }).join('');
   }
-  function divider(kind) { return '<div class="wrap divider ' + (kind || 'heaven') + '" aria-hidden="true">' + emblem(kind === 'abyss' ? 'orn-demon' : 'orn-angel') + '</div>'; }
+  var REALM_OF_SIDE = { heaven: 'heaven', abyss: 'abyss', none: 'ground' };
+  function divider(kind) { return '<div class="wrap divider ' + (kind || 'heaven') + '">' + ORN.rule(kind || 'heaven') + '</div>'; }
 
   /* ---------- 共通パーツ ---------- */
   function listRow(a, opt) {
@@ -104,7 +105,7 @@
   function realmCrumb(rid) { var r = realmById[rid]; return r ? { html: realmTag(rid), href: '#/r/' + rid } : rid === 'deep' ? { t: '深層', href: '#/deep' } : { t: '資料' }; }
   function logoGradient() {
     return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="logoGrad" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="313">' +
-      '<stop offset="0" style="stop-color:var(--heaven)"/><stop offset=".40" style="stop-color:var(--text)"/><stop offset=".64" style="stop-color:var(--text)"/><stop offset="1" style="stop-color:var(--abyss)"/>' +
+      '<stop offset="0" style="stop-color:var(--al-l0)"/><stop offset=".40" style="stop-color:var(--al-l1)"/><stop offset=".64" style="stop-color:var(--al-l1)"/><stop offset="1" style="stop-color:var(--al-l2)"/>' +
       '</linearGradient></defs></svg>';
   }
   /* 塔の階（昇塔は上から＝神級→化級、降塔は上から＝霊級→神級） */
@@ -120,7 +121,7 @@
         '<div class="side-v l">人の世は、その間にある。</div>' +
         '<div class="hero-center">' +
           '<div class="verse up"><p>天使は、人を喰らう。</p><span class="latin">angeli homines devorant</span></div>' +
-          '<div class="mark">' + rose('halo-rose', 'line') + logoSvg(reduced ? '' : 'drawn', 'url(#logoGrad)') + '</div>' +
+          '<div class="mark">' + ALTAR.hero() + rose('halo-rose', 'line') + logoSvg(reduced ? '' : 'drawn', 'url(#logoGrad)') + '</div>' +
           '<div class="verse down"><p>悪魔は、人と契約する。</p><span class="latin">daemones cum hominibus paciscuntur</span></div>' +
         '</div>' +
         '<div class="side-v r latin">Turris inter Caelum et Infernum</div>' +
@@ -134,31 +135,45 @@
         '<p class="sec-lead">この書は、塔の形をしている。上は天使、下は悪魔、その間に人の世がある。</p>' +
         crossSection() + '</section>' +
 
-      divider('heaven') +
-      '<section class="wrap section"><div class="sec-head"><span class="kicker"><b>弐</b><i>Circulus Animarum</i></span><h2>魂の循環</h2><a class="more" href="#/a/soul-cycle">この節を読む →</a></div>' +
+      '<div class="band b-soul"><section class="wrap section"><div class="sec-head"><span class="kicker"><b>弐</b><i>Circulus Animarum</i></span><h2>魂の循環</h2><a class="more" href="#/a/soul-cycle">この節を読む →</a></div>' +
         '<div class="cycle"><div class="txt">' +
           '<p class="big">天使に殺された人は、天使になる。<br>天使が殺されると、その魂は人へ還る。</p>' +
           '<p class="muted">天使を討つことは、かつて喰われた誰かを人へ戻すことでもある。天使を裏切った悪魔は人の側に立ち、契約によって力を貸す。高位の悪魔が会得する人の姿は、その悪魔の前世の姿とされる。</p>' +
           actions('angel') +
-        '</div>' + cycleDiagram() + '</div></section>' +
+        '</div>' + cycleDiagram() + '</div></section></div>' +
 
-      '<section class="wrap section"><div class="sec-head"><span class="kicker"><b>参</b><i>Horologium</i></span><h2>世界の時計</h2><a class="more" href="#/horologium">時計の節 →</a></div>' + clockBlock(false) + '</section>' +
+      '<div class="band b-clock"><section class="wrap section"><div class="sec-head"><span class="kicker"><b>参</b><i>Horologium</i></span><h2>世界の時計</h2><a class="more" href="#/horologium">時計の節 →</a></div>' +
+        '<div class="clock-altar"><div class="ca-back" aria-hidden="true">' + ORN.halo() + '</div>' + clockBlock(false) + '</div></section></div>' +
 
-      divider('abyss') +
-      '<section class="wrap section"><div class="sec-head"><span class="kicker"><b>肆</b><i>Nuper Scripta</i></span><h2>新たに記された節</h2><a class="more" href="#/articles">すべての節 →</a></div><div class="list">' +
-        recent.map(function (a) { return listRow(a, { realm: true, cat: true }); }).join('') + '</div></section>';
+      '<section class="wrap section"><div class="sec-head"><span class="kicker"><b>肆</b><i>Nuper Scripta</i></span><h2>新たに記された節</h2><a class="more" href="#/articles">すべての節 →</a></div><div class="doors">' +
+        recent.map(doorCard).join('') + '</div></section>' +
+
+      '<nav class="twin" aria-label="塔の両端の扉">' + [['heaven', '#/ascend/gate'], ['abyss', '#/descend/gate']].map(function (x) {
+        var g = TOWER[x[0]].gate;
+        return '<a class="tw-gate ' + x[0] + '" href="' + x[1] + '">' + ORN.halo() + miniDoor(x[0]) + '<b>' + esc(g.name) + '</b><i class="latin">' + esc(g.latin) + '</i></a>'; }).join('') + '</nav>';
+  }
+  /* 祭壇の扉の形をした、節の札 */
+  var DOOR_EMB = { 'angel-ranks': 'a-ou', 'angel-hierarchy': 'a-tsukasa', 'demon-ranks': 'd-ou', 'seven-sins': 'd-tsukasa', messiah: 'a-kami' };
+  function doorCard(a) {
+    var sd = sideOf(a.cat), k = (embOfArticle(a.id) || [])[0] || DOOR_EMB[a.id] || (sd === 'heaven' ? 'angel' : sd === 'abyss' ? 'demon' : 'human');
+    return '<a class="door d-' + (REALM_OF_SIDE[sd] || 'ground') + '" href="#/a/' + a.id + '"><svg class="door-top" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="M0 40C0 22 34 15 50 1C66 15 100 22 100 40Z"/><path d="M.4 40C.4 22 34 15 50 1C66 15 99.6 22 99.6 40"/></svg>' +
+      '<span class="door-body"><span class="door-emb">' + emblem(EMBLEMS[k] ? k : 'human') + '</span><small>' + esc((catById[a.cat] || {}).name) + '</small><b>' + esc(a.title) + '</b><i class="latin">' + esc(a.reading || '') + '</i><span class="door-txt">' + esc(firstSentence(stripRefs(a.summary))) + '</span></span></a>';
+  }
+  /* 塔の壁龕：階級と七つの種類の紋章を、尖ったくぼみに収める */
+  function niches(rid) {
+    var up = rid === 'heaven', list = up ? TOWER.heaven.floors.map(function (f) { return ['a-' + RANK_ID[f.name], f.name, resolve(rankRef('heaven', f)).href]; }) : KINDS.map(function (k) { return [k[0], k[1], '#/a/' + k[0]]; });
+    return '<div class="niches n-' + rid + '">' + list.map(function (x) {
+      return '<a href="' + x[2] + '"><span class="nc"><svg class="nf" viewBox="0 0 84 118" aria-hidden="true"><path class="f" d="M1 117V46C1 24 26 14 42 1C58 14 83 24 83 46V117Z"/><path class="g" d="M6 112V47C6 28 29 18 42 7.5C55 18 78 28 78 47V112Z"/></svg>' + emblem(x[0]) + '</span><b>' + x[1] + '</b></a>'; }).join('') + '</div>';
   }
   /* 塔の断面：一本の塔を縦に切った図。上へ細る尖塔（天界）／地表（人の世）／下へ細る地下（魔界）。この書の目次でもある */
   function crossSection() {
     var H = TOWER.heaven, A = TOWER.abyss;
-    function storeys(rid) {
-      var fl = floorsOf(rid), n = fl.length;
-      return fl.map(function (f, i) {
-        var ref = resolve(rankRef(rid, f)), t = n > 1 ? i / (n - 1) : 1;   // 0＝上端 1＝下端
-        var far = rid === 'heaven' ? 1 - t : t, w = rid === 'heaven' ? 44 + t * 48 : 92 - t * 48;
-        return '<a class="st' + (f.unknown ? ' unknown' : '') + '" style="--w:' + w.toFixed(1) + '%;--far:' + far.toFixed(2) + '" href="' + (ref.href || '#/' + (rid === 'heaven' ? 'ascend' : 'descend') + '/' + f.floor) + '">' +
-          '<span class="no">' + esc(f.floor) + '</span><b>' + esc(f.name) + '</b></a>';
-      }).join('');
+    /* 絵は js/tower-art.js が描く。階は根もとから順に渡す */
+    function art(rid) {
+      return TOWER_ART.section(rid, (rid === 'heaven' ? H : A).floors.map(function (f) {
+        var ref = resolve(rankRef(rid, f));
+        return { no: esc(f.floor), name: esc(f.name), unknown: f.unknown, href: ref.href || '#/' + (rid === 'heaven' ? 'ascend' : 'descend') + '/' + f.floor };
+      }));
     }
     function cats(r) {
       return '<div class="xs-cats">' + realmCats(r.id).map(function (c) {
@@ -166,44 +181,42 @@
           : articlesIn(c.id).map(function (a) { return { href: '#/a/' + a.id, t: a.title }; });
         return '<div class="xs-cat"><a class="xs-cat-h" href="#/c/' + c.id + '"><span class="code">' + chapter(c.id) + '</span><b>' + esc(c.name) + '</b><small>' + countOf(c) + unitOf(c) + '</small></a>' +
           '<ul>' + items.map(function (x) { return '<li><a href="' + x.href + '">' + esc(x.t) + '</a></li>'; }).join('') + '</ul></div>';
-      }).join('') + '</div>';
+      }).join('') + (r.id === 'ground' ? '' : niches(r.id)) + '</div>';
     }
     function info(r) {
       return '<header class="xs-info"><a href="#/r/' + r.id + '" class="xs-title"><span class="mk" aria-hidden="true">' + r.mark + '</span><b>' + esc(r.name) + '</b><span class="latin">' + esc(r.la) + '</span></a>' +
         '<p class="xs-sub">' + esc(r.sub) + '<span class="n">' + realmArticles(r.id).length + ' 節</span></p><p class="xs-desc">' + esc(r.desc) + '</p>' +
-        '<a class="xs-open" href="#/r/' + r.id + '">' + esc(r.name) + 'の章をひらく →</a></header>';
+        '<a class="xs-open" href="#/r/' + r.id + '">' + esc(r.name) + 'の章をひらく →</a>' +
+        '<div class="xs-seal" aria-hidden="true">' + ORN.halo() + emblem(r.id === 'heaven' ? 'angel' : r.id === 'abyss' ? 'demon' : 'human') + '</div></header>';
     }
     function gate(kind, g) {
       return '<a class="xs-gate ' + kind + '" href="#/' + (kind === 'heaven' ? 'ascend' : 'descend') + '/gate">' + miniDoor(kind) +
         '<span><b>' + esc(g.name) + '</b><i class="latin">' + esc(g.latin) + '</i></span></a>';
     }
     var body = REALMS.map(function (r) {
-      var tower = r.id === 'heaven' ? '<div class="xs-tower">' + gate('heaven', H.gate) + '<div class="spire">' + storeys('heaven') + '</div>' + skyline(900, 90, 3, 'city') + '</div>'
-        : r.id === 'abyss' ? '<div class="xs-tower"><div class="spire">' + storeys('abyss') + '</div>' + gate('abyss', A.gate) + '</div>'
-        : '<div class="xs-tower"><a class="xs-ground" href="#/r/ground"><span class="no">G</span><b>地上</b><i class="latin">Terra</i></a></div>';
-      return '<section class="xs-row realm-' + r.id + '">' + (r.id === 'ground' ? '<span class="horizon" aria-hidden="true"><i>地表 ── 人の世</i></span>' : '') + info(r) + tower + cats(r) + '</section>';
+      var tower = r.id === 'heaven' ? '<div class="xs-tower">' + gate('heaven', H.gate) + art('heaven') + '</div>'
+        : r.id === 'abyss' ? '<div class="xs-tower">' + art('abyss') + gate('abyss', A.gate) + '</div>'
+        : '<div class="xs-tower"><a class="xs-ground" href="#/r/ground">' + TOWER_ART.ground() + '<span class="gl"><i>G</i><b>地上</b></span></a></div>';
+      return '<section class="xs-row realm-' + r.id + '">' + info(r) + tower + cats(r) + '</section>';
     }).join('');
     return '<div class="xsec">' + body +
       '<p class="xs-ref"><span>資料</span><a href="#/c/glossary">用語集</a><a href="#/articles">すべての節</a><a href="#/horologium">世界の時計</a>' + (deepOpen() ? '<a href="#/deep">深層</a>' : '') + '</p>' +
     '</div>';
   }
   function cycleDiagram() {
-    return '<svg viewBox="0 0 460 420" role="img" aria-label="魂の循環の図：人は天使に殺されると天使になり、天使は殺されると人に還る。悪魔は人と契約する。">' +
-      '<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9" fill="none" style="stroke:var(--muted)" stroke-width="1.4"/></marker></defs>' +
-      '<circle cx="200" cy="210" r="150" fill="none" style="stroke:var(--line-2)"/>' +
-      '<path d="M 62 150 A 150 150 0 0 1 150 68" fill="none" style="stroke:var(--heaven)" stroke-width="1.5" marker-end="url(#ah)"/>' +
-      '<path d="M 338 270 A 150 150 0 0 1 250 352" fill="none" style="stroke:var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>' +
-      '<circle cx="200" cy="60" r="5" style="fill:var(--heaven)"/><circle cx="200" cy="60" r="16" fill="none" style="stroke:var(--heaven)" opacity=".4"/>' +
-      '<text x="200" y="32" text-anchor="middle" font-size="22" letter-spacing="6" style="fill:var(--heaven)">天使</text>' +
-      '<circle cx="200" cy="360" r="5" style="fill:var(--text)"/>' +
-      '<text x="200" y="398" text-anchor="middle" font-size="22" letter-spacing="6">人</text>' +
-      '<text x="0" y="96" class="small">天使に殺される</text><text x="0" y="114" class="mono">anima → angelus</text>' +
-      '<text x="296" y="322" class="small">殺され、魂が解放される</text><text x="296" y="340" class="mono">anima → homo</text>' +
-      '<line x1="214" y1="356" x2="392" y2="236" style="stroke:var(--abyss)" stroke-dasharray="3 5" stroke-width="1.2"/>' +
-      '<circle cx="400" cy="230" r="5" style="fill:var(--abyss)"/>' +
-      '<text x="400" y="204" text-anchor="middle" font-size="22" letter-spacing="6" style="fill:var(--abyss)">悪魔</text>' +
-      '<text x="296" y="282" class="small" transform="rotate(-34 296 282)">契約</text>' +
-      '</svg>';
+    function med(cx, cy, r, k, name, ny, cls) {
+      var e = EMBLEMS[k], v = e.vb.split(/[ ,]+/).map(Number), z = r * 1.16 / Math.max(v[2], v[3]), w = v[2] * z, h = v[3] * z;
+      return '<g class="med ' + cls + '"><circle class="bg" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/><circle class="in" cx="' + cx + '" cy="' + cy + '" r="' + (r - 7) + '"/><svg x="' + (cx - w / 2) + '" y="' + (cy - h / 2) + '" width="' + w + '" height="' + h + '" viewBox="' + e.vb + '">' + e.g + '</svg><text class="nm" x="' + (cx + 4) + '" y="' + (cy + ny) + '" text-anchor="middle">' + name + '</text></g>';
+    }
+    var rays = '', i; for (i = 0; i < 48; i++) { var a = i * 7.5 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), L = i % 4 ? i % 2 ? 78 : 90 : 108; rays += 'M' + (240 + c * 62 - n * .9).toFixed(1) + ' ' + (270 + n * 62 + c * .9).toFixed(1) + 'L' + (240 + c * L).toFixed(1) + ' ' + (270 + n * L).toFixed(1) + 'L' + (240 + c * 62 + n * .9).toFixed(1) + ' ' + (270 + n * 62 - c * .9).toFixed(1) + 'Z'; }
+    return '<svg class="soul" viewBox="-6 0 596 540" role="img" aria-label="魂の循環の図：人は天使に殺されると天使になり、天使は殺されると人に還る。天使を裏切った悪魔は、人と契約する。">' +
+      '<circle class="r0" cx="240" cy="270" r="170"/><circle class="r1" cx="240" cy="270" r="180"/><circle class="dt" cx="240" cy="270" r="160"/><path class="rays" d="' + rays + '"/><circle class="r1" cx="240" cy="270" r="56"/><circle class="r0" cx="240" cy="270" r="50"/><text class="core" x="240" y="283" text-anchor="middle">魂</text>' +
+      '<path class="up" d="M151 415A170 170 0 0 1 151 125"/><path class="ar up" d="M151 125l-16 4l9 13Z"/><path class="dn" d="M329 125A170 170 0 0 1 329 415"/><path class="ar dn" d="M329 415l16 -4l-9 -13Z"/>' +
+      '<path class="be" d="M306 84C420 92 500 190 512 344"/><path class="pa" d="M306 446H442"/>' +
+      '<g class="lb"><rect x="10" y="246" width="122" height="46"/><text x="71" y="266" text-anchor="middle">天使に殺される</text><text class="la" x="71" y="284" text-anchor="middle">anima → angelus</text>' +
+      '<rect x="352" y="246" width="116" height="46"/><text x="410" y="266" text-anchor="middle">魂が解放される</text><text class="la" x="410" y="284" text-anchor="middle">anima → homo</text>' +
+      '<text x="470" y="150" text-anchor="start">裏切り</text><text x="374" y="436" text-anchor="middle">契約</text></g>' +
+      med(240, 92, 60, 'angel', '天使', -72, 'h') + med(240, 446, 60, 'human', '人', 86, 'g') + med(516, 414, 66, 'demon', '悪魔', 94, 'a') + '</svg>';
   }
 
   /* ---------- 神話の図像（薔薇窓・扉・翼・粒子） ---------- */
@@ -313,6 +326,7 @@
   function jitter(t, seed) {
     return Array.prototype.map.call(String(t), function (c, i) { return '<span style="--j:' + (rnd(seed + i) - .5).toFixed(2) + ';--q:' + (rnd(seed + i + 40) - .5).toFixed(2) + '">' + esc(c) + '</span>'; }).join('');
   }
+  var TOP_IN_CLOUD = '6F';   // 天使の塔で、雲に包まれている階
   function floorBlock(f, kind, far) {
     far = far || 0;
     var choirs = '';
@@ -322,15 +336,16 @@
       }).join('') + '</ol>';
     }
     var heaven = kind === 'heaven', seed = f.floor.charCodeAt(0) * 7 + f.floor.charCodeAt(1);
-    var air = reduced ? '' : far >= .5 ? particles(heaven ? 'motes' : 'embers', Math.round(far * 9)) : '';
-    return '<section class="floor' + (f.unknown ? ' unknown' : '') + (far >= .6 ? ' far' : '') + '" id="fl-' + f.floor + '" data-floor="' + f.floor + '" style="--far:' + far.toFixed(2) + '">' + air +
+    var air = reduced ? '' : far >= .5 ? particles(heaven ? 'motes' : 'embers', Math.round(far * 5)) : '';
+    var stone = !(heaven && f.floor === TOP_IN_CLOUD);   // 雲の中では、塔の石は見えない
+    return '<section class="floor' + (f.unknown ? ' unknown' : '') + (far >= .6 ? ' far' : '') + (stone ? ' stone' : ' cloud') + '" id="fl-' + f.floor + '" data-floor="' + f.floor + '" style="--far:' + far.toFixed(2) + '">' + air + (stone ? NAVE.arch(kind) : '') + (heaven && stone && far > .6 ? NAVE.clouds('high') : heaven && stone && far > .4 ? NAVE.clouds('low') : '') +
       (f.echo ? '<p class="echo">' + esc(f.echo) + '</p>' : '') +
       '<span class="no">' + esc(f.floor) + '</span>' + floorEmb(f, kind) + '<h2>' + (heaven ? esc(f.name) : jitter(f.name, seed)) + '</h2><p>' + esc(f.text) + '</p>' + choirs + floorLinks(f.links) + '</section>';
   }
   function gateBlock(kind, g) {
     var stage = kind === 'heaven'
-      ? '<div class="gate-stage heaven-stage">' + particles('feathers', 12) + wings('heaven') + gateShape('heaven') + '</div>'
-      : '<div class="gate-stage abyss-stage">' + particles('embers', 18) + '<span class="smoke s1"></span><span class="smoke s2"></span><span class="smoke s3"></span>' + wings('abyss') + gateShape('abyss') + '</div>';
+      ? '<div class="gate-stage heaven-stage">' + ORN.halo() + particles('feathers', 6) + wings('heaven') + gateShape('heaven') + '</div>'
+      : '<div class="gate-stage abyss-stage">' + particles('embers', 10) + '<span class="smoke s1"></span><span class="smoke s2"></span><span class="smoke s3"></span>' + wings('abyss') + gateShape('abyss') + '</div>';
     var text = '<div class="latin">' + esc(g.latin) + '</div><h2>' + esc(g.name) + '</h2><p>' + esc(g.text) + '</p>' + floorLinks(g.links) +
       '<p class="gate-state ' + (deepOpen() ? 'open' : '') + '">' + esc(deepOpen() ? WD.deep.openText : (W.deep ? '核心を伏せて読んでいるため、門は閉ざされている。' : WD.deep.lockedText)) + '</p>' +
       (deepOpen() ? '<a class="link-arrow ' + (kind === 'heaven' ? 'up' : 'down') + '" href="#/deep"><span class="dir">' + (kind === 'heaven' ? '↑' : '↓') + '</span>門の向こうへ</a>' : '') +
@@ -347,13 +362,14 @@
     var head = '<header class="tower-head"><div class="latin">' + esc(T.latin) + '</div><h1>' + esc(T.title) + '</h1><p>' + (heaven ? '下から上へ。光が強くなるほど、天使は強くなる。' : '上から下へ。闇が深くなるほど、悪魔は強くなる。') + '</p></header>';
     var alt;
     if (heaven) {
-      app.innerHTML = '<div class="tower heaven"><div class="shaft">' + head + gateBlock('heaven', T.gate) +
-        T.floors.slice().reverse().map(function (f, i, arr) { return floorBlock(f, 'heaven', (arr.length - i) / arr.length); }).join('') + '</div>' + ground + '</div>';
+      app.innerHTML = '<div class="tower heaven"><div class="empyrean"><div class="shaft">' + head + gateBlock('heaven', T.gate) + '</div>' + NAVE.clouds('sea') + '</div><div class="nave">' +
+        T.floors.slice().reverse().map(function (f, i, arr) { return floorBlock(f, 'heaven', (arr.length - i) / arr.length) + (f.floor === TOP_IN_CLOUD ? NAVE.clouds('into') : ''); }).join('') + '</div>' + ground + '</div>';
       alt = ['gate'].concat(T.floors.slice().reverse().map(function (f) { return f.floor; })).concat(['G']);
     } else {
-      app.innerHTML = '<div class="tower abyss">' + ground + strata(1600, 200, 5) + '<div class="shaft">' + head + T.floors.map(function (f, i, arr) { return floorBlock(f, 'abyss', (i + 1) / arr.length); }).join('') + gateBlock('abyss', T.gate) + '</div></div>';
+      app.innerHTML = '<div class="tower abyss">' + ground + strata(1600, 200, 5) + '<div class="shaft">' + head + '</div><div class="nave"><div class="nv-band"></div>' + T.floors.map(function (f, i, arr) { return floorBlock(f, 'abyss', (i + 1) / arr.length); }).join('') + '</div><div class="shaft">' + gateBlock('abyss', T.gate) + '</div></div>';
       alt = ['G'].concat(T.floors.map(function (f) { return f.floor; })).concat(['gate']);
     }
+    $('.tower', app).setAttribute('style', NAVE.vars(kind));
     var meter = document.createElement('nav');
     meter.className = 'altimeter'; meter.setAttribute('aria-label', '階');
     meter.innerHTML = '<span class="alt-cap">人の世</span>' + alt.map(function (id) { return '<a href="#/' + (heaven ? 'ascend' : 'descend') + '/' + id + '" data-to="' + id + '">' + (id === 'gate' ? '門' : id) + '</a>'; }).join('');
@@ -404,7 +420,7 @@
       '<header class="wrap realm-head realm-' + rid + '">' + sigil(sd) +
         '<div class="rh-main"><div class="code"><span class="mk">' + r.mark + '</span>' + esc(r.la) + '</div><h1>' + esc(r.name) + '</h1><p class="rh-sub">' + esc(r.sub) + '</p><p class="rh-desc">' + esc(r.desc) + '</p>' +
           (r.tower ? '<a class="link-arrow ' + (rid === 'heaven' ? 'up' : 'down') + '" href="' + r.tower + '"><span class="dir">' + r.mark + '</span>' + (rid === 'heaven' ? '塔を昇る' : '塔を潜る') + '</a>' : '') + '</div>' +
-        '<div class="count">' + n + '<small>節</small></div></header>' +
+        '<div class="count">' + n + '<small>節</small></div>' + ORN.rule(rid, 'foot') + '</header>' +
       '<div class="wrap">' + chips + '</div>' +
       '<div class="wrap realm-body side-' + sd + '"><div class="realm-main">' + (rid === 'heaven' ? actions('angel') : rid === 'abyss' ? actions('demon') : '') + groups + '</div>' +
         '<aside class="realm-side">' + realmSide(rid) + '</aside></div>';
@@ -439,7 +455,7 @@
     if (!c.renderMode) return renderRealm(c.realm, id);
     var head = crumbs([realmCrumb(c.realm), { t: c.name }]) +
       '<header class="wrap page-head ' + side(id) + '">' + sigil(sideOf(id)) + '<div><div class="code">' + chapter(id) + '<i>' + esc(c.la || '') + '</i></div><h1>' + esc(c.name) + '</h1><p>' + esc(c.desc) + '</p></div>' +
-      '<div class="count">' + countOf(c) + '<small>' + unitOf(c) + '</small></div></header>';
+      '<div class="count">' + countOf(c) + '<small>' + unitOf(c) + '</small></div>' + ORN.rule(REALM_OF_SIDE[sideOf(id)], 'foot') + '</header>';
     app.innerHTML = head + '<section class="wrap ' + side(id) + '">' + (c.renderMode === 'character' ? characterList() : glossaryList()) + '</section>';
     bindCategory();
   }
@@ -475,6 +491,8 @@
       return '<a class="l-row side-' + t.side + '" href="#/ch/' + ch.id + '"><span class="code">' + t.name + (fm.rank ? '・' + esc(fm.rank) : '') + '</span><h3>' + esc(ch.name) + '</h3><p>' + esc(ch.setting ? ch.setting.slice(0, 60) : (fs.length > 1 ? fs.map(function (x) { return x.rank; }).join(' → ') + 'と姿を変える。' : '')) + '</p></a>';
     }).join('') + '</div>';
   }
+  /* 一覧のカードは、原本から書き出した軽い画像（assets/characters/card/同じ名前.webp）を使う。無ければ原本を出す */
+  function cardOf(p) { return p.replace(/([^\/]+)\.svg$/, 'card/$1.webp'); }
   function characterList() {
     var types = ['angel', 'human', 'demon'].filter(function (k) { return CHARACTERS.some(function (c) { return c.type === k; }); });
     var f = types.length > 1 ? '<div class="filter" role="group" aria-label="種別で絞り込む"><button type="button" data-type="" aria-pressed="true">すべて</button>' +
@@ -483,7 +501,7 @@
     return f + '<div class="ch-grid">' + CHARACTERS.map(function (ch) {
       var t = TYPE[ch.type] || TYPE.human, fs = forms(ch), fm = fs[curForm(ch)];
       if (ch.spoiler && !spoilOK()) return '<div class="ch-card veiled"><figure></figure><div class="cap"><b>伏せられた名</b><span class="badge">核心</span></div></div>';
-      return '<a class="ch-card side-' + t.side + '" data-type="' + ch.type + '" href="#/ch/' + ch.id + '"><figure>' + (fm.image ? '<img src="' + esc(fm.image) + '" alt="" loading="lazy" decoding="async">' : emblem(ch.type)) + '</figure>' +
+      return '<a class="ch-card side-' + t.side + '" data-type="' + ch.type + '" href="#/ch/' + ch.id + '"><figure>' + (fm.image ? '<img src="' + esc(cardOf(fm.image)) + '" data-full="' + esc(fm.image) + '" onerror="this.onerror=null;this.src=this.dataset.full" alt="" loading="lazy" decoding="async">' : emblem(ch.type)) + '</figure>' +
         '<div class="cap"><b>' + esc(ch.name) + '</b><span class="badge side-' + t.side + '">' + t.name + (fm.rank ? '・' + esc(fm.rank) : '') + '</span></div>' +
         (fs.length > 1 ? '<small class="forms-note">' + fs.map(function (x) { return esc(x.rank); }).join(' → ') + '</small>' : '') + '</a>';
     }).join('') + '</div>';
@@ -558,7 +576,7 @@
     }).join('');
     var ae = embOfArticle(a.id);
     var headIcon = ae ? drawn(ae) : a.cat === 'angel' ? emblem('angel') : a.cat === 'demon' ? emblem('demon') : icon(c.icon || 'book');
-    var info = '<div class="infobox"><div class="ib-head">' + headIcon + '<span><span class="mono">' + recCode(a) + '</span><b>' + esc(a.title) + '</b></span></div>' +
+    var info = '<div class="infobox">' + ORN.use('flower', 'crown') + '<div class="ib-head">' + headIcon + '<span><span class="mono">' + recCode(a) + '</span><b>' + esc(a.title) + '</b></span></div>' +
       (a.info && a.info.length ? '<dl>' + a.info.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + rich(r[1]) + '</dd>'; }).join('') + '</dl>' : '') +
       '<div class="ib-foot">' + (realmById[rid] ? realmTag(rid) + '　' : '') + esc(c.name || '') + '<br>' + esc(a.updated) + ' 記</div></div>';
     var pageToc = toc.length > 1 ? '<nav class="page-toc" aria-label="この節の項"><h3>この節の項</h3><ol>' + toc.map(function (t) {
@@ -568,11 +586,11 @@
     app.innerHTML = crumbs(trail.concat([{ t: a.title }])) +
       '<div class="wrap doc ' + side(a.cat) + '">' + docNav(a) +
         '<article class="article">' +
-          '<header class="article-head">' + (ae ? '<span class="sigil big ' + sideOf(a.cat) + '" aria-hidden="true">' + drawn(ae) + '</span>' : sigil(sideOf(a.cat))) +
+          '<header class="article-head">' + (ae ? '<span class="sigil big ' + sideOf(a.cat) + '" aria-hidden="true">' + ORN.halo() + drawn(ae) + '</span>' : sigil(sideOf(a.cat))) +
             '<div class="meta"><span class="code">' + recCode(a) + '</span><span>' + esc(c.name || '') + '<i class="latin"> ' + esc(c.la || '') + '</i></span><span>' + esc(a.updated) + ' 記</span></div>' +
             '<h1>' + esc(a.title) + '</h1>' + (a.reading ? '<div class="reading">' + esc(a.reading) + '</div>' : '') +
-            '<p class="summary">' + rich(a.summary) + '</p></header>' +
-          '<div class="doc-aside-m">' + info + '</div>' +
+            '<p class="summary">' + rich(a.summary) + '</p>' + ORN.rule(REALM_OF_SIDE[sideOf(a.cat)], 'foot') + '</header>' +
+          '<details class="doc-aside-m"><summary>' + ORN.use('flower') + '<span>情報の表</span></summary>' + info + '</details>' +
           '<div class="article-body">' + sections + actions(ctxOf(a.cat, a.id)) + '</div>' +
           (rel.length ? '<section class="related"><h2>この節と結ばれた節</h2><div class="list">' + rel.map(function (x) { return listRow(x, { realm: x.cat !== a.cat, cat: true }); }).join('') + '</div></section>' : '') +
           '<nav class="pager" aria-label="前後の節">' +
@@ -643,7 +661,7 @@
       body = '<div class="list">' + list.map(function (a) { return listRow(a, { realm: true, cat: true }); }).join('') + '</div>';
     }
     app.innerHTML = crumbs([{ t: '資料' }, { t: 'すべての節' }]) +
-      '<header class="wrap page-head">' + sigil('none') + '<div><div class="code">Omnia<i>Liber Matenrou</i></div><h1>すべての節</h1><p>この書に記された、すべての節。章の順は、塔の上から下へ。</p></div><div class="count">' + list.length + '<small>節</small></div></header>' +
+      '<header class="wrap page-head">' + sigil('none') + '<div><div class="code">Omnia<i>Liber Matenrou</i></div><h1>すべての節</h1><p>この書に記された、すべての節。章の順は、塔の上から下へ。</p></div><div class="count">' + list.length + '<small>節</small></div>' + ORN.rule(document.body.dataset.realm, 'foot') + '</header>' +
       '<section class="wrap"><div class="toolbar">' +
         '<div class="filter" role="group" aria-label="領域で絞り込む">' + [['', 'すべて']].concat(REALMS.map(function (r) { return [r.id, r.mark + ' ' + r.name]; })).map(function (x) {
           return '<button type="button" data-realm="' + x[0] + '" aria-pressed="' + (listState.realm === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
@@ -697,7 +715,7 @@
   function renderSearch(q) {
     var res = search(q);
     app.innerHTML = crumbs([{ t: '検索' }]) +
-      '<header class="wrap page-head">' + sigil('none') + '<div><div class="code">Quaere<i>名を探す</i></div><h1>「' + esc(q) + '」</h1><p>' + (res.length ? 'この名は ' + res.length + ' の場所に記されている。' : '') + '</p></div></header>' +
+      '<header class="wrap page-head">' + sigil('none') + '<div><div class="code">Quaere<i>名を探す</i></div><h1>「' + esc(q) + '」</h1><p>' + (res.length ? 'この名は ' + res.length + ' の場所に記されている。' : '') + '</p></div>' + ORN.rule(document.body.dataset.realm, 'foot') + '</header>' +
       '<section class="wrap"><div class="result-list">' + (res.length ? res.map(function (e) {
         return '<a class="result ' + e.side + '" href="' + e.href + '"><span class="badge">' + e.kind + '</span><span class="r-main"><b>' + hl(e.title, q) + '</b><small>' + esc(e.where) + '</small><p>' + snippet(e, q) + '</p></span></a>';
       }).join('') : '<div class="empty">その名は、この書のどこにも記されていない。</div>') + '</div></section>';
@@ -751,13 +769,13 @@
       '<p class="dr-gate down">' + link('#/descend', '↓ 塔を潜る（演出）') + '</p>' +
       '<section class="dr-ref"><h3>資料</h3>' + link('#/c/glossary', '用語集') + link('#/articles', 'すべての節') + link('#/horologium', '世界の時計') + (deepOpen() ? link('#/deep', '深層') : '') + '</section>';
   }
-  function openDrawer() {
+  function openDrawer(find) {
     if (!drawer.hidden) return;
     lastFocus = document.activeElement;
     drawer.querySelector('.dr-body').innerHTML = drawerTree();
     bindSearchBox($('#dq'), $('#dsuggest'));
     drawer.hidden = false; document.documentElement.classList.add('dr-open');
-    requestAnimationFrame(function () { drawer.classList.add('in'); var c = drawer.querySelector('[aria-current]'); if (c) c.scrollIntoView({ block: 'center' }); drawer.querySelector('.dr-close').focus(); });
+    requestAnimationFrame(function () { drawer.classList.add('in'); var c = drawer.querySelector('[aria-current]'); if (c) c.scrollIntoView({ block: 'center' }); if (find) { drawer.querySelector('.dr-body').scrollTop = 0; $('#dq').focus(); } else drawer.querySelector('.dr-close').focus(); });
     $('#toc-btn').setAttribute('aria-expanded', 'true');
   }
   function closeDrawer() {
@@ -807,8 +825,8 @@
     var saved = null; try { saved = localStorage.getItem('matenrou-theme'); } catch (e) {}
     if (saved) root.setAttribute('data-theme', saved);
     function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
-    function paint() { btn.innerHTML = icon(isDark() ? 'sun' : 'moon'); btn.setAttribute('aria-label', isDark() ? 'ライトモードにする' : 'ダークモードにする'); }
-    btn.addEventListener('click', function () { var n = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem('matenrou-theme', n); } catch (e) {} paint(); });
+    function paint() { btn.innerHTML = icon(isDark() ? 'moon' : 'sun') + '<span>画面の明るさ：<b>' + (isDark() ? '夜' : '昼') + '</b></span>'; btn.setAttribute('aria-label', isDark() ? '画面を明るくする' : '画面を暗くする'); }
+    btn.addEventListener('click', function (e) { e.stopPropagation(); var n = isDark() ? 'light' : 'dark'; root.setAttribute('data-theme', n); try { localStorage.setItem('matenrou-theme', n); } catch (e) {} paint(); });
     paint();
   }
 
@@ -818,10 +836,12 @@
     $('#foot-mark').innerHTML = logoSvg();
     $('#search-ico').innerHTML = icon('search');
     $('#toc-btn').innerHTML = icon('list') + '<span>目次</span>';
-    if (window.MatenrouSound) window.MatenrouSound.bindButton($('#sound'));
+    if (window.MatenrouSound) window.MatenrouSound.bindButton($('#sound'), 'wide');
+    $('#find').innerHTML = icon('search');
+    $('#find').onclick = function () { openDrawer(true); };
     $('#nav').innerHTML = REALMS.map(function (r) {
       return '<a class="rn rt-' + r.id + '" href="#/r/' + r.id + '" data-nav="' + r.id + '"><i>' + r.mark + '</i>' + esc(r.name) + '</a>';
-    }).join('') + '<span class="nav-sep" aria-hidden="true"></span><a href="#/c/character" data-nav="character">人物</a><a href="#/c/glossary" data-nav="glossary">用語</a><a href="#/articles" data-nav="articles">索引</a>';
+    }).join('') + '<span class="nav-sep" aria-hidden="true"></span><a href="#/c/character" data-nav="character">人物</a><a href="#/c/glossary" data-nav="glossary">用語</a>';
     bindSearchBox($('#q'), $('#suggest'));
   }
   var rendered = '';
@@ -832,6 +852,9 @@
     if (tocIO) { tocIO.disconnect(); tocIO = null; }
     towerIO.forEach(function (o) { o.disconnect(); }); towerIO = [];
     var nav = '', tower = false;
+    // 領域の色（昇塔＝白金／地上＝金／降塔＝赤）。飾り・空気の色がこれで決まる
+    var P0 = parts[0], cat0 = P0 === 'c' && catById[parts[1]], art0 = P0 === 'a' && artById[parts[1]], chr0 = P0 === 'ch' && chById[parts[1]];
+    document.body.dataset.realm = !h ? 'home' : P0 === 'ascend' ? 'heaven' : P0 === 'descend' ? 'abyss' : (P0 === 'r' && realmById[parts[1]] ? parts[1] : cat0 ? cat0.realm : art0 ? realmOf(art0.cat) : chr0 ? { angel: 'heaven', demon: 'abyss' }[chr0.type] : '') || 'ground';
     if (!h) { renderHome(); bindClock(); }
     else if (parts[0] === 'r') { renderRealm(parts[1]); nav = parts[1]; }
     else if (parts[0] === 'c') { renderCategory(parts[1]); var cc = catById[parts[1]]; nav = cc ? (cc.renderMode ? cc.id : cc.realm) : ''; }
@@ -887,7 +910,7 @@
       '<div class="entry-choices">' +
         '<button type="button" data-spoil="1"><span class="latin">Omnia</span><b>すべてを知る</b><small>ネタバレあり ── 核心も含めて読む</small></button>' +
         '<button type="button" data-spoil="0"><span class="latin">Velatum</span><b>核心を伏せる</b><small>ネタバレなし ── 核心に触れる記述は伏せる</small></button>' +
-      '</div><button type="button" class="entry-sound" id="entry-sound"></button><p class="entry-note">あとから、右上の「いまの身」からいつでも変えられる。音は右上の鐘のボタンで止められる。</p></div>';
+      '</div><button type="button" class="entry-sound" id="entry-sound"></button><p class="entry-note">あとから、右上の「設定」からいつでも変えられる。音も同じ場所で止められる。</p></div>';
     document.body.appendChild(ov);
     document.documentElement.classList.add('gate-open');
     if (window.MatenrouSound) window.MatenrouSound.bindButton(ov.querySelector('#entry-sound'), 'wide');
@@ -917,7 +940,8 @@
     b.classList.toggle('ev-apocalypse', W.event === 'apocalypse');
     b.classList.toggle('ev-ragnarok', W.event === 'ragnarok');
     var chip = $('#status');
-    if (chip) chip.innerHTML = '<span class="dot ' + W.form + '"></span><span>' + WD.forms[W.form] + (W.pact ? '<i>契約者</i>' : '') + '</span>';
+    // 「設定」のボタン。いまの身の紋章（契約したあとは、その悪魔の紋章）を添える
+    if (chip) chip.innerHTML = '<span class="st-emb ' + (W.pact ? 'demon' : W.form) + '">' + emblem(W.pact && EMBLEMS[W.pact] ? W.pact : W.form) + '</span><span>設定</span>';
     var bn = $('#event-banner');
     if (W.event) {
       var ev = WD.clock.events.filter(function (e) { return e.id === W.event; })[0];
@@ -930,11 +954,12 @@
     if (es && es.dataset.ev !== (W.event || '')) { es.remove(); es = null; }
     if (W.event && !es) {
       es = document.createElement('div'); es.id = 'event-sky'; es.dataset.ev = W.event; es.setAttribute('aria-hidden', 'true');
-      es.innerHTML = W.event === 'ragnarok' ? seraph('linger', [[6, 170, 1], [9, 260, .8], [12, 350, .55]]) + particles('feathers', 10) : clash(10);
+      es.innerHTML = '<canvas></canvas>';
       document.body.insertBefore(es, document.body.firstChild);
+      setTimeout(function (c, k) { if (c.isConnected) EVENT_ART.still(c, k); }, $('.ev-rite') ? 1300 : 200, es.querySelector('canvas'), W.event);   // 場面が消えきってから描く
     }
     var ash = $('#ash');
-    if (W.event === 'apocalypse' && !ash) { var d = document.createElement('div'); d.id = 'ash'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = particles('ash', 24); document.body.appendChild(d); }
+    if (W.event === 'apocalypse' && !ash) { var d = document.createElement('div'); d.id = 'ash'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = particles('ash', 12); document.body.appendChild(d); }
     if (W.event !== 'apocalypse' && ash) ash.remove();
     snd('world', W.form, W.event);
   }
@@ -958,13 +983,14 @@
   function setupStatus() {
     var tools = $('.header-tools');
     var wrap = document.createElement('div'); wrap.className = 'status-wrap';
-    wrap.innerHTML = '<button type="button" class="status" id="status" aria-haspopup="true" aria-expanded="false" aria-label="あなたの歩み"></button><div class="jp" id="jp" hidden></div>';
-    tools.insertBefore(wrap, $('#theme'));
+    wrap.innerHTML = '<button type="button" class="status" id="status" aria-haspopup="true" aria-expanded="false" aria-label="設定と、あなたの歩み"></button><div class="jp" id="jp" hidden><div class="jp-set"></div><div id="jp-body"></div></div>';
+    tools.insertBefore(wrap, $('#toc-btn'));
+    ['#theme', '#sound'].forEach(function (q) { var el = $(q); el.hidden = false; wrap.querySelector('.jp-set').appendChild(el); });
     var bn = document.createElement('div'); bn.id = 'event-banner'; bn.hidden = true; document.body.appendChild(bn);
     var btn = $('#status'), jp = $('#jp');
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (jp.hidden) { jp.innerHTML = journeyPanel(); jp.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      if (jp.hidden) { $('#jp-body').innerHTML = journeyPanel(); jp.hidden = false; btn.setAttribute('aria-expanded', 'true');
         $('#jp-regate').onclick = function () { jp.hidden = true; entryGate(); };
         var r = $('#jp-reset'); r.onclick = function () { if (r.dataset.sure) { jp.hidden = true; resetW(); location.hash = '#/'; } else { r.dataset.sure = 1; r.textContent = 'もう一度押すと、すべての歩みが消える'; } };
       } else { jp.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
@@ -1051,11 +1077,11 @@
         var b = e.target.closest('button'); if (!b) return;
         var kind = b.dataset.kind; ch.remove();
         ov.querySelector('.rite-lines').innerHTML = '';
-        ov.querySelector('.rite-seal').innerHTML = sealSvg(kindName(kind));
+        ov.querySelector('.rite-seal').innerHTML = sealSvg(kindName(kind), kind);
         ov.classList.add('s2'); snd('seal');
         line(demonSelf ? 'お前は' + kindName(kind) + 'の悪魔。人と契りを結ぶ。' : '代償 ── ' + priceOf(kind));
-        at(2600, function () { line(r.sealed, 'big'); ov.classList.add('s3'); });
-        at(5200, function () { finish(function () { W.pact = kind; }); });
+        at(3400, function () { line(r.sealed, 'big'); ov.classList.add('s3'); });
+        at(6200, function () { finish(function () { W.pact = kind; }); });
       });
     }
     ov.querySelector('.rite-skip').onclick = function () {
@@ -1131,13 +1157,20 @@
     menu();
   }
   // 契約の紋：七芒星を線で描く
-  function sealSvg(label) {
+  function sealSvg(label, kind) {
     var pts = [], i, s = '<svg viewBox="-110 -110 220 220" aria-hidden="true">';
     for (i = 0; i < 7; i++) { var a = -Math.PI / 2 + i * 2 * Math.PI / 7; pts.push([Math.cos(a) * 82, Math.sin(a) * 82]); }
     var d = ''; for (i = 0; i < 8; i++) { var p = pts[(i * 3) % 7]; d += (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }
-    s += '<circle r="98" pathLength="1" class="ln"/><circle r="88" pathLength="1" class="ln d2"/><path d="' + d + 'Z" pathLength="1" class="ln d3"/>';
+    s += '<defs><radialGradient id="seal-g"><stop offset="0" stop-color="#ff6a3a" stop-opacity=".5"/><stop offset="1" stop-color="#7a0f14" stop-opacity="0"/></radialGradient></defs><circle r="98" class="wave"/><circle r="92" class="glow" fill="url(#seal-g)"/>';
+    s += '<circle r="98" pathLength="1" class="ln"/><circle r="88" pathLength="1" class="ln d2"/><g class="star"><path d="' + d + 'Z" pathLength="1" class="ln d3"/>';
     pts.forEach(function (p, k) { s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4" class="pt" style="animation-delay:' + (1.6 + k * .12) + 's"/>'; });
-    return s + '<text y="8" text-anchor="middle" class="kn">' + esc(label) + '</text></svg>';
+    s += '</g>';
+    var e = EMBLEMS[kind];
+    if (e) {
+      var v = e.vb.split(/[ ,]+/).map(Number), k = Math.min(112 / v[2], 104 / v[3]), w = v[2] * k, h = v[3] * k;
+      s += '<svg class="se" style="--sw:' + (1 / k).toFixed(3) + '" x="' + -w / 2 + '" y="' + -h / 2 + '" width="' + w + '" height="' + h + '" viewBox="' + e.vb + '">' + e.g.replace(/<path /g, '<path pathLength="1" ') + '</svg>';
+    }
+    return s + '<text x="4" y="-114" text-anchor="middle" class="kn">' + esc(label) + '</text></svg>';
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-rite]'); if (b) rite(b.dataset.rite); });
 
@@ -1148,9 +1181,10 @@
     for (var i = 0; i < 60; i++) s += '<line y1="-112" y2="' + (i % 5 ? -106 : -100) + '" transform="rotate(' + i * 6 + ')" class="tick' + (i % 5 ? '' : ' big') + '"/>';
     var R = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
     R.forEach(function (n, k) { var a = (k * 30 - 90) * Math.PI / 180; s += '<text x="' + (Math.cos(a) * 86).toFixed(1) + '" y="' + (Math.sin(a) * 86 + 5).toFixed(1) + '" class="num' + (k === 0 ? ' up' : k === 6 ? ' down' : '') + '">' + n + '</text>'; });
+    for (var q = 0; q < 12; q++) s += '<circle class="crest" r="32" cy="-32" transform="rotate(' + q * 30 + ')"/>';
     s += '<circle r="5" cy="-125" class="mark up"/><circle r="5" cy="125" class="mark down"/>';
     s += '<g class="hand-h"><path d="M-4,10 L-2.5,-58 L0,-64 L2.5,-58 L4,10Z"/></g>';
-    s += '<g class="hand-m"><path d="M-2,14 L-1,-96 L0,-102 L1,-96 L2,14Z"/><circle cy="-92" r="9" class="knob"/></g>';
+    s += '<g class="hand-m"><path d="M-2,14 L-1,-96 L0,-102 L1,-96 L2,14Z"/><circle cy="-67" r="8" class="knob"/></g>';
     return s + '<circle r="6" class="pin"/></svg>';
   }
   function timeText(t) { var p = ((Math.round(t) % 720) + 720) % 720, h = Math.floor(p / 60), m = p % 60; return (h === 0 ? 12 : h) + ':' + ('0' + m).slice(-2); }
@@ -1164,6 +1198,7 @@
   }
   function bindClock() {
     var wrap = $('#clock'); if (!wrap) return;
+    if (W.pact && !W.event) EVENT_ART.load();
     var svg = wrap.querySelector('svg'), hm = svg.querySelector('.hand-m'), hh = svg.querySelector('.hand-h'), tt = wrap.querySelector('.time');
     function paint() {
       hm.setAttribute('transform', 'rotate(' + (W.time % 60) * 6 + ')');
@@ -1191,46 +1226,23 @@
     function end() { if (dragging) { dragging = false; wrap.classList.remove('turning'); saveW(); } }
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   }
-  // 幾千の翼を持つもの：天使の翼を同心円に重ねて一つの姿にする
-  function seraph(cls, rings) {
-    rings = rings || [[6, 170, 1], [9, 260, .85], [12, 350, .6], [18, 430, .32]];
-    var h = '<div class="seraph ' + (cls || '') + '" aria-hidden="true"><span class="halo"></span>';
-    rings.forEach(function (r, ri) {
-      h += '<div class="ring" style="--dir:' + (ri % 2 ? -1 : 1) + ';--sp:' + (80 + ri * 40) + 's;opacity:' + r[2] + '">';
-      for (var i = 0; i < r[0]; i++) {
-        var a = (360 / r[0]) * i + (ri % 2 ? 180 / r[0] : 0);
-        h += '<span style="--a:' + a.toFixed(1) + 'deg;--w:' + r[1] + 'px"><b style="animation-delay:' + (-rnd(i + ri * 40) * 3).toFixed(2) + 's"><img src="' + WING.angel + '" alt="" decoding="async"></b></span>';
-      }
-      h += '</div>';
-    });
-    return h + '<span class="core"></span></div>';
-  }
-  // 戦いの筋：上から白（天使）、下から赤（人と悪魔）
-  function clash(n) {
-    var h = '<div class="clash" aria-hidden="true">';
-    for (var i = 0; i < n; i++) {
-      var up = i % 2, x = (rnd(i + 21) * 100).toFixed(1), dl = (rnd(i + 23) * -3).toFixed(2), du = (.7 + rnd(i + 27) * 1.1).toFixed(2), a = (rnd(i + 29) * 40 - 20).toFixed(0);
-      h += '<i class="' + (up ? 'ang' : 'dem') + '" style="--x:' + x + '%;--d:' + dl + 's;--u:' + du + 's;--a:' + a + 'deg"></i>';
-    }
-    return h + '</div>';
-  }
+  // 異変の場面。絵は js/event-art.js が描く。押すと途中で終えられる
   function eventRite(ev) {
-    var ov = document.createElement('div'); ov.className = 'rite ev-rite ev-' + ev.id; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', ev.title);
-    var mini = [[5, 70, 1], [7, 105, .6]];
-    var scene = ev.id === 'ragnarok'
-      ? '<span class="god"></span>' + seraph('descend') + particles('feathermass', 90)
-      : '<div class="host">' + [0, 1, 2, 3, 4].map(function (k) { return '<div class="invader iv' + k + '">' + seraph('mini', mini) + '</div>'; }).join('') + '</div>' +
-        particles('feathers', 28) + clash(44) + particles('embers', 30) + '<span class="front"></span>';
-    ov.innerHTML = '<div class="rite-sky"></div>' + scene +
-      '<div class="rite-lines"><p class="rite-latin latin">' + esc(ev.latin) + '</p><h2 class="rite-title">' + esc(ev.title) + '</h2><p class="rite-line">' + esc(ev.text) + '</p>' + (ev.sub ? '<p class="rite-line sub">' + esc(ev.sub) + '</p>' : '') + '</div>';
+    var LEN = 10.4, ov = document.createElement('div'); ov.className = 'rite ev-rite ev-' + ev.id; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', ev.title);
+    ov.innerHTML = '<canvas class="ev-art" aria-hidden="true"></canvas>' +
+      '<div class="rite-lines"><p class="rite-latin latin">' + esc(ev.latin) + '</p><h2 class="rite-title">' + esc(ev.title) + '</h2>' + ORN.rule(ev.id === 'ragnarok' ? 'heaven' : 'abyss') + '<p class="rite-line">' + esc(ev.text) + '</p>' + (ev.sub ? '<p class="rite-line sub">' + esc(ev.sub) + '</p>' : '') + '</div>' +
+      '<button type="button" class="rite-skip">飛ばす</button>';
     document.body.appendChild(ov); snd(ev.id);
-    inkify(ov.querySelector('.rite-title'), 220, 900); inkify(ov.querySelector('.rite-line'), 80, 2400);
-    var sub = ov.querySelector('.sub'); if (sub) inkify(sub, 70, 3600);
-    setTimeout(function () { ov.classList.add('out'); paintWorld(); route(); setTimeout(function () { ov.remove(); }, 1200); }, 7600);
+    var stop = EVENT_ART.play(ov.querySelector('.ev-art'), ev.id, LEN, reduced), done = false;
+    inkify(ov.querySelector('.rite-title'), 200, 3000); inkify(ov.querySelector('.rite-line'), 80, 4700);
+    var sub = ov.querySelector('.sub'); if (sub) inkify(sub, 70, 5900);
+    function end() { if (done) return; done = true; stop(); ov.classList.add('out'); setTimeout(function () { paintWorld(); route(); }, 60); setTimeout(function () { ov.remove(); }, 1200); }
+    ov.querySelector('.rite-skip').onclick = end;
+    setTimeout(end, LEN * 1000);
   }
   function renderHorologium() {
     app.innerHTML = crumbs([{ t: '資料' }, { t: '世界の時計' }]) +
-      '<header class="wrap page-head">' + sigil('none') + '<div><div class="code">Horologium<i>世界の時計</i></div><h1>世界の時計</h1><p>この世界の時を刻む針。' + (W.pact ? '契約を交わした者は、これを動かせる。' : '') + '</p></div></header>' +
+      '<header class="wrap page-head">' + sigil('none') + '<div><div class="code">Horologium<i>世界の時計</i></div><h1>世界の時計</h1><p>この世界の時を刻む針。' + (W.pact ? '契約を交わした者は、これを動かせる。' : '') + '</p></div>' + ORN.rule(document.body.dataset.realm, 'foot') + '</header>' +
       '<section class="wrap">' + clockBlock(true) + '</section>';
     bindClock();
   }
@@ -1239,7 +1251,7 @@
   function renderDeep() {
     var list = ARTICLES.filter(function (a) { return a.deep; });
     app.innerHTML = crumbs([{ t: WD.deep.title }]) +
-      '<header class="wrap page-head side-abyss">' + sigil('abyss') + '<div><div class="code">' + esc(WD.deep.latin) + '<i>' + esc(WD.deep.title) + '</i></div><h1>' + esc(WD.deep.title) + '</h1><p>' + esc(deepOpen() ? WD.deep.openText : WD.deep.lockedText) + '</p></div></header>' +
+      '<header class="wrap page-head side-abyss">' + sigil('abyss') + '<div><div class="code">' + esc(WD.deep.latin) + '<i>' + esc(WD.deep.title) + '</i></div><h1>' + esc(WD.deep.title) + '</h1><p>' + esc(deepOpen() ? WD.deep.openText : WD.deep.lockedText) + '</p></div>' + ORN.rule(document.body.dataset.realm, 'foot') + '</header>' +
       '<section class="wrap">' + (W.deep && !spoilOK() ? '<div class="empty">深層には物語の核心が記されている。<br>いまは核心を伏せて読んでいるため、門は開かない。<br><button type="button" class="jp-open" id="regate">門をくぐり直す</button></div>'
         : !W.deep ? '<div class="empty">' + esc(WD.deep.lockedText) + '<br><button type="button" class="jp-open" id="see-journey">あなたの歩みを見る</button></div>'
         : list.length ? '<div class="list">' + list.map(function (a) { return listRow(a); }).join('') + '</div>' : '<div class="empty">' + esc(WD.deep.emptyText) + '</div>') + '</section>';
@@ -1300,6 +1312,6 @@
 
   setupChrome(); setupDrawer(); setupTheme(); setupAtmosphere(); setupStatus();
   window.addEventListener('hashchange', route);
-  route();
+  if (W.spoil !== null) route();   // 門が閉じているあいだは描かない（くぐったときに一度だけ描く）
   if (W.spoil === null) entryGate();
 })();

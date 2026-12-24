@@ -31,17 +31,17 @@ window.CATEGORIES = [
   /* ↑ 昇塔 */
   { id: 'angel',      realm: 'heaven', name: '天使',           la: 'Angeli',            icon: 'angel',  desc: '人を喰らわねば生きられぬもの。人の世に紛れ、人の上に立つ。' },
   { id: 'angel-rank', realm: 'heaven', name: '天使の階級',     la: 'Gradus Angelorum',  icon: 'ladder', desc: '化級から神級まで。司級には九つの階位がある。塔の上へ続く階。' },
-  { id: 'sanctum',    realm: 'heaven', name: '天界へ通じるもの', la: 'Sanctuaria',      icon: 'temple', desc: '天界とつながる小さな塔、小神殿。中には天使が満ちている。' },
+  { id: 'sanctum',    realm: 'heaven', name: '天界へ通じるもの', la: 'Sanctuaria',      icon: 'temple', desc: '天界とつながる小さな塔、小神殿。中には、天使が満ちている。' },
   /* ● 地上 */
   { id: 'world',      realm: 'ground', name: '世界の成り立ち', la: 'Mundus',            icon: 'tower',  desc: '天使・悪魔・人。三つの存在と、巡る魂と、塔の階。' },
   { id: 'contract',   realm: 'ground', name: '契約と代償',     la: 'Pactum',            icon: 'seal',   desc: '一度きりの契約。差し出した代償は、二度と戻らない。' },
   { id: 'org',        realm: 'ground', name: '組織・団体',     la: 'Ordines',           icon: 'org',    desc: '天使を討つ者、天使を崇める者、天使と生きようとする者。' },
-  { id: 'battle',     realm: 'ground', name: '武器と覚醒',     la: 'Bellum',            icon: 'flame',  desc: '天使を討つための武器と魔具。絆の果ての魔人化、極稀に降りる祝福。' },
+  { id: 'battle',     realm: 'ground', name: '武器と覚醒',     la: 'Bellum',            icon: 'flame',  desc: '天使を討つための武器と魔具。絆の果ての魔人化、ごく稀に降りる祝福。' },
   { id: 'character',  realm: 'ground', name: 'キャラクター',   la: 'Personae',          icon: 'human',  desc: 'この塔に名を残すものたち。', renderMode: 'character' },
   /* ↓ 降塔 */
   { id: 'demon',      realm: 'abyss',  name: '悪魔',           la: 'Daemones',          icon: 'demon',  desc: '天使を裏切り、人の側へ堕ちたもの。人を喰わず、契約で生きる。' },
-  { id: 'sins',       realm: 'abyss',  name: '七つの種類',     la: 'Septem Peccata',    icon: 'seal',   desc: '色欲・暴食・強欲・憤怒・傲慢・嫉妬・怠惰。種類ごとに代償が違う。' },
-  { id: 'demon-rank', realm: 'abyss',  name: '悪魔の階級',     la: 'Gradus Daemonum',   icon: 'ladder', desc: '霊級から司級まで。絆が強まると階級が上がる。塔の下へ続く階。' },
+  { id: 'sins',       realm: 'abyss',  name: '七つの種類',     la: 'Septem Peccata',    icon: 'seal',   desc: '色欲・暴食・強欲・憤怒・傲慢・嫉妬・怠惰。種類ごとに、代償が異なる。' },
+  { id: 'demon-rank', realm: 'abyss',  name: '悪魔の階級',     la: 'Gradus Daemonum',   icon: 'ladder', desc: '霊級から司級まで。絆が強まると、階級が上がることもある。塔の下へ続く階。' },
   /* 資料（どの領域にも属さない） */
   { id: 'glossary',   realm: 'ref',    name: '用語集',         la: 'Verba',             icon: 'book',   desc: 'この書に記された言葉。', renderMode: 'glossary' },
   /* 深層（異変のあとにだけ開く。記事に deep: true を付ける） */

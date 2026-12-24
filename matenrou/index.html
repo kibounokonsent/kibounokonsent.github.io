@@ -17,7 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 書体は「見出しの明朝（2種の太さ）」「ラテン語の斜体」「記号の等幅」だけ。本文は端末の書体で軽く -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=IBM+Plex+Mono:wght@400&family=Shippori+Mincho+B1:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=IBM+Plex+Mono:wght@400&family=Shippori+Mincho+B1:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&family=IBM+Plex+Mono:wght@400&family=Shippori+Mincho+B1:wght@500;700&display=swap"></noscript>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -34,8 +35,10 @@
         <input id="q" type="search" placeholder="名を探す" aria-label="この書から名を探す" autocomplete="off">
         <div class="suggest" id="suggest" hidden></div>
       </div>
-      <button class="btn-icon" id="sound" type="button" aria-label="鐘とオルガンの音"></button>
-      <button class="btn-icon" id="theme" type="button" aria-label="テーマ切替"></button>
+      <button class="btn-icon" id="find" type="button" aria-label="名を探す"></button>
+      <!-- この2つは「設定」の中へ移る（js/app.js の setupStatus） -->
+      <button class="set-row" id="sound" type="button" hidden></button>
+      <button class="set-row" id="theme" type="button" hidden></button>
       <button class="btn-toc" id="toc-btn" type="button" aria-expanded="false" aria-label="目次をひらく"></button>
     </div>
   </div>
@@ -49,7 +52,7 @@
     <nav class="foot-nav" aria-label="フッター">
       <a href="#/r/heaven"><i>↑</i>昇塔</a><a href="#/r/ground"><i class="dot">●</i>地上</a><a href="#/r/abyss"><i>↓</i>降塔</a><a href="#/c/glossary">用語集</a><a href="#/articles">すべての節</a>
     </nav>
-    <span class="foot-txt"><b>魔天楼</b><i>Turris inter Caelum et Infernum</i><small>創作作品『魔天楼』の設定資料集です。記されていることは、すべて作中の設定です。</small></span>
+    <span class="foot-txt"><b>魔天楼</b><i>Turris inter Caelum et Infernum</i><small>創作作品『魔天楼』の設定資料集。記されていることは、すべて作中の設定である。</small></span>
   </div>
 </footer>
 
@@ -66,6 +69,11 @@
 <!-- プログラム -->
 <script src="js/icons.js" defer></script>
 <script src="js/emblems.js" defer></script>
+<script src="js/ornament.js" defer></script>
+<script src="js/tower-art.js" defer></script>
+<script src="js/altar.js" defer></script>
+<script src="js/nave.js" defer></script>
+<script src="js/event-art.js" defer></script>
 <script src="js/sound.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>

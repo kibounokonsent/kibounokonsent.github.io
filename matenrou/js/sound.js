@@ -309,8 +309,29 @@
   };
 
   // 録音する（一度作ったら使い回す）。録音は音の仕組みの別の流れで行われ、画面の動きを止めない
+  /* 異変の音と曲は、録音ずみのファイル（js/audio/）を使う。その場の合成だと、重い場面と重なって間に合わず、鳴らないことがあるため。
+     ファイルが無いときは、これまでどおり合成する */
+  var RECORDED = { ragnarok: 1, apocalypse: 1, bgm_ragnarok: 1, bgm_apocalypse: 1 };
+  function recorded(name) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = 'js/audio/' + name + '.js'; s.onerror = no;
+      s.onload = function () {
+        try {
+          var t = atob(window.MATENROU_REC[name]), u = new Uint8Array(t.length); for (var i = 0; i < u.length; i++) u[i] = t.charCodeAt(i);
+          delete window.MATENROU_REC[name]; s.remove(); new OAC(2, 1, 44100).decodeAudioData(u.buffer, ok, no);
+        } catch (e) { no(e); }
+      };
+      document.head.appendChild(s);
+    });
+  }
   function render(name) {
     if (cache[name]) return cache[name];
+    if (!RECORDED[name] || !OAC) return synth(name);
+    cache[name] = recorded(name).then(function (buf) { ready[name] = buf; return buf; }, function () { delete cache[name]; return synth(name); });
+    return cache[name];
+  }
+  function synth(name) {
+    if (cache[name] && !RECORDED[name]) return cache[name];
     var sc = SCENES[name]; if (!sc || !OAC) return Promise.reject();
     var len = sc.loop ? sc.loop + 7 : sc.len;
     var oc; try { oc = new OAC(2, Math.floor(SR * len), SR); } catch (e) { return Promise.reject(e); }
@@ -355,7 +376,7 @@
     if (!W.reborn) return ['rebirth'];
     if (!W.fallen) return ['fall'];
     if (!W.pact) return ['seal'];
-    if (!W.event) return ['tick', 'tock', 'hour', 'ragnarok', 'apocalypse', 'bgm_ragnarok', 'bgm_apocalypse'];
+    if (!W.event) return ['ragnarok', 'apocalypse', 'tick', 'tock', 'hour'];
     return ['bgm_' + W.event];
   }
 
@@ -418,7 +439,7 @@
   }
 
   /* ---------- 異変のあとの音楽（うすく、くり返し流れつづける） ---------- */
-  var bgm = null, bgmWant = null, bgmSeen = false, bgmDelay = 0;
+  var bgm = null, bgmWant = null, bgmSeen = false, bgmDelay = 0, bgmT = 0;
   function applyBgm() {
     var want = on ? bgmWant : null;
     if (bgm && bgm.ev === want) return;
@@ -429,7 +450,8 @@
     render('bgm_' + want).then(function (buf) {
       if (bgm !== item || !ensure()) return;
       var src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = buf; src.loop = true; src.connect(g); g.connect(master);
+      src.buffer = buf; src.loop = true; if (buf.duration > 32.5) { src.loopStart = .5; src.loopEnd = 32.5; }   // 録音は頭の1秒ぶんを後ろに足してあるので、途中で折り返しても継ぎ目が出ない
+      src.connect(g); g.connect(master);
       var t = ctx.currentTime + delay;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(BGM_LEVEL, t + 6);   // ゆっくり満ちてくる
       src.start(t); item.src = src; item.g = g;
@@ -437,10 +459,10 @@
   }
   function setEvent(ev) {
     ev = ev || null;
-    if (bgmSeen && ev && ev !== bgmWant) bgmDelay = 8.5;   // いま異変が起きたところなら、異変の音が鳴り終わってから流す
+    if (bgmSeen && ev && ev !== bgmWant) bgmDelay = 5.5;   // いま異変が起きたところなら、異変の音が鳴り終わってから流す
     bgmSeen = true; bgmWant = ev;
-    if (ev) prefetch(['bgm_' + ev]);
-    applyBgm();
+    // 頁を開いた直後・場面の終わりと重ならないよう、曲の用意は少し待つ
+    clearTimeout(bgmT); if (ev) bgmT = setTimeout(applyBgm, bgmDelay ? 1500 : 600); else applyBgm();
   }
 
   // 押したときの音：リンクやボタンなど、押せるものを押したときだけ。時計の文字盤（チク・タクが鳴る）は除く
