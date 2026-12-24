@@ -392,7 +392,7 @@ event/events.js のイベント（禁書庫のイベントなど）は、始ま�
 
 ## OGP（SNS で共有したときの絵）
 
-assets/ogp.jpg を、いまの館とトルサの絵で作り直しました（1200×630）。
+assets/ogp.jpg（1200×630）。絵を差しかえたときは、index.html と donate.html の `ogp.jpg?v=日付` の数字も変えてください（SNS が古い絵を覚えているため）。
 
 ## 重さの自動調整
 
