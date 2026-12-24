@@ -73,6 +73,7 @@ window.TorsaModule = (ctx) => {
       addEventListener("resize", () => { clearTimeout(building); building = setTimeout(() => { if (Math.abs(cv.parentElement.clientHeight - cssH) > 8) rebuild(); }, 250); });
       // 設定の「最軽量」を選んだり外したりしたら、その細かさで絵を作り直す
       new MutationObserver(() => { if (targetDpr() !== dpr) { clearTimeout(building); building = setTimeout(rebuild, 120); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+      addEventListener("torsa:gfx", () => { clearTimeout(building); building = setTimeout(rebuild, 60); }); // 端末の画像メモリが捨てられたら、部品の絵を作り直す（index.html の gfxWatch）
       requestAnimationFrame(frame);
       return rig;
     }
@@ -240,7 +241,7 @@ window.TorsaModule = (ctx) => {
       if (document.hidden || cl.contains("torsa-away") || cl.contains("reading")) return;
       // 会話・目録のあいだは止める。ひかえめのときは1秒に30回まで
       if (cl.contains("paused") && !reacts.length && !cl.contains("kn-live")) return; // kn-live＝カネルのイベント中（トルサの表情が変わるので動かす）
-      if (cl.contains("lite") && now - lastDraw < 32) return;
+      if ((cl.contains("lite") || window.__torsaWalking) && now - lastDraw < 32) return; // 歩いているあいだも30回まで（館内をなめらかに動かすほうに力を回す）
       // 動きがオフで、さわった反応も表情の変化も終わっているときは、同じ絵なので描き直さない（見た目は同じ）
       const still = cl.contains("fx-off") || cl.contains("torsa-still") || reduced;
       const settled = !reacts.length && S.sweat <= .05 && Math.abs(S.blush - S.blushTo) < .003 && Math.abs(S.sweat - S.sweatTo) < .003 && Math.abs(S.droop - S.droopTo) < .003;

@@ -182,7 +182,8 @@ body.kn-redhall .live .shine { mix-blend-mode: normal; opacity: .45; }
 .kn-motes i { position: absolute; width: .35cqw; height: .35cqw; border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 .6cqw #ff2040; opacity: 0; animation: knMote linear infinite; }
 @keyframes knMote { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .8; } 85% { opacity: .5; } 100% { opacity: 0; transform: translate(3cqw, -14cqw); } }
 .kn-door { position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer; }
-.kn-door svg { width: 100%; height: 100%; display: block; }
+.kn-door img, .kn-door svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.kn-set { pointer-events: none; }
 .kn-door:hover .kn-door-glow, .kn-door:focus-visible .kn-door-glow { opacity: 1; }
 .kn-door:focus-visible { outline: 2px dashed #ff8a9a; outline-offset: 3px; }
 .kn-door-glow { opacity: .55; transition: opacity .4s; }
@@ -214,9 +215,10 @@ body.fx-off .kn-motes { display: none; }
       rig = data; bones = rig.bones.map((b) => ({ ...b, q: null, m: null })); bones.forEach((b) => { byId[b.id] = b; });
       await rebuild();
       if (!alive) return;
-      addEventListener("resize", onResize);
+      addEventListener("resize", onResize); addEventListener("torsa:gfx", onGfx);
       raf = requestAnimationFrame(frame);
     }
+    function onGfx() { if (!alive) { removeEventListener("torsa:gfx", onGfx); return; } clearTimeout(building); building = setTimeout(() => { if (alive) rebuild(); }, 60); }
     function refit() { if (alive && rig && Math.abs(canvas.clientHeight - cssH) > 8) rebuild(); }
     function onResize() { clearTimeout(building); building = setTimeout(() => { if (alive && Math.abs(canvas.clientHeight - cssH) > 8) rebuild(); }, 250); }
     async function rebuild() {
@@ -470,16 +472,10 @@ body.fx-off .kn-motes { display: none; }
   // 燭台（黒い鉄。上に赤いろうそくが3本）
   const candelabra = (A, x, bottom, h) => {
     const w = h * .42, y = bottom - h;
-    const svg = `<svg viewBox="0 0 100 240" preserveAspectRatio="none" style="width:100%;height:100%;display:block" aria-hidden="true"><defs><linearGradient id="knIr" x1="0" x2="1"><stop offset="0" stop-color="#0c0809"/><stop offset=".5" stop-color="#3a2a2e"/><stop offset="1" stop-color="#0c0809"/></linearGradient></defs>
-      <path d="M50 70V222M22 222h56l-8 14H30z" stroke="url(#knIr)" stroke-width="7" fill="#1a1214"/><path d="M14 52q0 22 36 22t36-22" fill="none" stroke="url(#knIr)" stroke-width="6"/><circle cx="50" cy="120" r="7" fill="#2a1e22"/><circle cx="50" cy="170" r="5" fill="#2a1e22"/>
-      ${[14, 50, 86].map((cx) => `<rect x="${cx - 9}" y="${cx === 50 ? 44 : 54}" width="18" height="6" rx="2" fill="#3a2a2e"/>`).join("")}</svg>`;
-    let s = `<div style="${A(x - w / 2, y, w, h)}">${svg}</div>`;
+    let s = `<img class="part" src="kaneru/red_candelabra.webp" alt="" style="${A(x - w / 2, y, w, h)}">`;
     [[14, 54, .3], [50, 44, .36], [86, 54, .3]].forEach(([cx, cy, k], i) => { s += candleImg(A, x - w / 2 + cx / 100 * w, y + cy / 240 * h + 1, h * k, i); });
     return s;
   };
-  // 柱（黒い石、赤い筋）
-  const pillar = (A, x, top, bottom, w = 56) => `<div style="${A(x - w / 2, top, w, bottom - top)}background:linear-gradient(90deg,#050304,#1d1417 30%,#2c2024 50%,#140d10 75%,#050304);box-shadow:inset 0 0 0 1px rgba(150,20,40,.18)"></div><div style="${A(x - w / 2 - 10, top - 18, w + 20, 22)}background:linear-gradient(#2b2024,#0b0708);border-bottom:2px solid #6a1020"></div><div style="${A(x - w / 2 - 10, bottom - 6, w + 20, 26)}background:linear-gradient(#1d1417,#050304);border-top:2px solid #4a0a16"></div>`;
-
   /* ---------- 窓の外の景色 ----------
      部屋（や廊下）の外には、ひとつの景色（赤い夜空・月・城）があり、どの窓からも同じ景色の「その窓のうしろ」が見える。
      だから、月はひとつ、城もひとつ。月と城は、いただいた城2.svg から取りだして、軽い絵（WebP）にしたもの（kaneru/moon.webp・kaneru/castle.webp） */
@@ -499,160 +495,21 @@ body.fx-off .kn-motes { display: none; }
     let hill = `M${X0} ${H}V${f1(horizon)}`; for (let x = X0; x <= X1; x += 80) hill += `L${x} ${f1(horizon - 14 - Math.sin(x * .006 + seed) * 18 - rnd() * 10)}`; hill += `L${X1} ${H}Z`;
     s += `<path d="${hill}" fill="#14010a"/>`;
     if (castle) { const w = castle.h * CASTLE_AR; s += `<image href="kaneru/castle.webp" x="${f1(castle.x - w / 2)}" y="${f1(castle.bottom - castle.h)}" width="${f1(w)}" height="${f1(castle.h)}"/>`; }
+    // 地平線にたまる赤い霧（城の足もとが沈む）
+    s += `<linearGradient id="${id}Mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1430" stop-opacity="0"/><stop offset=".55" stop-color="#8a1430" stop-opacity=".5"/><stop offset="1" stop-color="#3a0616" stop-opacity=".85"/></linearGradient><rect x="${X0}" y="${f1(horizon - 170)}" width="${SW}" height="300" fill="url(#${id}Mist)"/>`;
     return s + `<rect x="${X0}" width="${SW}" height="${H}" fill="#ff2040" opacity=".05"/>`;
   }
   // とがったアーチの窓の形（内側）と、窓わく
-  const archPath = (x, y, w, bottom) => `M${x} ${bottom}V${f1(y + (bottom - y) * .3)}Q${x} ${y} ${f1(x + w / 2)} ${y}Q${x + w} ${y} ${x + w} ${f1(y + (bottom - y) * .3)}V${bottom}Z`;
-  const archFrame = (x, y, w, bottom) => { const d = archPath(x, y, w, bottom), mx = x + w / 2, my = f1(y + (bottom - y) * .58);
-    return `<path d="${d}" fill="none" stroke="#050304" stroke-width="16"/><path d="${d}" fill="none" stroke="#5a0c1a" stroke-width="2" opacity=".9"/>
-      <path d="M${mx} ${y + 2}V${bottom}M${x} ${my}H${x + w}" stroke="#050304" stroke-width="7"/><path d="M${mx} ${y + 2}V${bottom}M${x} ${my}H${x + w}" stroke="#3a0812" stroke-width="1.5"/>
-      <rect x="${x - 22}" y="${bottom}" width="${w + 44}" height="14" rx="2" fill="#120a0c"/><rect x="${x - 22}" y="${bottom}" width="${w + 44}" height="2" fill="#6a1020"/>`; };
-  // 丸窓のわく（バラ窓）：
-  //  外がわ＝石を組んだ重いわく（迫石のつなぎめ・面取りのかげ・内がわのふちに月の光があたる）
-  //  内がわ＝細い鉄のトレーサリー（まんなかの飾り・8枚の花びら形・外まわりの16の小さな弧）。ガラスに少し色とつや
-  // まんなかの宝石：金の台座（面取り）に、カットした赤い宝石。面ごとに明るさのちがうグラデーションと、白いきらめき
-  function gem(cx, cy, R) {
-    const g = R * .74, P = (a, rr) => `${f1(cx + Math.cos(a) * rr)} ${f1(cy + Math.sin(a) * rr)}`;
-    const N = 8, out = [], tab = [];
-    for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / N + Math.PI / N; out.push(P(a, g)); tab.push(P(a, g * .5)); }
-    let facets = "";
-    for (let i = 0; i < N; i++) { const j = (i + 1) % N, sh = [.0, .18, .38, .55, .7, .55, .3, .12][i];
-      facets += `<path d="M${out[i]}L${out[j]}L${tab[j]}L${tab[i]}Z" fill="url(#knGemF)" opacity="1"/><path d="M${out[i]}L${out[j]}L${tab[j]}L${tab[i]}Z" fill="#${sh > .4 ? "000" : "fff"}" opacity="${(sh > .4 ? sh - .3 : .32 - sh).toFixed(2)}"/>`; }
-    let prongs = ""; for (let i = 0; i < 4; i++) { const a = -Math.PI / 2 + i * Math.PI / 2 + Math.PI / 4; prongs += `<circle cx="${f1(cx + Math.cos(a) * g * .98)}" cy="${f1(cy + Math.sin(a) * g * .98)}" r="${f1(R * .09)}" fill="url(#knGold)" stroke="#3a2410" stroke-width=".8"/>`; }
-    let rays = ""; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; rays += `<path d="M${P(a, -g * .55)}L${P(a, g * .55)}" stroke="#fff" stroke-width="${i % 2 ? .8 : 1.6}" stroke-linecap="round" opacity="${i % 2 ? .5 : .85}"/>`; }
-    return `<defs>
-        <radialGradient id="knGemF" cx="${f1(cx - g * .25)}" cy="${f1(cy - g * .3)}" r="${f1(g * 1.3)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff8a9a"/><stop offset=".35" stop-color="#e01838"/><stop offset=".7" stop-color="#8a0618"/><stop offset="1" stop-color="#3a0008"/></radialGradient>
-        <radialGradient id="knGemT" cx="${f1(cx - g * .12)}" cy="${f1(cy - g * .16)}" r="${f1(g * .62)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffe2e6"/><stop offset=".25" stop-color="#ff5a70"/><stop offset=".7" stop-color="#c0102c"/><stop offset="1" stop-color="#6a0414"/></radialGradient>
-        <linearGradient id="knGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a0"/><stop offset=".3" stop-color="#c9a35a"/><stop offset=".6" stop-color="#7a5a24"/><stop offset=".85" stop-color="#d6b062"/><stop offset="1" stop-color="#5a3e14"/></linearGradient>
-        <radialGradient id="knGemGlow" cx="${cx}" cy="${cy}" r="${f1(R * 2.2)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff3050" stop-opacity=".55"/><stop offset=".5" stop-color="#ff3050" stop-opacity=".12"/><stop offset="1" stop-color="#ff3050" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="${cx}" cy="${cy}" r="${f1(R * 2.2)}" fill="url(#knGemGlow)"/>
-      <circle cx="${cx}" cy="${cy}" r="${f1(R * 1.08)}" fill="#120a0c" stroke="#050203" stroke-width="2"/>
-      <circle cx="${cx}" cy="${cy}" r="${f1(R * .98)}" fill="none" stroke="url(#knGold)" stroke-width="${f1(R * .16)}"/>
-      <circle cx="${cx}" cy="${cy}" r="${f1(R * .9)}" fill="none" stroke="#3a2410" stroke-width="1"/>
-      <path d="M${out.join("L")}Z" fill="#2a0008"/>
-      ${facets}
-      <path d="M${tab.join("L")}Z" fill="url(#knGemT)" stroke="#ffb0bc" stroke-opacity=".5" stroke-width=".8"/>
-      <path d="M${out.join("L")}Z" fill="none" stroke="#ffc2cb" stroke-opacity=".55" stroke-width="1"/>
-      ${prongs}
-      <path d="M${P(-2.4, g * .42)}L${P(-1.75, g * .44)}L${P(-2.0, g * .2)}Z" fill="#fff" opacity=".75"/>
-      <g transform="translate(${f1(cx - g * .28)} ${f1(cy - g * .3)}) scale(.55)">${rays.replace(/M([\d.-]+) ([\d.-]+)L([\d.-]+) ([\d.-]+)/g, (m, a, b, c, d) => `M${f1(a - cx)} ${f1(b - cy)}L${f1(c - cx)} ${f1(d - cy)}`)}</g>`;
-  }
-  function moonFrame(cx, cy, R) {
-    const r = R - 34, P = (a, rr) => [f1(cx + Math.cos(a) * rr), f1(cy + Math.sin(a) * rr)];
-    const circ = (rr) => `M${f1(cx - rr)} ${cy}a${f1(rr)} ${f1(rr)} 0 1 0 ${f1(2 * rr)} 0a${f1(rr)} ${f1(rr)} 0 1 0 ${f1(-2 * rr)} 0Z`;
-    const ringAt = (x, y, rr) => `M${f1(x - rr)} ${y}a${f1(rr)} ${f1(rr)} 0 1 0 ${f1(2 * rr)} 0a${f1(rr)} ${f1(rr)} 0 1 0 ${f1(-2 * rr)} 0Z`;
-    // 石のわく：32個の迫石
-    let stones = ""; for (let i = 0; i < 32; i++) { const a0 = i * Math.PI / 16, a1 = (i + 1) * Math.PI / 16, [x0, y0] = P(a0, R), [x1, y1] = P(a1, R), [x2, y2] = P(a1, r + 8), [x3, y3] = P(a0, r + 8);
-      stones += `<path d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r + 8} ${r + 8} 0 0 0 ${x3} ${y3}Z" fill="url(#knStone)" opacity="${(.82 + (i * 37 % 7) * .025).toFixed(3)}"/>`; }
-    let joints = ""; for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, [x0, y0] = P(a, R - 1), [x1, y1] = P(a, r + 9); joints += `M${x0} ${y0}L${x1} ${y1}`; }
-    // トレーサリー
-    let tr = circ(r * .2) + circ(r * .62) + circ(r * .98);
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + Math.PI / 8, [x, y] = P(a, r * .41); tr += ringAt(+x, +y, r * .2); }
-    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, [x0, y0] = P(a, r * .62), [x1, y1] = P(a, r * .98); tr += `M${x0} ${y0}L${x1} ${y1}`; const [x, y] = P(a + Math.PI / 16, r * .8); tr += ringAt(+x, +y, r * .095); }
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, [x0, y0] = P(a, r * .2), [x1, y1] = P(a, r * .62); tr += `M${x0} ${y0}L${x1} ${y1}`; }
-    let foils = ""; for (let i = 0; i < 32; i++) { const a = (i + .5) * Math.PI / 16, [x, y] = P(a, r + 2); foils += `<circle cx="${x}" cy="${y}" r="6.5"/>`; }
-    const keys = [0, 1, 2, 3].map((k) => { const a = k * Math.PI / 2 - Math.PI / 2, [x, y] = P(a, R + 4); return `<g transform="translate(${x} ${y}) rotate(${k * 90})"><path d="M-22 6L0 -26L22 6Z" fill="url(#knStone)" stroke="#050304" stroke-width="2"/><path d="M-12 2L0 -14L12 2Z" fill="#2a0a12"/><circle cy="-4" r="3.5" fill="#b0182e"/></g>`; }).join("");
-    return `<defs>
-        <radialGradient id="knStone" cx="50%" cy="50%" r="50%" gradientUnits="userSpaceOnUse" fx="${cx}" fy="${cy}" gradientTransform="translate(${cx - R} ${cy - R}) scale(${2 * R})"><stop offset="0" stop-color="#3a1a20"/><stop offset=".86" stop-color="#2a1418"/><stop offset=".93" stop-color="#1a0c10"/><stop offset="1" stop-color="#070304"/></radialGradient>
-        <radialGradient id="knRimLight" cx="${cx}" cy="${cy}" r="${r + 14}" gradientUnits="userSpaceOnUse"><stop offset=".86" stop-color="#ff3a55" stop-opacity="0"/><stop offset=".95" stop-color="#ff3a55" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a7a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="knLead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a1a20"/><stop offset=".5" stop-color="#140608"/><stop offset="1" stop-color="#2a0e14"/></linearGradient>
-        <linearGradient id="knGl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".35" stop-color="#fff" stop-opacity=".02"/><stop offset=".62" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#ffd6dc" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <radialGradient id="knGv" cx="50%" cy="50%" r="50%"><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient></defs>
-      <circle cx="${cx}" cy="${cy}" r="${R + 26}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="22"/>
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#knGv)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ff5060" opacity=".04"/>
-      <path d="${tr}" fill="none" stroke="#050203" stroke-width="5" stroke-linejoin="round"/>
-      <path d="${tr}" fill="none" stroke="url(#knLead)" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="${tr}" fill="none" stroke="#c84a5a" stroke-opacity=".28" stroke-width=".9" transform="translate(-.8 -.8)"/>
-      <!-- まんなかは空洞（宝石なし。窓ごしに月が見える） -->
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#knGl)"/>
-      <path d="M${f1(cx - r * .64)} ${f1(cy - r * .46)}Q${f1(cx - r * .22)} ${f1(cy - r * .9)} ${f1(cx + r * .32)} ${f1(cy - r * .8)}" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="12" stroke-linecap="round"/>
-      ${stones}
-      <path d="${joints}" stroke="#050203" stroke-width="1.6" opacity=".9"/>
-      <path d="${circ(R)}" fill="none" stroke="#050203" stroke-width="4"/><path d="${circ(R - 6)}" fill="none" stroke="#4a2a30" stroke-opacity=".6" stroke-width="1.2"/>
-      <path d="${circ(r + 8)}" fill="none" stroke="#050203" stroke-width="3"/>
-      <g fill="#140a0d" stroke="#050203" stroke-width="1.5">${foils}</g>
-      <circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="none" stroke="url(#knRimLight)" stroke-width="28"/>
-      ${keys}
-      <path d="M${f1(cx - R * .72)} ${f1(cy + R * .9)}H${f1(cx + R * .72)}l30 18v10H${f1(cx - R * .72 - 30)}v-10Z" fill="#160b0e" stroke="#050203" stroke-width="2"/><path d="M${f1(cx - R * .72 - 30)} ${f1(cy + R * .9 + 18)}H${f1(cx + R * .72 + 30)}" stroke="#5a1a24" stroke-width="1.5"/>`;
-  }
-  // 部屋の奥の壁（黒）。うっすら赤い模様のパネル
-  const darkWall = (A, W, floor) => `<div style="inset:0;background:linear-gradient(180deg,#040203 0%,#0d0608 40%,#140a0c 72%,#0a0506 ${floor / 10}%);"></div>
-    <div style="left:0;right:0;top:${(floor - 380) / 10}%;height:38%;background:repeating-linear-gradient(90deg,rgba(0,0,0,.45) 0 .18cqw,transparent .18cqw ${f1(2000 / W)}cqw),radial-gradient(ellipse 50% 60% at 50% 50%,rgba(90,8,24,.25),transparent),linear-gradient(180deg,#120709,#1a0c0f);box-shadow:inset 0 .3cqw 0 #3a0c16,inset 0 .5cqw 0 #070304"></div>
-    <div style="left:0;right:0;top:${floor / 10}%;bottom:0;background:linear-gradient(180deg,#120a0c,#050304 60%,#020101)"></div>`;
-
-  // 窓の穴のあいた壁（SVG。穴は fill-rule="evenodd" であける）。CSS のマスクはスマホで歩くたびに描きなおされてチラつくので使わない
-  function wallSVG(id, W, floor, holes) {
-    const h = holes.join(""), pt = floor - 380;
-    return `<svg viewBox="0 0 ${W} 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><defs>
-      <linearGradient id="${id}B" x1="0" y1="0" x2="0" y2="${floor}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#040203"/><stop offset=".4" stop-color="#0d0608"/><stop offset=".72" stop-color="#140a0c"/><stop offset="1" stop-color="#0a0506"/></linearGradient>
-      <linearGradient id="${id}P" x1="0" y1="${pt}" x2="0" y2="${floor}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#120709"/><stop offset="1" stop-color="#1a0c0f"/></linearGradient>
-      <pattern id="${id}S" width="20" height="1000" patternUnits="userSpaceOnUse"><rect width="1.8" height="1000" fill="#000" fill-opacity=".45"/></pattern>
-      <linearGradient id="${id}F" x1="0" y1="${floor}" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#120a0c"/><stop offset=".6" stop-color="#050304"/><stop offset="1" stop-color="#020101"/></linearGradient></defs>
-      <path fill-rule="evenodd" fill="url(#${id}B)" d="M0 0H${W}V${floor}H0Z${h}"/>
-      <clipPath id="${id}C"><rect y="${pt}" width="${W}" height="${floor - pt}"/></clipPath>
-      <g clip-path="url(#${id}C)"><path fill-rule="evenodd" fill="url(#${id}P)" d="M0 ${pt}H${W}V${floor}H0Z${h}"/>
-      <path fill-rule="evenodd" fill="url(#${id}S)" d="M0 ${pt}H${W}V${floor}H0Z${h}"/></g>
-      <rect y="${pt}" width="${W}" height="3" fill="#3a0c16"/><rect y="${pt + 3}" width="${W}" height="2" fill="#070304"/>
-      <rect y="${floor}" width="${W}" height="${1000 - floor}" fill="url(#${id}F)"/></svg>`;
-  }
-  const circlePath = (cx, cy, r) => `M${f1(cx - r)} ${cy}a${f1(r)} ${f1(r)} 0 1 0 ${f1(2 * r)} 0a${f1(r)} ${f1(r)} 0 1 0 ${f1(-2 * r)} 0Z`;
   // 遠くの景色の層（壁のうしろ）。transform だけで動かすので、歩いても描きなおしがなく軽い
   const farLayer = (id, W, scene) => `<div class="kn-far" id="${id}"><svg viewBox="0 0 ${W} 1000" preserveAspectRatio="none" aria-hidden="true">${scene}</svg></div>`;
 
-  // 窓から差しこむ赤い月の光：光の柱と、床に落ちる光だまり。窓わく（桟・トレーサリー）のかげも、同じ形でうつす。
-  // 動かない絵なので一度だけ描かれ、軽い
-  function moonLight(C, MY, MR, LW, RW, FLOOR) {
-    const r = MR - 34, fy = FLOOR + 70, k = .22;               // 床の光だまり：丸窓をつぶした楕円（k＝たての縮み）
-    const ell = (rr) => `M${f1(C - rr)} ${fy}a${f1(rr)} ${f1(rr * k)} 0 1 0 ${f1(2 * rr)} 0a${f1(rr)} ${f1(rr * k)} 0 1 0 ${f1(-2 * rr)} 0Z`;
-    const Pf = (a, rr) => `${f1(C + Math.cos(a) * rr)} ${f1(fy + Math.sin(a) * rr * k)}`;
-    let sh = ell(r * .2) + ell(r * .62);
-    for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; sh += `M${Pf(a, r * .62)}L${Pf(a, r * .98)}`; }
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; sh += `M${Pf(a, r * .2)}L${Pf(a, r * .62)}`; }
-    // 光の柱：丸窓の円と床の光だまりをつなぐ形。かげは、窓わく（放射の桟と輪）を窓から床へうつした形
-    const Pw = (a, rr) => `${f1(C + Math.cos(a) * rr)} ${f1(MY + Math.sin(a) * rr)}`, Pt = (a, rr, t) => `${f1(C + Math.cos(a) * rr * (1 + .15 * t))} ${f1(MY + (fy - MY) * t + Math.sin(a) * rr * (1 - (1 - k) * t))}`;
-    let streaks = ""; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; streaks += `M${Pw(a, r * .98)}L${Pt(a, r * .98, 1)}`; }
-    let rings = ""; [.35, .7].forEach((t) => { [.62, .98].forEach((q) => { let d = ""; for (let i = 0; i <= 32; i++) { const a = i * Math.PI / 16; d += (i ? "L" : "M") + Pt(a, r * q, t); } rings += d; }); });
-    const archPool = (x, y, w, b) => { const cx = x + w / 2, py = FLOOR + 40, pw = w * .95; return `<path d="M${f1(x + 8)} ${b}L${f1(cx - pw / 2 + 40)} ${py}H${f1(cx + pw / 2 + 40)}L${f1(x + w - 8)} ${b}Z" fill="url(#knShaftS)"/><ellipse cx="${f1(cx + 40)}" cy="${py}" rx="${f1(pw / 2)}" ry="${f1(pw * .12)}" fill="url(#knPoolS)"/><path d="M${f1(cx + 40)} ${f1(py - pw * .12)}V${f1(py + pw * .12)}M${f1(cx + 40 - pw / 2)} ${py}H${f1(cx + 40 + pw / 2)}" stroke="#000" stroke-opacity=".45" stroke-width="6"/>`; };
-    return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
-      <defs><linearGradient id="knShaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a55" stop-opacity=".2"/><stop offset=".7" stop-color="#ff3a55" stop-opacity=".08"/><stop offset="1" stop-color="#ff3a55" stop-opacity=".16"/></linearGradient>
-        <linearGradient id="knShaftS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a55" stop-opacity=".12"/><stop offset="1" stop-color="#ff3a55" stop-opacity=".03"/></linearGradient>
-        <radialGradient id="knPool"><stop offset="0" stop-color="#ff6a7a" stop-opacity=".55"/><stop offset=".7" stop-color="#ff2a48" stop-opacity=".3"/><stop offset="1" stop-color="#ff2a48" stop-opacity="0"/></radialGradient>
-        <linearGradient id="knShH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <mask id="knShM" maskUnits="userSpaceOnUse" x="${f1(C - r * 1.3)}" y="${f1(MY - r)}" width="${f1(r * 2.6)}" height="${f1(fy - MY + r + 40)}"><rect x="${f1(C - r * 1.3)}" y="${f1(MY - r)}" width="${f1(r * 2.6)}" height="${f1(fy - MY + r + 40)}" fill="url(#knShH)"/></mask>
-        <radialGradient id="knPoolS"><stop offset="0" stop-color="#ff4a60" stop-opacity=".35"/><stop offset="1" stop-color="#ff2a48" stop-opacity="0"/></radialGradient></defs>
-      <g mask="url(#knShM)"><path d="M${f1(C - r * .98)} ${MY}L${f1(C - r * 1.13)} ${fy}A${f1(r * 1.13)} ${f1(r * k)} 0 0 0 ${f1(C + r * 1.13)} ${fy}L${f1(C + r * .98)} ${MY}A${f1(r * .98)} ${f1(r * .98)} 0 0 0 ${f1(C - r * .98)} ${MY}Z" fill="url(#knShaft)"/>
-      <path d="${streaks}" stroke="#000" stroke-opacity=".28" stroke-width="6" fill="none"/><path d="${rings}" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/></g>
-      <path d="${ell(r)}" fill="url(#knPool)"/>
-      <path d="${sh}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="5"/>
-      ${archPool(...LW)}${archPool(...RW)}</svg>`;
-  }
-
   function redmoonHTML() {
     const W = 1600, A = at(W); A.W = W; const C = 800, FLOOR = 860;
-    const MR = 300, MY = 410, LW = [233, 258, 234, 720], RW = [1133, 258, 234, 720];
+    const MY = 410; // 丸窓のまんなかの高さ（窓の形は tools/scenery/make_redmoon.py）
     // 窓の外（遠くの景色）：まんなかに赤い満月、右の窓の向こうに城。壁には窓の穴をあけて、うしろの景色を見せる
     let s = farLayer("knRfar", 1600, outsideScene("knR", 1600, 1000, { moon: { cx: C, cy: MY - 6, r: 172 }, castle: { x: 1262, bottom: 770, h: 370 }, horizon: 660, seed: 5, span: [-700, 2300] }));
-    s += `<div class="kn-wall">${wallSVG("knRw", 1600, FLOOR, [circlePath(C, MY, MR - 30), archPath(...LW), archPath(...RW)])}
-      <svg viewBox="0 0 1600 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 0H1600V120Q1290 40 1110 150Q980 30 800 30Q620 30 490 150Q310 40 0 120Z" fill="#030102"/><path d="M0 120Q310 40 490 150Q620 30 800 30Q980 30 1110 150Q1290 40 1600 120" fill="none" stroke="#4a0a16" stroke-width="3"/></svg></div>`;
-    // 床に落ちる、赤い月の光
-    s += `<div style="${A(C - 520, FLOOR - 10, 1040, 150)}background:radial-gradient(ellipse 50% 50% at 50% 20%,rgba(255,40,70,.32),rgba(120,0,24,.12) 55%,transparent 72%);"></div>`;
-    s += `<div style="${A(C - 260, 140, 520, 760)}background:linear-gradient(180deg,rgba(255,40,70,.0),rgba(255,40,70,.08) 55%,rgba(255,40,70,.0));clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);"></div>`;
-    // 窓（まんなかの丸窓と、左右のとがった窓）。窓の外はひとつの景色：まんなかに赤い満月、右の窓の向こうに城
-    s += `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">
-      <defs><radialGradient id="knRim" cx="50%" cy="50%" r="50%"><stop offset=".9" stop-color="#1a0b0f"/><stop offset=".97" stop-color="#3a1a20"/><stop offset="1" stop-color="#050304"/></radialGradient>
-      <radialGradient id="knHalo" cx="50%" cy="50%" r="50%"><stop offset=".6" stop-color="#ff2040" stop-opacity=".4"/><stop offset="1" stop-color="#ff2040" stop-opacity="0"/></radialGradient></defs>
-      <path d="${circlePath(C, MY, MR + 70)}${circlePath(C, MY, MR)}" fill-rule="evenodd" fill="url(#knHalo)"/>
-      ${moonFrame(C, MY, MR)}${archFrame(...LW)}${archFrame(...RW)}</svg>`;
-    // 柱
-    [130, 545, 1055, 1470].forEach((x) => { s += pillar(A, x, 150, FLOOR); });
-    // 赤いカーテン（丸窓の左右）
-    s += `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><defs><linearGradient id="knCur" x1="0" x2="1"><stop offset="0" stop-color="#0c0104"/><stop offset=".3" stop-color="#2e040c"/><stop offset=".55" stop-color="#120206"/><stop offset=".8" stop-color="#380610"/><stop offset="1" stop-color="#0a0104"/></linearGradient></defs>
-      <path d="M470 90Q520 95 560 92Q575 300 540 470Q520 560 575 860H470Z" fill="url(#knCur)"/><path d="M1130 90Q1080 95 1040 92Q1025 300 1060 470Q1080 560 1025 860H1130Z" fill="url(#knCur)"/>
-      <path d="M470 86H580M1020 86H1130" stroke="#0a0506" stroke-width="12" stroke-linecap="round"/><circle cx="548" cy="470" r="9" fill="#8a6a2c"/><circle cx="1052" cy="470" r="9" fill="#8a6a2c"/></svg>`;
-    // 床の黒い大理石と、まんなかの細いじゅうたん
-    s += `<div style="${A(C - 140, FLOOR + 6, 280, 140)}background:linear-gradient(180deg,#3a0812,#22040a);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 2px #6a1020;"></div>`;
-    // 窓から差しこむ月の光（窓わくのかげ入り）
-    s += moonLight(C, MY, MR, LW, RW, FLOOR);
+    // 壁・窓わく・柱・カーテン・床と、床に落ちる月の光（1枚の絵。窓の所は透けていて、うしろの月と城が見える）
+    s += `<img class="part kn-set" src="kaneru/red_room.webp" alt="" style="${A(0, 0, W, 1000)}">`;
     // 燭台
     s += candelabra(A, 430, FLOOR + 10, 300) + candelabra(A, 1170, FLOOR + 10, 300);
     // カネル（丸窓の前）。ここで場所と大きさを決める：足もとが床、背の高さは 450
@@ -678,32 +535,21 @@ body.fx-off .kn-motes { display: none; }
   function hallCorridorHTML(CW) {
     const W = CW, A = at(W); A.W = W; const FLOOR = 838;
     // 柱は 60・860・1460・2060。いちばん奥の区画は扉、つぎの2つの区画にひとつずつ窓
-    const CWIN = [[1080, 250, 160, 580], [1680, 250, 160, 580]];
     // 窓の外（遠くの景色）：手前の窓から赤い月、奥の窓から城。壁には窓の穴をあけて、うしろの景色を見せる
     let s = farLayer("knCfar", W, outsideScene("knC", W, 1000, { moon: { cx: CORR_REF - 300, cy: 380, r: 175 }, castle: { x: CORR_REF + 330, bottom: 680, h: 540 }, horizon: 560, seed: 9, span: [-1400, W + 1400] }));
-    let arches = ""; for (let x = 0; x < W; x += 500) arches += `<path d="M${x} 150Q${x + 250} 30 ${x + 500} 150" fill="none" stroke="#2a060e" stroke-width="3"/>`;
-    s += `<div class="kn-wall">${wallSVG("knCw", W, FLOOR, CWIN.map((w) => archPath(...w)))}
-      <svg viewBox="0 0 ${W} 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"><path d="M0 0H${W}V150${[...Array(Math.ceil(W / 500))].map((_, i) => `Q${W - i * 500 - 250} 30 ${W - (i + 1) * 500} 150`).join("")}Z" fill="#020101"/>${arches}</svg></div>`;
-    s += `<svg viewBox="0 0 ${W} 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">${CWIN.map((w) => archFrame(...w)).join("")}</svg>`;
-    // 窓から床へ落ちる月の光（窓わくの十字のかげ）
-    s += `<svg viewBox="0 0 ${W} 1000" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true"><defs><linearGradient id="knCS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a55" stop-opacity=".12"/><stop offset="1" stop-color="#ff3a55" stop-opacity=".03"/></linearGradient><radialGradient id="knCP"><stop offset="0" stop-color="#ff4a60" stop-opacity=".35"/><stop offset="1" stop-color="#ff2a48" stop-opacity="0"/></radialGradient></defs>
-      ${CWIN.map(([x, y, w, b]) => { const cx = x + w / 2 - 70, py = FLOOR + 60; return `<path d="M${x + 6} ${b}L${f1(cx - w * .6)} ${py}H${f1(cx + w * .6)}L${x + w - 6} ${b}Z" fill="url(#knCS)"/><ellipse cx="${f1(cx)}" cy="${py}" rx="${f1(w * .62)}" ry="${f1(w * .14)}" fill="url(#knCP)"/><path d="M${f1(cx)} ${f1(py - w * .14)}V${f1(py + w * .14)}M${f1(cx - w * .62)} ${py}H${f1(cx + w * .62)}" stroke="#000" stroke-opacity=".45" stroke-width="5"/>`; }).join("")}</svg>`;
-    [60, 860, 1460, 2060].forEach((x) => { s += pillar(A, x, 150, FLOOR, 46); });
-    [860, 1460, 2060].forEach((x, i) => { s += `<div style="${A(x - 20, 470, 40, 10)}background:linear-gradient(#3a2a2e,#0b0708);border-radius:3px;"></div><div style="${A(x - 4, 478, 8, 46)}background:linear-gradient(90deg,#0b0708,#2a1e22,#0b0708);"></div>` + candleImg(A, x, 472, 66, i); });
-    // 床の細い黒いじゅうたんと、点々とつづく赤いろうそく（奥の扉へ向かって）
-    s += `<div style="${A(0, FLOOR + 40, W, 46)}background:linear-gradient(180deg,#1a0609,#0c0305);border-top:.1cqw solid #3a0a14;border-bottom:.1cqw solid #3a0a14;"></div>`;
+    // 壁・窓わく・柱・燭台・床・扉の石わく（1枚の絵。窓の所は透けている）
+    s += `<img class="part kn-set" src="kaneru/red_corridor.webp" alt="" style="${A(0, 0, W, 1000)}">`;
+    // 壁の燭台のろうそくと、床に点々とつづく赤いろうそく（奥の扉へ向かって）
+    [860, 1460, 2060].forEach((x, i) => { s += candleImg(A, x, 472, 66, i); });
     let i = 0;
     for (let x = W - 160; x > CORR.door + 170; x -= 130 + Math.round(Math.sin(x) * 22)) { const h = 24 + (1 - x / W) * 20 + (i % 3) * 4; s += floorCandle(A, x, FLOOR + 30 + (i % 2) * 40, h, i); i++; }
     // いちばん奥：赤い月の間の扉
     const dx = CORR.door, dw = 230, dh = 430;
     s += `<div class="kn-glow" style="${A(dx - 200, FLOOR - 420, 400, 460)}"></div>`;
     [dx - 165, dx + 165].forEach((x, k) => { s += floorCandle(A, x, FLOOR + 28, 58, k + 20); });
-    s += `<button class="kn-door" id="knDoor" style="${A(dx - dw / 2, FLOOR - dh, dw, dh + 6)}" aria-label="${esc(((CFG && CFG.rooms.redmoon) || {}).name || "赤い月の間")}への扉"><svg viewBox="0 0 240 446" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="knDr" x1="0" x2="1"><stop offset="0" stop-color="#050304"/><stop offset=".5" stop-color="#1c1215"/><stop offset="1" stop-color="#050304"/></linearGradient><radialGradient id="knDm" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff8a90"/><stop offset=".6" stop-color="#d0102a"/><stop offset="1" stop-color="#5a0010"/></radialGradient></defs>
-      <path d="M0 446V120Q0 0 120 0Q240 0 240 120V446Z" fill="#0b0607" stroke="#4a0a16" stroke-width="4"/><path d="M16 440V126Q16 18 120 18Q224 18 224 126V440Z" fill="url(#knDr)"/>
-      <path d="M120 18V440" stroke="#000" stroke-width="4"/><g fill="none" stroke="#2c1e22" stroke-width="3"><path d="M34 180h70v230H34zM136 180h70v230h-70z"/></g>
-      <circle cx="120" cy="104" r="40" fill="#0a0506" stroke="#6a1020" stroke-width="3"/><circle class="kn-door-glow" cx="120" cy="104" r="30" fill="url(#knDm)"/>
-      <circle cx="100" cy="300" r="6" fill="#8a6a2c"/><circle cx="140" cy="300" r="6" fill="#8a6a2c"/>
-      <rect class="kn-door-glow" x="20" y="438" width="200" height="8" fill="#ff2040" opacity=".6"/></svg></button>`;
+    s += `<button class="kn-door" id="knDoor" style="${A(dx - dw / 2, FLOOR - dh, dw, dh + 6)}" aria-label="${esc(((CFG && CFG.rooms.redmoon) || {}).name || "赤い月の間")}への扉"><img src="kaneru/red_door.webp" alt=""><svg viewBox="0 0 240 446" preserveAspectRatio="none" aria-hidden="true">
+      <defs><radialGradient id="knDm"><stop offset="0" stop-color="#ff6a78" stop-opacity=".75"/><stop offset=".5" stop-color="#ff2a48" stop-opacity=".3"/><stop offset="1" stop-color="#ff2a48" stop-opacity="0"/></radialGradient><linearGradient id="knDb"><stop offset="0" stop-color="#ff2040" stop-opacity="0"/><stop offset=".5" stop-color="#ff6070"/><stop offset="1" stop-color="#ff2040" stop-opacity="0"/></linearGradient></defs>
+      <circle class="kn-door-glow" cx="120" cy="90" r="62" fill="url(#knDm)"/><rect class="kn-door-glow" x="14" y="438" width="212" height="8" fill="url(#knDb)"/></svg></button>`;
     s += `<span class="kn-sign" style="left:${f1(dx / W * 100)}%;top:${f1((FLOOR - dh - 8) / 10)}%">${esc(((CFG && CFG.rooms.redmoon) || {}).name || "赤い月の間")}</span>`;
     // 奥の壁（扉の左）と、館とのつなぎめ（石のアーチ。右へ行くほど館の暗がりにとける）
     s += `<div style="${A(0, 0, 60, 1000)}background:linear-gradient(90deg,#020101,rgba(2,1,1,0));"></div>`;
@@ -858,7 +704,7 @@ body.fx-off .kn-motes { display: none; }
     // 本館の西のはし：西の書館への扉より左は、少しずつ暗くなっていき、そのまま赤い廊下になる
     const d0 = W.doors.find((x) => x.side === "west"), duskR = d0 ? d0.x - 140 : W.L + 300;
     const dusk = document.createElement("div"); dusk.className = "kn-dusk";
-    dusk.style.cssText = `left:${((W.L - 40 - W.L) / W.W) * 100}%;width:${((duskR - W.L + 40) / W.W) * 100}%;background:linear-gradient(90deg,rgba(8,2,6,.96),rgba(20,4,10,.78) 35%,rgba(30,6,14,.35) 75%,rgba(30,6,14,0))`;
+    dusk.style.cssText = `left:${((W.L - 40 - W.L) / W.W) * 100}%;width:${((duskR - W.L + 40) / W.W) * 100}%;background:linear-gradient(90deg,rgba(8,2,6,.96) 0 60%,rgba(12,3,8,.9) 66%,rgba(22,5,12,.5) 82%,rgba(30,6,14,0))`;
     $("knTop").appendChild(dusk);
     const el = document.createElement("div");
     el.className = "kn-corr"; el.setAttribute("aria-label", (((CFG && CFG.rooms.corridor) || {}).name || "廊下"));

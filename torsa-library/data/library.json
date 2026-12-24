@@ -9,7 +9,7 @@
   },
   "_artNote": "背景の絵を差し替えるときは、assets/svg/ の SVG を加工して、ここにパスを書く（例: \"assets/svg/back.svg\"）。空なら自動で描いた絵を使う。mid は本棚の位置と手に取れる本の位置が対応しているので、viewBox（0 0 3600 1000）と本棚の配置は変えないこと。",
   "art": {
-    "sky": "assets/svg/custom/sky.svg",
+    "sky": "assets/svg/custom/sky.webp",
     "back": "",
     "mid": "",
     "front": ""
@@ -113,18 +113,24 @@
         "#ffc98a"
       ],
       "theme": {
-        "_note": "夜の紫檀と真鍮：赤みのこい紫檀・葡萄酒色の床・すもも色の夜の壁・琥珀の水晶・赤いろうそくと橙の火",
+        "_note": "夜の紫檀と真鍮：赤みのこい紫檀・葡萄酒色の床・深い赤の壁・琥珀の水晶・赤いろうそくと橙の火",
         "dir": "assets/themes/east",
         "recolored": [
           "bookcase_b2",
+          "bookcase_c",
+          "bookcase_d",
           "pillar",
           "arch",
           "grand_arch",
           "ladder",
           "desk",
+          "far_gallery",
+          "far_pavilion",
+          "far_stairs",
           "end_door",
           "orrery",
           "carpet",
+          "rug",
           "tama",
           "tower",
           "wall_panel",
@@ -132,7 +138,7 @@
           "lantern",
           "candle"
         ],
-        "sky": "assets/themes/east/sky.svg",
+        "sky": "assets/themes/east/sky.webp",
         "decor": {
           "plants": [
             {
@@ -140,24 +146,32 @@
               "w": 118
             },
             {
-              "part": "tree_small_a",
-              "w": 110
+              "part": "celestial_globe",
+              "w": 128
             },
             {
-              "part": "tree_b",
-              "w": 150
+              "part": "chart_easel",
+              "w": 140
             },
             {
               "part": "tree_small_b",
               "w": 88
+            },
+            {
+              "part": "tree_a",
+              "w": 118
+            },
+            {
+              "part": "tree_small_a",
+              "w": 110
             }
           ],
           "backColors": {
-            "#272d64": "#3a2650",
-            "#141943": "#1e1230",
-            "#2c3370": "#4a2f5e",
-            "#141a40": "#24142c",
-            "#3a4384": "#5a3a6e"
+            "#272d64": "#5c2230",
+            "#141943": "#2c0e18",
+            "#2c3370": "#6e2c38",
+            "#141a40": "#30101a",
+            "#3a4384": "#843c44"
           },
           "centerpiece": [
             {
@@ -171,13 +185,14 @@
               "w": 176
             },
             {
-              "part": "tree_b",
-              "x": 1995,
-              "w": 150
+              "part": "telescope",
+              "x": 1978,
+              "w": 212,
+              "bottom": 878
             },
             {
               "part": "tree_small_b",
-              "x": 2130,
+              "x": 2128,
               "w": 70
             }
           ],
@@ -186,7 +201,8 @@
               "part": "aloe",
               "w": 64
             }
-          ]
+          ],
+          "extras": []
         }
       }
     },
@@ -239,25 +255,52 @@
         "dir": "assets/themes/west",
         "recolored": [
           "bookcase_b2",
+          "bookcase_c",
+          "bookcase_d",
           "pillar",
           "arch",
           "grand_arch",
           "ladder",
           "desk",
+          "far_gallery",
+          "far_pavilion",
+          "far_stairs",
           "end_door",
           "orrery",
           "lantern",
           "carpet",
+          "rug",
           "tower",
           "wall_panel",
           "far_shelf",
           "window_star",
           "candle"
         ],
-        "sky": "assets/themes/west/sky.svg",
+        "sky": "assets/themes/west/sky.webp",
         "decor": {
           "crystalPart": "tama_purple",
           "plants": [
+            {
+              "part": "blossom_a",
+              "w": 120
+            },
+            {
+              "part": "moon_lamp",
+              "w": 108,
+              "glowAt": [
+                66,
+                66,
+                95
+              ]
+            },
+            {
+              "part": "night_flower",
+              "w": 150
+            },
+            {
+              "part": "tree_small_b",
+              "w": 92
+            },
             {
               "part": "blossom_a",
               "w": 120
@@ -289,6 +332,41 @@
             {
               "part": "flower_calla",
               "w": 30
+            }
+          ],
+          "extras": [
+            {
+              "layers": [
+                {
+                  "part": "star_mobile",
+                  "sway": true
+                }
+              ],
+              "sway": {
+                "x": 50,
+                "y": 0,
+                "dur": 11
+              },
+              "x": 1556,
+              "w": 176,
+              "bottom": 432
+            },
+            {
+              "layers": [
+                {
+                  "part": "star_mobile",
+                  "sway": true
+                }
+              ],
+              "sway": {
+                "x": 50,
+                "y": 0,
+                "dur": 13
+              },
+              "x": 2046,
+              "w": 176,
+              "bottom": 452,
+              "flip": true
             }
           ]
         }
@@ -359,14 +437,16 @@
           "far_shelf",
           "end_door",
           "ladder",
-          "lantern"
+          "lantern", "far_gallery", "far_pavilion"
         ],
         "swap": {
           "bookcase_b2": "grim_shelf",
+          "bookcase_c": "grim_shelf_b",
+          "bookcase_d": "grim_shelf_c",
           "carpet": "stone_floor",
           "window": "vault_gate"
         },
-        "sky": "assets/parts/vault_ceiling.svg",
+        "sky": "assets/parts/vault_ceiling.webp",
         "decor": {
           "plants": [
             {
@@ -392,6 +472,7 @@
           "crystals": false,
           "floatingBooks": 0,
           "centerpiece": false,
+          "rug": false,
           "front": false,
           "bookcaseFlip": false,
           "wall": "stone",
@@ -435,7 +516,8 @@
               "w": 56
             }
           ],
-          "_plantsNote": "plants の layers：同じ枠に重ねる部品（上に書いたものから順に重なる。sway: true の部品だけ揺れる）。sway の x・y は揺れの支点（枠の中の％）、dur は1往復の秒数。w は幅、bottom は下端。orbs：宙に浮かぶ飾り（part・中心の x, y・幅 w・glow で光の半径、false で光なし）"
+          "_plantsNote": "plants の layers：同じ枠に重ねる部品（上に書いたものから順に重なる。sway: true の部品だけ揺れる）。sway の x・y は揺れの支点（枠の中の％）、dur は1往復の秒数。w は幅、bottom は下端。orbs：宙に浮かぶ飾り（part・中心の x, y・幅 w・glow で光の半径、false で光なし）",
+          "extras": []
         }
       },
       "sparkles": false

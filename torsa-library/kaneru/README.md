@@ -8,6 +8,11 @@
 | moon.webp | 窓の外の赤い満月（いただいた城2.svg から月だけを取りだして、軽い絵にしたもの） |
 | castle.webp | 窓の外の城（城2.svg から城だけを取りだして、軽い絵にしたもの） |
 | candle_red.svg | 赤いろうそく（図書館のろうそく assets/parts/candle.svg を赤く色がえしたもの） |
+| red_room.webp | 赤い月の間の壁・窓わく・柱・カーテン・床（1枚の絵。窓の所は透けている） |
+| red_corridor.webp | 赤い月の間への廊下の壁・窓わく・柱・床・扉の石わく（同じく窓は透けている） |
+| red_door.webp / red_candelabra.webp | 赤い月の間の扉 / 燭台 |
+
+red_ の絵は、図書館のフォルダで `python3 tools/scenery/make_redmoon.py` を動かすと SVG ができ、`tools/optimize/rasterize.js kaneru/red_` で .webp になります。窓の位置と大きさは kaneru.js の景色（月と城）と合わせてあるので、動かさないでください。
 
 ※ event/ フォルダ（1つ目のイベント）とは別のフォルダです。名前もかぶっていません。
 

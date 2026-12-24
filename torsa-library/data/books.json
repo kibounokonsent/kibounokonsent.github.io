@@ -1291,6 +1291,55 @@
         "row": 2,
         "slot": 8
       }
+    },
+    {
+      "id": "gift-cm4bw7chexy8",
+      "title": "王への懸念",
+      "workId": "gift-cm4bw7chexy8",
+      "type": "friendly",
+      "_typeNote": "理知的…？",
+      "hall": "west",
+      "shelfEmote": "…",
+      "cover": {
+        "title": "王への懸念",
+        "subtitle": "",
+        "titleDirection": "horizontal",
+        "color": "#92a2b9",
+        "accent": "#3e3e3c",
+        "emblem": "hourglass",
+        "parts": {
+          "base": "marble",
+          "scene": "castle",
+          "pattern": "stripes",
+          "sparkle": "butterflies",
+          "spine": "chain",
+          "frame": "triple",
+          "corners": "metal",
+          "band": "none",
+          "emblemBase": "ring",
+          "emblemPos": "middle",
+          "plate": "darkband",
+          "titleDeco": "diamonds",
+          "titlePos": "middle",
+          "clasp": "none",
+          "bookmark": "none",
+          "finish": "none"
+        },
+        "textColor": "#c29e00"
+      },
+      "lines": {
+        "first": [
+          { "emote": "question", "text": "どうしたのかね？それではなにか変なものでも見ているようではないか。" },
+          { "emote": "normal", "text": "短い話だ、それもとても。せっかくだから読んでいくと良い。" }
+        ],
+        "revisit": [
+          { "emote": "normal", "text": "…おや、また会ったね" },
+          { "emote": "normal", "text": "それはそれとして、せっかくだからまた読んでいくと良い。" }
+        ],
+        "afterRead": { "emote": "normal", "text": "通読したと見た。また来ると良い。" },
+        "catalog": { "emote": "normal", "text": "そんなに私が気になったかね？それはそれとして、せっかくだから読んでいくと良い。" }
+      },
+      "place": { "bay": "e2", "row": 3, "slot": 9 }
     }
   ],
   "_roomNote": "hall：本を置く棟。書かなければ本館。\"east\"＝東の書館、\"west\"＝西の書館、\"vault\"＝禁書庫（place で棚の位置を決める。禁書庫の本は年齢確認をするまで蔵書目録にも出ない）。room：\"annex\" と書くと図書館の間だけに置かれる（place はいらない）。",

@@ -86,6 +86,8 @@ body {
 button { font: inherit; color: inherit; cursor: pointer; }
 /* 絵（画像・トルサ・館内の絵）は、長押しや右クリック、ドラッグで保存できないように。文字はこれまでどおり */
 img, svg, canvas, image, #hall, .room-stage, .torsa { -webkit-touch-callout: none; -webkit-user-drag: none; }
+/* 画像そのものには指が当たらないようにして、長押しの「画像を保存」を出さない（押したときの反応は、外がわのボタンが受ける） */
+:where(#hall, .room-stage, .panel, #reader, #boot, #curtain, .rb-cover, .torsa) img, .torsa canvas { pointer-events: none; }
 button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
 
 .btn {
@@ -469,7 +471,7 @@ body.at-door .topbar, body.at-door .walkbar, body.at-door .zone { opacity: 0; po
 .panel-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(43, 42, 58, .2); }
 
 /* ---------- 読書画面 ---------- */
-#reader { position: fixed; inset: 0; z-index: 25; background: var(--paper); color: var(--paper-ink); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; animation: fadein .35s ease; -webkit-user-select: text; user-select: text; }
+#reader { position: fixed; inset: 0; z-index: 25; background: var(--paper); color: var(--paper-ink); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; animation: fadein .22s ease; -webkit-user-select: text; user-select: text; }
 .r-head { position: relative; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(16px, 3vw, 32px) 10px; border-bottom: 1px solid rgba(43, 42, 58, .14); font-size: 13px; color: var(--paper-soft); }
 #reader > * { min-width: 0; } /* 長い題名・長い行があっても、読書画面の幅が画面より広がらないように */
 .r-head .where { margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -514,6 +516,13 @@ body.at-door .topbar, body.at-door .walkbar, body.at-door .zone { opacity: 0; po
 /* =========================================================
    見た目 第2版：真鍮と羊皮紙と星明かり
    ========================================================= */
+#skyTint { position: absolute; inset: 0; pointer-events: none; opacity: var(--sky-a, 0); background: linear-gradient(180deg, var(--sky-top, #101642) 0%, var(--sky-low, #101642) 46%); }
+/* 画面の外にある飾り：見えなくして動きを止める（js の cullFar がつけ外しする）。display で消すと、スマホで層が作り直されて点滅するので使わない */
+.cull, .cull * { animation-play-state: paused !important; } .cull:not(button), .cull:not(button) * { visibility: hidden !important; }
+/* スマホの館内：本棚の層と奥の層は、画面のまわりの分だけを小さな板（canvas）に描いて使い回す（js の STRIP） */
+.layer > canvas.strip { position: absolute; top: 0; height: 100%; pointer-events: none; }
+/* 夜（色を重ねない時間）は、透明な色の層を置かない */
+.no-daylight #skyTint, .no-daylight .daylight { display: none !important; }
 #skyfx, #fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 #trail { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 19; }
@@ -728,6 +737,9 @@ body.lite .live.restless { animation: restless 2.2s ease-in-out infinite; }
 body.lite .live .shine { display: none; }
 body.lite .dglow.flick { animation: none; }
 body.lite .shelf-emote { animation: none; }
+/* 図書館の間：ひかえめのときは、大きな光の明滅を止めて、ただよう光の粒を減らす */
+body.lite .room .annex-glow, body.lite .room .donate-glow, body.lite .room .lamp-glow { animation: none; }
+body.lite .room-motes i:nth-child(n+9) { display: none; }
 body.lite #backTop .halo { animation: none; }
 
 /* スマホ：重ねる層を減らす（流れ星の層・手前の植物の層・入口用の暗幕は出さない） */
@@ -830,15 +842,24 @@ body.fx-min .btn.primary, body.fx-min .obj-label.pulse { animation: none !import
 /* 場面の切り替え（暗転） */
 #curtain { position: fixed; inset: 0; z-index: 28; background: #05060f; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
 #curtain.on { opacity: 1; pointer-events: auto; }
-#curtain .loading-msg { position: absolute; right: clamp(20px, 4vw, 44px); bottom: calc(clamp(20px, 4vw, 40px) + env(safe-area-inset-bottom, 0px)); margin: 0; font-family: var(--font-display); font-size: 15px; letter-spacing: .24em; color: #f3d08a; text-shadow: 0 0 12px rgba(243, 208, 138, .5); opacity: 0; transition: opacity .3s; display: flex; align-items: center; gap: .6em; }
+#curtain .loading-msg { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); opacity: 0; transition: opacity .28s; }
 #curtain.loading .loading-msg { opacity: 1; }
-#curtain .ld-star { display: inline-block; animation: ldSpin 2.4s linear infinite; }
-#curtain .ld-dots i { font-style: normal; animation: ldDot 1.2s infinite; opacity: .2; }
-#curtain .ld-dots i:nth-child(2) { animation-delay: .2s; } #curtain .ld-dots i:nth-child(3) { animation-delay: .4s; }
-@keyframes ldSpin { to { transform: rotate(360deg); } }
-@keyframes ldDot { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
-/* 幕が下りていないときは、読みこみ中の星と点を止める（見えないのに動き続けて重くならないように） */
-#curtain:not(.on) .ld-star, #curtain:not(.on) .ld-dots i { animation: none; }
+#curtain::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 64% at 50% 44%, rgba(38, 48, 116, .85), rgba(14, 18, 54, .5) 60%, rgba(5, 6, 15, 0)); opacity: 0; transition: opacity .3s; } #curtain.loading::before { opacity: 1; }
+/* 読みこみ画面：ひらいた本の上にのぼる月 */
+#boot { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: radial-gradient(ellipse 80% 70% at 50% 42%, #232d6c, #111742 55%, #080b22); transition: opacity .6s ease; }
+#boot.gone { opacity: 0; pointer-events: none; }
+.ld-box { width: min(300px, 74vw); text-align: center; color: #f6e4b4; }
+.ld-art { display: block; width: 100%; height: auto; overflow: visible; }
+.ld-title { margin: 6px 0 12px; min-height: 1.5em; font-family: var(--font-display); font-size: 19px; letter-spacing: .26em; text-indent: .26em; }
+.ld-bar { height: 7px; border-radius: 9px; overflow: hidden; background: linear-gradient(180deg, rgba(4, 6, 24, .75), rgba(60, 72, 150, .45)); }
+.ld-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(180deg, #fff3c8, #e6bd66 45%, #b07f38); transform: scaleX(.04); transform-origin: 0 50%; transition: transform .3s ease; }
+.ld-say { margin: 12px 0 0; font-size: 13px; letter-spacing: .1em; color: #c8cbee; }
+.ld-moon { animation: ldFloat 4.4s ease-in-out infinite; }
+.ld-tw { animation: ldTw 2.6s ease-in-out infinite; } .ld-tw:nth-of-type(2n) { animation-delay: -1.2s; } .ld-tw:nth-of-type(3n) { animation-delay: -2s; }
+@keyframes ldFloat { 50% { transform: translateY(-7px); } } @keyframes ldTw { 50% { opacity: .35; } }
+/* 幕が下りていないときは止める（見えないのに動き続けて重くならないように） */
+#curtain:not(.loading) .ld-moon, #curtain:not(.loading) .ld-tw { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ld-moon, .ld-tw { animation: none; } }
 
 /* 部屋 */
 .room { position: fixed; inset: 0; z-index: 10; overflow: hidden; background: #0b0d22; }
@@ -879,18 +900,9 @@ body.in-vault .room-whisper { color: #e9c4cf; }
 
 /* 図書館の間 */
 .room-annex { background: #141a3c; }
-.annex-wall { inset: 0; background:
-  radial-gradient(ellipse 34% 40% at 43% 46%, rgba(255, 220, 150, .22), transparent 70%),
-  linear-gradient(180deg, #0b1915 0%, #12302a 30%, #17402f 58%, #1f3a28 66%); }
-.annex-stars { inset: 0 0 40% 0; opacity: .55; background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff6d8 50%, transparent 51%), radial-gradient(1px 1px at 33% 9%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 62% 14%, #ffe9b0 50%, transparent 51%), radial-gradient(1px 1px at 81% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 7%, #fff6d8 50%, transparent 51%), radial-gradient(1.2px 1.2px at 47% 27%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 31%, #ffe9b0 50%, transparent 51%); background-size: 26cqw 26cqw; }
-.annex-wainscot { left: 0; right: 0; top: 60%; height: 26%; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .18) 0 .2cqw, transparent .2cqw 7cqw), linear-gradient(180deg, #6c4a33 0%, #8a6142 8%, #74503a 60%, #5b3d2b 100%); box-shadow: inset 0 .5cqw 0 #a27752, inset 0 .8cqw 0 #3e2a1d; }
-.annex-floor { left: 0; right: 0; top: 86%; bottom: 0; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .2) 0 .15cqw, transparent .15cqw 9cqw), linear-gradient(180deg, #4a3224, #2e1f17); }
-.annex-carpet { left: 12%; width: 64%; top: 87.2%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse at 50% 40%, #2c6a4c, #1d5a3e 60%, #123a28); box-shadow: 0 0 0 .3cqw rgba(214, 176, 98, .45) inset, 0 0 0 .9cqw rgba(18, 58, 40, .9) inset, 0 0 0 1.05cqw rgba(214, 176, 98, .35) inset; }
 .lamp-glow.crystal-glow { background: radial-gradient(closest-side, rgba(150, 255, 205, .45), rgba(150, 255, 205, 0)); }
 .annex-part { top: 0; bottom: 0; container-type: inline-size; overflow: visible; }
 .annex-part > * { position: absolute; }
-.annex-alcove { background: linear-gradient(90deg, rgba(0, 0, 0, .25), rgba(0, 0, 0, .1) 30%, rgba(0, 0, 0, .2)); pointer-events: none; }
-.annex-dim { background: linear-gradient(90deg, rgba(4, 10, 8, 0), rgba(4, 10, 8, .55) 60%, rgba(4, 10, 8, .8)); pointer-events: none; }
 .donate-glow { background: radial-gradient(closest-side, rgba(255, 226, 160, .3), rgba(255, 226, 160, 0)); pointer-events: none; animation: breathe 6s ease-in-out infinite; }
 .donate-door { border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 48% 48% 4px 4px / 30% 30% 4px 4px; }
 .donate-door:hover, .donate-door:focus-visible { background: radial-gradient(closest-side, rgba(255, 236, 190, .18), transparent); outline: none; }
@@ -905,15 +917,25 @@ body.in-vault .room-whisper { color: #e9c4cf; }
 .lamp-glow { border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 215, 161, .5), rgba(255, 215, 161, 0)); animation: flicker 3.2s ease-in-out infinite; }
 @keyframes flicker { 0%, 100% { opacity: .9; } 30% { opacity: .75; } 55% { opacity: 1; } 70% { opacity: .82; } }
 .float-y { animation: drift-y 6s ease-in-out infinite; }
+/* クレジット：左の本棚に立てかけた額と、ひらいた紙 */
+.credit-plate { border: 0; padding: .42cqw; border-radius: .45cqw; background: linear-gradient(155deg, #a8713f, #5e3820 45%, #8a5a30 70%, #3a2112); box-shadow: 0 .3cqw .8cqw rgba(0, 0, 0, .6), 0 0 1.4cqw rgba(255, 214, 140, .3); transition: transform .25s, filter .25s; }
+.credit-plate span { display: grid; place-items: center; width: 100%; height: 100%; border-radius: .25cqw; font: 700 max(9px, .98cqw)/1 var(--font-display); letter-spacing: .1em; text-indent: .1em; white-space: nowrap; color: #3a2410; background: linear-gradient(160deg, #fff0bf, #dcb25c 38%, #f6dc98 58%, #a9762f); text-shadow: 0 1px 0 rgba(255, 246, 214, .7); }
+.credit-plate:hover, .credit-plate:focus-visible { transform: translateY(-.15cqw); filter: brightness(1.12); }
+#credits { z-index: 60; }
+.credit-card { width: min(calc(100% - 28px), 470px); max-height: calc(100% - 28px); overflow: auto; padding: 28px clamp(20px, 6vw, 38px) 24px; text-align: center; color: #3a2a1c; border-radius: 16px; background: radial-gradient(120% 90% at 50% 0, #fffdf4, #f3e7cb 62%, #dcc79d); box-shadow: 0 22px 60px rgba(0, 0, 0, .6); }
+.credit-card h2 { margin: 0 0 12px; font: 700 24px/1.4 var(--font-display); letter-spacing: .2em; text-indent: .2em; }
+.credit-card section { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .25)); }
+.credit-card h3 { margin: 0; font-size: 13px; font-weight: 600; color: #7d5215; } .credit-card b { font: 700 18px/1.6 var(--font-display); } .credit-card p { margin: 2px 0 0; font-size: 13px; line-height: 1.75; }
+.credit-card .btn { margin-top: 8px; border: 0; color: #2a1f2e; background: linear-gradient(180deg, #f7e2a4, #d9ac57); }
 /* 展示台（本は表紙を見せて並べる） */
 .stand { pointer-events: none; }
-.stand svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.stand-sign { font-family: var(--font-display); text-align: center; color: #f7e2a8; font-size: max(10px, 1.05cqw); letter-spacing: .3em; padding: .3em 0 .3em .3em; background: linear-gradient(180deg, #3b2a1d, #26190f); border: 1px solid rgba(214, 176, 98, .7); border-radius: 3px; box-shadow: 0 .4cqw 1cqw rgba(0, 0, 0, .5); pointer-events: none; }
+.stand img { width: 100%; height: 100%; display: block; }
+.stand-sign { font-family: var(--font-display); text-align: center; color: #f7e2a8; font-size: max(10px, 1.05cqw); letter-spacing: .3em; padding: .3em 0 .3em .3em; background: linear-gradient(180deg, #3b2a1d, #26190f); border: 1px solid rgba(214, 176, 98, .7); border-radius: 3px; box-shadow: 0 .4cqw 1cqw rgba(0, 0, 0, .5); pointer-events: none; z-index: 1; }
 /* 目録の箱と今日の一冊 */
 .cabinet { border: 0; padding: 0; background: none; cursor: pointer; transition: transform .3s; filter: drop-shadow(0 .6cqw .8cqw rgba(0, 0, 0, .5)); }
-.cabinet svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.cabinet img { width: 100%; height: 100%; display: block; }
 .cabinet:hover, .cabinet:focus-visible { transform: translateY(-.3cqw); filter: drop-shadow(0 .6cqw .8cqw rgba(0, 0, 0, .5)) drop-shadow(0 0 1.2cqw rgba(243, 208, 138, .55)); outline: none; }
-.cabinet .drawer-open { transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
+.cabinet .drawer-open { position: absolute; left: 35%; top: 23.4%; width: 31.43%; height: 40.32%; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
 .cabinet:hover .drawer-open, .cabinet:focus-visible .drawer-open { transform: translateY(2px) scale(1.04); }
 .obj-label { font-size: max(9.5px, .85cqw); letter-spacing: .14em; color: #2b2a3a; background: #f5f0e3; padding: .2em .7em; border-radius: 999px; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
 .obj-label.pulse { animation: labelPulse 2.6s ease-in-out infinite; }
@@ -991,7 +1013,8 @@ body[data-hall="vault"] #backTop .boost { background: radial-gradient(closest-si
 body.fx-off .hdrip i, body.fx-off .hpuddle i { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .hdrip i, .hpuddle i { animation: none !important; opacity: 0; } }
 /* 窓のガラス */
-.glass svg { width: 100%; height: 100%; display: block; }
+.glass svg, .daylight svg { width: 100%; height: 100%; display: block; }
+.daylight { position: absolute; pointer-events: none; opacity: var(--win-a, 0); }
 .glass-shimmer { overflow: hidden; /* 窓のアーチの形に切り抜く（多角形の切り抜きは毎フレーム重いので、角丸の四角で同じ形にする） */ clip-path: inset(11.6% 9.9% 4.9% 9.9% round 50% 50% 0 0 / 42% 42% 0 0); }
 .glass-shimmer i { position: absolute; top: -10%; bottom: -10%; left: -45%; width: 28%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 252, 235, .2) 45%, rgba(255, 255, 255, .32) 50%, rgba(255, 252, 235, .2) 55%, rgba(255, 255, 255, 0)); transform: skewX(-16deg); animation: glassSweep 13s ease-in-out infinite; will-change: transform; }
 @keyframes glassSweep { 0%, 62% { transform: translateX(0) skewX(-16deg); } 100% { transform: translateX(560%) skewX(-16deg); } }
@@ -1023,6 +1046,14 @@ body[data-hall="west"] #backTop .boost { background: radial-gradient(closest-sid
 .cat-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; color: var(--paper-ink); background: #fffaf0; border: 1px solid rgba(43, 42, 58, .3); border-radius: 999px; padding: .5em 1em .5em 2.3em; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%237a7486' stroke-width='1.8'/%3E%3Cpath d='m13 13 4.5 4.5' stroke='%237a7486' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 16px; background-position: .85em 50%; -webkit-user-select: text; user-select: text; }
 .cat-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cat-titlebar h2 { margin: 0; }
+/* もどるボタン：一覧をどこまで下げても、いつも上に見えている */
+.catalog-panel .cat-titlebar { position: sticky; top: 0; z-index: 3; height: 62px; background: #fbf6ea; }
+.catalog-panel .cat-head { top: 62px; padding-top: 4px; background: #fbf6ea; }
+.cat-back { flex: none; display: inline-flex; align-items: center; gap: .5em; font: inherit; font-size: 13.5px; letter-spacing: .06em; color: #fbf3df; background: linear-gradient(180deg, #34408a, #1b2454); border: 0; border-radius: 999px; padding: .6em 1.15em .6em .95em; min-height: 40px; cursor: pointer; box-shadow: 0 3px 9px rgba(20, 24, 66, .32); }
+.cat-back i { width: .6em; height: .6em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.cat-back:hover { filter: brightness(1.14); }
+.cat-titlebar h2 { flex: 1; text-align: center; }
+@media (max-width: 480px) { .catalog-panel .cat-titlebar h2 { font-size: 17px; white-space: nowrap; } .cat-titlebar h2::before, .cat-titlebar h2::after { display: none !important; } .cat-back { font-size: 12.5px; } .cat-toggle { padding: .3em .8em; } }
 .cat-toggle { flex: none; font: inherit; font-size: 12.5px; letter-spacing: .06em; color: var(--paper-ink); background: transparent; border: 1px solid rgba(43, 42, 58, .35); border-radius: 999px; padding: .3em 1em; cursor: pointer; }
 .cat-toggle:hover { background: rgba(43, 42, 58, .07); }
 .cat-toggle:focus-visible { outline: 2px solid #c9a35a; outline-offset: 1px; }
@@ -1068,12 +1099,17 @@ body.fx-off .room-motes, body.fx-off .vault-fog { display: none; }
 body.fx-off .vault-smoke i { animation: none; }
 body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, body.fx-off .lamp-glow, body.fx-off .cold-glow, body.fx-off .red-glow, body.fx-off .annex-glow { animation: none !important; }
 </style>
+<!-- 本の見た目（背表紙・手に取った本・読書画面・目録）：css/book-look.css -->
+<link rel="stylesheet" href="css/book-look.css">
+<!-- 館内の画面まわり（入口の扉・館内図・メニュー・吹き出し）：css/hall-ui.css -->
+<link rel="stylesheet" href="css/hall-ui.css">
 </head>
 <body>
 
 <div id="hall" aria-label="館内">
   <div id="sceneWrap">
     <div class="layer" id="sky"></div>
+    <div id="skyTint" aria-hidden="true"></div><!-- 実際の時刻に合わせて、空にうすく重ねる色（js の DAYLIGHT） -->
     <canvas id="skyfx" aria-hidden="true"></canvas>
     <div class="layer" id="back"></div>
     <div class="layer" id="backTop"></div>
@@ -1089,20 +1125,16 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
 <canvas id="trail" aria-hidden="true"></canvas>
 <div class="topbar">
   <span class="name"><svg class="crest-sm" viewBox="0 0 40 40" aria-hidden="true"><path d="M24 5A15 15 0 1 0 35 27 12 12 0 1 1 24 5Z" fill="url(#gGold)"/><path d="M30 9q0 4 4 4q-4 0-4 4q0-4-4-4q4 0 4-4Z" fill="#fff4cf"/></svg>トルサ図書館</span>
-  <button class="btn small quiet icon-btn" id="paletteBtn" aria-expanded="false" aria-controls="palette" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2c-5 0-8.8 3.7-8.8 8.4 0 4.6 3.6 8.2 8.2 8.2 1.3 0 2-.7 2-1.6 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-.9.8-1.7 1.8-1.7h2.2c2.5 0 4.4-1.9 4.4-4.3 0-3.6-3.9-6.4-8.8-6.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7.6" cy="11.4" r="1.4" fill="currentColor"/><circle cx="10.4" cy="7.6" r="1.4" fill="currentColor"/><circle cx="15" cy="7.6" r="1.4" fill="currentColor"/><circle cx="17.6" cy="11" r="1.2" fill="currentColor"/></svg>パレット</button>
+  <button class="btn small quiet icon-btn" id="catalogBtn" aria-label="蔵書目録"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.2c2.6-.9 5.1-.6 7.5.9v13c-2.4-1.5-4.9-1.8-7.5-.9Zm15 0c-2.6-.9-5.1-.6-7.5.9v13c2.4-1.5 4.9-1.8 7.5-.9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span><span class="wide">蔵書</span>目録</span></button>
+  <button class="btn small quiet icon-btn" id="paletteBtn" aria-expanded="false" aria-controls="palette" aria-haspopup="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M19 14.5q0 2.5 2.5 2.5-2.5 0-2.5 2.5 0-2.5-2.5-2.5 2.5 0 2.5-2.5Z" fill="currentColor"/></svg>メニュー</button>
 </div>
-<!-- パレット：右上のボタンから、蔵書目録・設定・転送（書館を選んで移動）を開く -->
+<!-- メニュー（もとの名前はパレット）：館内図・設定・思い出 -->
 <div class="set-panel palette" id="palette" role="dialog" aria-labelledby="palTitle" hidden>
-  <h3 id="palTitle">パレット</h3>
+  <h3 id="palTitle">メニュー</h3>
   <div class="pal-grid">
-    <button class="pal-item" id="catalogBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.2c2.6-.9 5.1-.6 7.5.9v13c-2.4-1.5-4.9-1.8-7.5-.9Zm15 0c-2.6-.9-5.1-.6-7.5.9v13c2.4-1.5 4.9-1.8 7.5-.9Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>蔵書目録<small>本をさがす</small></span></button>
+    <button class="pal-item" id="warpBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.4 9 4.2l6 2.2 5.5-2.2v13.4L15 19.8l-6-2.2-5.5 2.2Z M9 4.2v13.4 M15 6.4v13.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>館内図<small>見る・移動する</small></span></button>
     <button class="pal-item" id="setBtn" aria-expanded="false" aria-controls="setPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8.2 4.5-1.7 1 .1 2-1.9.9-1.4-1.4-1.9.6-.6 1.9h-2l-.6-1.9-1.9-.6-1.4 1.4-1.9-.9.1-2-1.7-1v-2.2l1.7-1-.1-2 1.9-.9 1.4 1.4 1.9-.6.6-1.9h2l.6 1.9 1.9.6 1.4-1.4 1.9.9-.1 2 1.7 1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>設定<small>音と演出</small></span></button>
-    <button class="pal-item" id="warpBtn" aria-expanded="false" aria-controls="warpList"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l1.9 5.6 5.9.1-4.7 3.6 1.7 5.7L12 14.4l-4.8 3.4 1.7-5.7-4.7-3.6 5.9-.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 21h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>転送<small>書館へ移動</small></span></button>
     <button class="pal-item" id="memBtn" aria-expanded="false" aria-controls="memList"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 15l4.5-4.2 3.6 3.3 2.6-2.3L20 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15.5" cy="8.8" r="1.4" fill="currentColor"/></svg><span>思い出<small>イベントを見る</small></span></button>
-  </div>
-  <div class="warp" id="warpList" hidden>
-    <p class="warp-lead">どこへ転送する？</p>
-    <div class="warp-items" id="warpItems"></div>
   </div>
   <div class="warp" id="memList" hidden>
     <p class="warp-lead">いままでのできごと</p>
@@ -1145,6 +1177,23 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     </div>
     <span class="set-note" id="moveNote"></span>
   </div>
+  <div class="set-row column">
+    <span class="set-label" id="dayLabel">窓の光</span>
+    <div class="seg" role="radiogroup" aria-labelledby="dayLabel">
+      <button role="radio" data-day="time">いまの時刻</button>
+      <button role="radio" data-day="night">ずっと夜</button>
+    </div>
+    <span class="set-note" id="dayNote"></span>
+  </div>
+  <div class="set-row column">
+    <span class="set-label" id="tposLabel">トルサの立ち位置</span>
+    <div class="seg" role="radiogroup" aria-labelledby="tposLabel">
+      <button role="radio" data-tpos="stay">いつもの場所</button>
+      <button role="radio" data-tpos="edge">はじっこ</button>
+      <button role="radio" data-tpos="auto">よける</button>
+    </div>
+    <span class="set-note" id="tposNote"></span>
+  </div>
 </div>
 <div style="display:none">
 </div>
@@ -1152,8 +1201,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
 <div class="walkbar">
   <div class="walk-row">
     <button class="walk-btn" id="walkL" aria-label="左へ歩く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4 6 10l7 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <div class="map" aria-hidden="true"><div class="track"></div><div id="ticks"></div><div class="moon"></div><div class="me" id="me">✦</div></div>
+    <div class="map" id="miniMap" aria-hidden="true"><div class="track"></div><div id="ticks"></div><div class="moon"></div><div class="me" id="me">✦</div></div>
     <button class="walk-btn" id="walkR" aria-label="右へ歩く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l7 6-7 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="walk-btn map-btn" id="mapBtn" aria-label="館内図をひらく" title="館内図"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.4 9 4.2l6 2.2 5.5-2.2v13.4L15 19.8l-6-2.2-5.5 2.2Z M9 4.2v13.4 M15 6.4v13.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
   </div>
   <span class="walk-hint">ドラッグや ← → キーでも歩けます</span>
 </div>
@@ -1180,7 +1230,22 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#e2b65e"/><stop offset="1" stop-color="#a7782e"/></linearGradient>
 </defs></svg>
+<!-- 読みこみ画面（はじめて開いたとき）。絵は tools/scenery/make_loading.py が書きこむ。棟や部屋を移るときの幕（#curtain）も同じ絵を使う -->
+<div id="boot" role="status" aria-label="読みこみ中"><div class="ld-box"><!--loading--><svg class="ld-art" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><defs><radialGradient id="ld0" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8fa2ff" stop-opacity="0.4"/><stop offset="0.45" stop-color="#8fa2ff" stop-opacity="0.12"/><stop offset="1" stop-color="#8fa2ff" stop-opacity="0"/></radialGradient><radialGradient id="ld1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#02030e" stop-opacity="0.7"/><stop offset="1" stop-color="#02030e" stop-opacity="0"/></radialGradient><radialGradient id="ld2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9b0" stop-opacity="0.55"/><stop offset="0.45" stop-color="#ffe9b0" stop-opacity="0.17"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient><radialGradient id="ld3" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9b0" stop-opacity="0.7"/><stop offset="0.45" stop-color="#ffe9b0" stop-opacity="0.21"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient><linearGradient id="ld4" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#fffdf0"/><stop offset="0.5" stop-color="#ffe6a4"/><stop offset="1.0" stop-color="#dba458"/></linearGradient><linearGradient id="ld5" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#ffffff"/><stop offset="1.0" stop-color="#f0cd86"/></linearGradient><radialGradient id="ld6" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff0c0" stop-opacity="0.5"/><stop offset="0.45" stop-color="#fff0c0" stop-opacity="0.15"/><stop offset="1" stop-color="#fff0c0" stop-opacity="0"/></radialGradient><linearGradient id="ld7" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0.0" stop-color="#4b5cc0"/><stop offset="0.4" stop-color="#2c3a8c"/><stop offset="1.0" stop-color="#141b50"/></linearGradient><linearGradient id="ld8" x1="0" y1="0" x2="1" y2="1"><stop offset="0.0" stop-color="#fff0c0"/><stop offset="0.5" stop-color="#dcb668"/><stop offset="1.0" stop-color="#8a5f2c"/></linearGradient><linearGradient id="ld9" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0.0" stop-color="#d9ceb9"/><stop offset="1.0" stop-color="#a99880"/></linearGradient><linearGradient id="ld10" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0.0" stop-color="#e4d8c0"/><stop offset="1.0" stop-color="#b4a286"/></linearGradient><linearGradient id="ld11" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0.0" stop-color="#efe3c8"/><stop offset="1.0" stop-color="#bead8c"/></linearGradient><linearGradient id="ld12" x1="0" y1="0" x2="1" y2="0.2"><stop offset="0.0" stop-color="#f0e4c9"/><stop offset="1.0" stop-color="#c9b892"/></linearGradient><linearGradient id="ld13" x1="0" y1="0" x2="1" y2="0.1"><stop offset="0.0" stop-color="#c9b48c"/><stop offset="0.16" stop-color="#f4ead2"/><stop offset="0.5" stop-color="#fffdf6"/><stop offset="1.0" stop-color="#e8dabb"/></linearGradient><linearGradient id="ld14" x1="0" y1="0" x2="0" y2="1"><stop offset="0.0" stop-color="#d8607a"/><stop offset="1.0" stop-color="#7c2440"/></linearGradient></defs><ellipse cx="160" cy="84" rx="130" ry="84" fill="url(#ld0)" /><ellipse cx="160" cy="200" rx="128" ry="12" fill="url(#ld1)" /><ellipse cx="160" cy="168" rx="96" ry="40" fill="url(#ld2)" /><g class="ld-moon"><ellipse cx="160" cy="82" rx="82" ry="82" fill="url(#ld3)" /><path d="M164.0 42.0A40 40 0 1 0 196.0 98.8 32.00 32.00 0 1 1 164.0 42.0Z" fill="url(#ld4)" /><path d="M184.0 60.4Q184.0 76.0 197.0 76.0Q184.0 76.0 184.0 91.6Q184.0 76.0 171.0 76.0Q184.0 76.0 184.0 60.4Z" fill="url(#ld5)" /></g><g class="ld-tw"><ellipse cx="74" cy="70" rx="19.2" ry="19.2" fill="url(#ld6)" /><path d="M74.0 60.4Q74.0 70.0 82.0 70.0Q74.0 70.0 74.0 79.6Q74.0 70.0 66.0 70.0Q74.0 70.0 74.0 60.4Z" fill="url(#ld5)" /></g><g class="ld-tw"><ellipse cx="104" cy="32" rx="14.4" ry="14.4" fill="url(#ld6)" /><path d="M104.0 24.8Q104.0 32.0 110.0 32.0Q104.0 32.0 104.0 39.2Q104.0 32.0 98.0 32.0Q104.0 32.0 104.0 24.8Z" fill="url(#ld5)" /></g><g class="ld-tw"><ellipse cx="252" cy="88" rx="16.8" ry="16.8" fill="url(#ld6)" /><path d="M252.0 79.6Q252.0 88.0 259.0 88.0Q252.0 88.0 252.0 96.4Q252.0 88.0 245.0 88.0Q252.0 88.0 252.0 79.6Z" fill="url(#ld5)" /></g><g class="ld-tw"><ellipse cx="50" cy="118" rx="12" ry="12" fill="url(#ld6)" /><path d="M50.0 112.0Q50.0 118.0 55.0 118.0Q50.0 118.0 50.0 124.0Q50.0 118.0 45.0 118.0Q50.0 118.0 50.0 112.0Z" fill="url(#ld5)" /></g><g class="ld-tw"><ellipse cx="222" cy="34" rx="19.2" ry="19.2" fill="url(#ld6)" /><path d="M222.0 24.4Q222.0 34.0 230.0 34.0Q222.0 34.0 222.0 43.6Q222.0 34.0 214.0 34.0Q222.0 34.0 222.0 24.4Z" fill="url(#ld5)" /></g><g class="ld-tw"><ellipse cx="278" cy="124" rx="12" ry="12" fill="url(#ld6)" /><path d="M278.0 118.0Q278.0 124.0 283.0 124.0Q278.0 124.0 278.0 130.0Q278.0 124.0 273.0 124.0Q278.0 124.0 278.0 118.0Z" fill="url(#ld5)" /></g><path d="M34 178Q30 184 38 194Q98 184 152 200H168Q222 184 282 194Q290 184 286 178L160 192Z" fill="url(#ld7)" /><path d="M38 190Q98 180 152 196H168Q222 180 282 190V194Q222 184 168 200H152Q98 184 38 194Z" fill="url(#ld8)" /><g transform="translate(160 0) scale(1 1)"><path d="M0 190Q54 166 118 178.0L116 170Q54 158 0 182Z" fill="url(#ld9)" /><path d="M0 187Q54 162 118 174.6L114 166Q54 154 0 178Z" fill="url(#ld10)" /><path d="M0 184Q54 158 118 171.2L112 162Q54 150 0 174Z" fill="url(#ld11)" /><path d="M0 181Q54 154 118 167.8L110 158Q54 146 0 170Z" fill="url(#ld12)" /><path d="M0 176Q8 146 52 142Q86 140 112 150L117 168Q58 150 0 182Z" fill="url(#ld13)" /><path d="M20 156Q56 146.0 98 152.0v1.50Q56 147.5 20 157.5Z" fill="#b7a683" opacity=".5"/><path d="M20 161Q56 150.6 98 156.4v1.50Q56 152.1 20 162.5Z" fill="#b7a683" opacity=".5"/><path d="M20 166Q56 155.2 98 160.8v1.50Q56 156.7 20 167.5Z" fill="#b7a683" opacity=".5"/><path d="M20 171Q56 159.8 98 165.2v1.50Q56 161.3 20 172.5Z" fill="#b7a683" opacity=".5"/></g><g transform="translate(160 0) scale(-1 1)"><path d="M0 190Q54 166 118 178.0L116 170Q54 158 0 182Z" fill="url(#ld9)" /><path d="M0 187Q54 162 118 174.6L114 166Q54 154 0 178Z" fill="url(#ld10)" /><path d="M0 184Q54 158 118 171.2L112 162Q54 150 0 174Z" fill="url(#ld11)" /><path d="M0 181Q54 154 118 167.8L110 158Q54 146 0 170Z" fill="url(#ld12)" /><path d="M0 176Q8 146 52 142Q86 140 112 150L117 168Q58 150 0 182Z" fill="url(#ld13)" /><path d="M20 156Q56 146.0 98 152.0v1.50Q56 147.5 20 157.5Z" fill="#b7a683" opacity=".5"/><path d="M20 161Q56 150.6 98 156.4v1.50Q56 152.1 20 162.5Z" fill="#b7a683" opacity=".5"/><path d="M20 166Q56 155.2 98 160.8v1.50Q56 156.7 20 167.5Z" fill="#b7a683" opacity=".5"/><path d="M20 171Q56 159.8 98 165.2v1.50Q56 161.3 20 172.5Z" fill="#b7a683" opacity=".5"/></g><path d="M156 174L156 206L160 202L164 206V174Z" fill="url(#ld14)" /></svg><!--/loading--><p class="ld-title">トルサ図書館</p><div class="ld-bar"><i id="bootBar"></i></div><p class="ld-say" id="bootSay">本たちを起こしています</p></div></div>
+<script>
+// 読みこみ画面の出し入れ。ほかの部分がこわれていても、いちばん長くて20秒で必ず開く
+window.TorsaBoot = (function () {
+  var el = document.getElementById("boot"), bar = document.getElementById("bootBar"), say = document.getElementById("bootSay"), p = 0, t0 = Date.now(), gone = false;
+  var L = ["本たちを起こしています", "ランプに火を入れています", "しおりをそろえています", "窓をみがいています", "月あかりを足しています"], i = 0;
+  var tm = setInterval(function () { say.textContent = L[++i % L.length]; }, 1700);
+  function set(v) { p = Math.max(p, Math.min(1, v)); bar.style.transform = "scaleX(" + p + ")"; }
+  function done(now) { if (gone) return; gone = true; set(1); setTimeout(function () { clearInterval(tm); el.classList.add("gone"); setTimeout(function () { el.remove(); }, 700); }, now ? 0 : Math.max(180, 700 - (Date.now() - t0))); }
+  setTimeout(function () { done(true); }, 20000);
+  return { set: set, done: done };
+})();
+</script>
 <section id="entrance" aria-label="入口">
+  <div class="portal" id="portal" aria-hidden="true"></div>
   <div class="gate">
     <svg class="crest" viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="56" fill="none" stroke="url(#gGold)" stroke-width="1.5" opacity=".7"/>
@@ -1192,7 +1257,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     <p class="eyebrow">TORSA LIBRARY</p>
     <h1>トルサ図書館</h1>
     <p class="divider" aria-hidden="true"><span></span>✦<span></span></p>
-    <p class="lead">本が喋り、ときには自分から動き出す。トルサという少年が管理する、不思議な魔法の図書館。</p>
+    <p class="lead"><span>本が喋り、</span><span>ときには自分から動き出す。</span><br><span>トルサという少年が管理する、</span><span>不思議な魔法の図書館。</span></p>
     <div class="card" aria-label="来館記録">
       <span class="card-title">来館記録</span>
       <span class="k">来館</span><span class="v" id="visitNo">はじめて</span>
@@ -1210,11 +1275,15 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
 <div class="overlay" id="talk" hidden>
   <div class="talk-wrap" role="dialog" aria-modal="true" aria-labelledby="speaker">
     <div class="book-box">
-      <div class="book-body" id="bookBody"><div class="cover" id="bigCover"></div></div>
+      <div class="book-body" id="bookBody"><div class="tome" id="tome">
+        <div class="tome-back"></div><div class="tome-top"></div><div class="tome-fore"></div><div class="tome-leaf" id="tomeLeaf"></div><div class="tome-hinge"></div>
+        <div class="tome-board"><div class="tome-edge"></div><div class="tome-in"></div><div class="cover" id="bigCover"></div></div>
+      </div></div>
       <div class="emote" id="emote"></div>
     </div>
     <div class="say-col">
       <span class="speaker" id="speaker"></span>
+      <p class="biblio" id="biblio" hidden></p>
       <div class="say round" id="say">
         <svg class="shape" id="sayShape" aria-hidden="true"><path id="sayTail" class="sline"/><path id="sayPath" class="sline"/><path id="sayTailFill" class="sfill"/></svg>
         <p class="line" id="line" aria-live="polite"></p>
@@ -1227,11 +1296,12 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
 
 <div class="overlay" id="catalog" hidden>
   <div class="panel catalog-panel" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+    <div class="cat-titlebar">
+      <button type="button" class="cat-back" id="catBack"><i aria-hidden="true"></i>図書館へもどる</button>
+      <h2 id="catTitle">蔵書目録</h2>
+      <button type="button" class="cat-toggle" id="catToggle" aria-expanded="true" aria-controls="catFilters">検索を隠す</button>
+    </div>
     <div class="cat-head" id="catHead">
-      <div class="cat-titlebar">
-        <h2 id="catTitle">蔵書目録</h2>
-        <button type="button" class="cat-toggle" id="catToggle" aria-expanded="true" aria-controls="catFilters">検索を隠す</button>
-      </div>
       <div id="catFilters">
         <p class="sub">題名やことば、カテゴリーから、どの本にもすぐ会えます。</p>
         <input type="search" class="cat-search" id="catSearch" placeholder="題名・作者・ことばで探す" aria-label="蔵書を探す" autocomplete="off">
@@ -1244,7 +1314,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     <p class="cat-lock" id="catLock" hidden></p>
     <div class="panel-foot">
       <button class="btn small" id="resetBtn">来館記録をリセット</button>
-      <button class="btn small primary" id="catClose">閉じる</button>
+      <button class="btn small primary" id="catClose">図書館へもどる</button>
     </div>
   </div>
 </div>
@@ -1256,6 +1326,16 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   <p class="room-hint" id="roomHint"></p>
 </section>
 <p class="room-whisper" id="roomWhisper" aria-live="polite"></p>
+
+<div class="overlay" id="mapPanel" hidden>
+  <div class="panel map-panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <h2 id="mapTitle">館内図</h2>
+    <p class="sub">行きたい部屋を押すと、そこまで転送します。</p>
+    <div class="plan" id="plan"></div>
+    <div class="wing" id="wing"></div>
+    <div class="panel-foot"><span></span><button class="btn" id="closeMap">館内へもどる</button></div>
+  </div>
+</div>
 
 <div class="overlay" id="ageGate" hidden>
   <div class="gate-panel" role="dialog" aria-modal="true" aria-labelledby="ageTitle" aria-describedby="ageBody">
@@ -1270,16 +1350,31 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     </div>
   </div>
 </div>
-<div id="curtain" aria-hidden="true"><p class="loading-msg"><span class="ld-star">✦</span>Now Loading<span class="ld-dots"><i>.</i><i>.</i><i>.</i></span></p></div>
+<div class="overlay" id="credits" hidden>
+  <div class="credit-card" role="dialog" aria-modal="true" aria-labelledby="creditTitle">
+    <h2 id="creditTitle">クレジット</h2>
+    <div id="creditBody"></div>
+    <button class="btn" id="creditClose" type="button">閉じる</button>
+  </div>
+</div>
+<div id="curtain" aria-hidden="true"><div class="loading-msg ld-box"><span id="curtainArt"></span><p class="ld-title" id="curtainName"></p><div class="ld-bar"><i id="curtainBar"></i></div></div></div>
 
 <section id="reader" aria-label="読書" hidden>
   <div class="r-head">
     <span class="where" id="rWhere"></span>
+    <div class="r-modes" id="rModes" role="group" aria-label="読みかた">
+      <button type="button" data-m="v">縦書き</button><button type="button" data-m="h">横書き</button><button type="button" data-m="s">巻物</button>
+    </div>
     <button class="btn small" id="sizeBtn">文字 中</button>
     <div class="progress" id="progress"></div>
   </div>
+  <div class="r-stage" id="rStage" hidden></div>
   <div class="r-body size-m" id="rBody"><article id="rArticle"></article></div>
-  <div class="r-foot"><button class="btn" id="closeReader">本棚へ戻る</button></div>
+  <div class="r-foot">
+    <button type="button" class="r-turn" id="rLeft"></button>
+    <button class="btn" id="closeReader">本を閉じる</button>
+    <button type="button" class="r-turn" id="rRight"></button>
+  </div>
 </section>
 
 <!-- トルサの動きと、さわったときの反応（いじるときはこのファイル） -->
@@ -1287,6 +1382,10 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
 <script src="js/torsa.js"></script>
 <script src="js/cover-parts.js"></script>
 <script src="js/book-gifts.js"></script>
+<!-- 本の見た目（背表紙・請求記号・ページをめくる読書画面） -->
+<script src="js/book-look.js"></script>
+<!-- 館内の画面まわり（入口の扉・館内図・トルサがよける動き） -->
+<script src="js/hall-ui.js"></script>
 <!-- イベント（全画面の一枚絵が部品ごとに動く。設定は event/events.json） -->
 <script src="event/events.js"></script>
 <!-- カネル（好感度100のイベント・赤い月の間。設定は kaneru/kaneru.json） -->
@@ -1674,16 +1773,30 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     add("end_door", md, doorBody(0), [-172, 300, 344, 550]);
     return P;
   }
+  // 本棚・柱・扉が床に落とす影と、ランタンの光だまり。動かないので、床と同じ1枚の絵に入れる
+  function floorShade(lib, P) {
+    let s = "";
+    lib.bays.forEach((b) => { s += `<path d="M${b.x - 40} 860H${b.x + 440}L${b.x + 458} 915H${b.x - 58}Z" fill="url(#castG)"/>`; });
+    P.pillars.forEach((x) => { s += `<path d="M${x - 34} 836H${x + 34}L${x + 46} 884H${x - 46}Z" fill="url(#castG)"/>`; });
+    P.doors.forEach((d) => { s += `<path d="M${d.x - 150} 846H${d.x + 150}L${d.x + 172} 890H${d.x - 172}Z" fill="url(#castG)"/>`; });
+    P.plants.concat(P.endPlants).forEach(([x, k]) => { s += `<ellipse cx="${x}" cy="862" rx="${f1(50 * k)}" ry="9" fill="#000" opacity=".34"/>`; });
+    P.lanterns.forEach((x) => { s += `<ellipse cx="${x}" cy="930" rx="230" ry="52" fill="url(#poolG)"/>`; });
+    return [{ raw: s }];
+  }
   // どの部品をどこに置くか（館内の座標。高さ1000）。slot = [左端, 右端, 下端]
   function sceneLayout(lib, decor = {}, parts = {}) {
     const P = WORLD.plan, PILLARS = P.pillars, mid = [], back = [], front = [], r = rng(77);
     for (let x = P.L; x < P.R; x += 720) mid.push({ part: "carpet", slot: [x, x + 721, 1000] });
+    mid.push(...floorShade(lib, P)); // 床の影と、ランタンの明かりの落ちたところ
+    if (parts.rug && decor.rug !== false) mid.push({ part: "rug", slot: [1354, 2246, 998] }); // 窓の前のラグ（decor.rug が false なら敷かない）
     mid.push({ fx: "floorlight" });
     P.arches.forEach((g) => mid.push(g.kind === "window" ? { part: "grand_arch", slot: [g.a, g.b, 180] } : { part: "arch", slot: [g.a, g.b, 198] }));
     P.doors.forEach((d) => mid.push({ part: d.part || "end_door", slot: [d.x - 172, d.x + 172, 850], flip: d.part === "forbidden_door" ? false : d.flip }));
-    lib.bays.forEach((bay, i) => mid.push({ part: "bookcase_b2", slot: [bay.x - 40, bay.x + 440, 868], flip: decor.bookcaseFlip !== false && i % 2 === 1 }));
+    // 本棚は3種類。左右をひっくり返したものと合わせて、となりどうしが同じにならないように並べる
+    const CASES = ["bookcase_b2", "bookcase_c", "bookcase_d"].filter((n) => !parts.bookcase_b2 || parts[n]);
+    lib.bays.forEach((bay, i) => mid.push({ part: CASES[i % CASES.length], slot: [bay.x - 40, bay.x + 440, 868], flip: decor.bookcaseFlip !== false && i >= 3 }));
     // 本棚の上に置く草や花：decor.shelfTop（{ part, w }）。本棚にもとからある鉢と反対の端に置く
-    if (decor.shelfTop && decor.shelfTop.length) lib.bays.forEach((bay, i) => { const q = decor.shelfTop[i % decor.shelfTop.length], fl = decor.bookcaseFlip !== false && i % 2 === 1, x = bay.x + (fl ? 64 : 336); mid.push({ part: q.part, slot: [x - q.w / 2, x + q.w / 2, q.bottom ?? 197], flip: i % 2 === 1 }); });
+    if (decor.shelfTop && decor.shelfTop.length) lib.bays.forEach((bay, i) => { const q = decor.shelfTop[i % decor.shelfTop.length], left = (i % 3 === 1) !== (i >= 3), x = bay.x + (left ? 64 : 336); mid.push({ part: q.part, slot: [x - q.w / 2, x + q.w / 2, q.bottom ?? 197], flip: i % 2 === 1 }); });
     PILLARS.forEach((p) => mid.push({ part: "pillar", slot: [p - 33, p + 33, 838] }));
     // ツタ：柱の頭から垂らす（どこにも付いていない「浮いた草」にならないように）
     // 両端の扉の柱をのぞいた柱に、1本おきに（ivyPerArch が2以上なら全部に）
@@ -1696,7 +1809,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     const plant = (px, k) => {
       const PL = decor.plants;
       if (PL === false) return null;
-      if (PL && PL.length) { const q = PL[plantN++ % PL.length], w = q.w * k; return { part: q.part, layers: q.layers, sway: q.sway, slot: [px - w / 2, px + w / 2, q.bottom ?? 858] }; }
+      if (PL && PL.length) { const q = PL[plantN++ % PL.length], w = q.w * k; return { part: q.part, layers: q.layers, sway: q.sway, glowAt: q.glowAt, slot: [px - w / 2, px + w / 2, q.bottom ?? 858] }; }
       const f = k / 1.2, w = 175.6 * f; return { part: "plant", slot: [px - w / 2, px + w / 2, 800 + 61.2 * f] };
     };
     const push = (e) => { if (e) mid.push(e); };
@@ -1715,16 +1828,29 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       mid.push({ part: "desk", slot: [1876, 2094, 838], glowAt: [514, 70, 75] });
       push(plant(1520, 1.35)); push(plant(2090, 1.2));
     }
+    // 棟ごとに足す家具：decor.extras（{ part（または layers）, x, w, bottom, flip, sway, glowAt }）
+    (decor.extras || []).forEach((c) => push({ part: c.part, layers: c.layers, sway: c.sway, flip: c.flip, slot: [c.x - c.w / 2, c.x + c.w / 2, c.bottom ?? 864], glowAt: c.glowAt }));
     // 宙に浮かぶ飾り：decor.orbs（{ part, x, y, w, glow }）。ふわふわ漂い、ほのかに光る（禁書庫の星）
     (decor.orbs || []).forEach((o, i) => { const pp = parts[o.part], h = pp && pp.vb ? o.w * pp.vb[3] / pp.vb[2] : o.w; mid.push({ part: o.part, slot: [o.x - o.w / 2, o.x + o.w / 2, o.y + h / 2], float: true, delay: i * 1.3 + .4, glow: o.glow === false ? null : [o.x, o.y, o.glow || o.w * 1.1, "orb"] }); });
     if (decor.ladder !== false) mid.push({ part: "ladder", slot: [2640, 2822, 845] });
     back.push({ fx: "wall" });
-    for (let x = 60 - Math.ceil(P.backExt / 220) * 220; x < 2800 + P.backExt; x += 220) { if (x > 700 && x < 2050) continue; back.push({ part: "wall_panel", slot: [x - 8, x + 228, 885] }); }
-    farShelvesAll(P.backExt).forEach(([x]) => back.push({ part: "far_shelf", slot: [x, x + 200, 860] }));
-    back.push({ part: "tower", slot: [815, 1985, 1000] }, { fx: "winglow" }, { part: decor.window || "window", slot: [1110, 1690, 800] }, { fx: "winboost" });
+    // 奥の回廊（C）：二階に手すりのある本棚の壁を並べ、窓のまわりは大きな壁、両はしにらせん階段。石の壁の棟（禁書庫）は、鉄格子の房がならぶ地下の回廊。部品がないときは前の壁のまま
+    const FAR = decor.gallery !== false && parts.far_gallery && parts.far_pavilion;
+    if (FAR) {
+      const T = 440;
+      for (let x = 815; x > -P.backExt; x -= T) back.push({ part: "far_gallery", slot: [x - T, x + 1, 881] });
+      for (let x = 1985; x < 2800 + P.backExt; x += T) back.push({ part: "far_gallery", slot: [x - 1, x + T, 881] });
+      if (parts.far_stairs && decor.wall !== "stone") [[-72, false], [612, false], [2188, true], [2872, true]].forEach(([x, flip]) => back.push({ part: "far_stairs", slot: [x - 92, x + 92, 884], flip }));
+      back.push({ part: "far_pavilion", slot: [815, 1985, 1000] });
+    } else {
+      for (let x = 60 - Math.ceil(P.backExt / 220) * 220; x < 2800 + P.backExt; x += 220) { if (x > 700 && x < 2050) continue; back.push({ part: "wall_panel", slot: [x - 8, x + 228, 885] }); }
+      farShelvesAll(P.backExt).forEach(([x]) => back.push({ part: "far_shelf", slot: [x, x + 200, 860] }));
+      back.push({ part: "tower", slot: [815, 1985, 1000] });
+    }
+    back.push({ fx: "winglow" }, { part: decor.window || "window", slot: [1110, 1690, 800] }, { fx: "winboost" });
     if (cp) [1112, 1688].forEach((x) => back.push({ part: cp, slot: [x - 17, x + 17, 802], glow: [x, 780, 60, "crystalGlow"] }));
     back.push({ fx: "floor" });
-    if (decor.front !== false) frontSpots(P.W, 1450, 80).forEach((x, i) => front.push({ part: "front_plant", slot: [x - 150, x + 150, 1120], flip: i % 2 === 1 }));
+    if (decor.front !== false) frontSpots(P.W, 1450, 80).forEach((x, i) => front.push({ part: parts.front_plant_dark ? "front_plant_dark" : "front_plant", slot: [x - 150, x + 150, 1120], flip: i % 2 === 1 }));
     return { mid, back, front };
   }
   // 部品の基準線（fit）を館内の slot に合わせたときの、画像の位置と大きさ
@@ -1734,8 +1860,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     return { x: slot[0] - (fit[0] - vb[0]) * s, y: slot[2] - (fit[2] - vb[1]) * s, w: vb[2] * s, h: vb[3] * s, s, toWorld: (px, py) => [slot[0] + (px - fit[0]) * s, slot[2] + (py - fit[2]) * s] };
   }
   // ステンドグラスの表面：つや・映りこみ・枠の内側のかげ（窓の部品と同じ大きさで重ねる）
-  const GLASS_SVG = `<svg viewBox="300 290 475 560" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="glC"><path transform="translate(304 398)" d="M42.8 424.8v-272c0-108.8 65.7-174.1 197.2-195.8 131.5 21.8 197.2 87 197.2 195.8v272z"/></clipPath><linearGradient id="glBand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="glTop" cx="430" cy="390" r="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="glBot" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#ffd59a" stop-opacity="0"/><stop offset="1" stop-color="#ffd59a" stop-opacity=".16"/></linearGradient></defs><g clip-path="url(#glC)"><rect x="300" y="290" width="475" height="560" fill="url(#glTop)"/><polygon points="392,330 452,330 318,760 300,760 300,640" fill="url(#glBand)"/><polygon points="478,330 498,330 352,800 332,800" fill="url(#glBand)" opacity=".75"/><polygon points="640,520 662,520 600,820 578,820" fill="url(#glBand)" opacity=".45"/><rect x="300" y="290" width="475" height="560" fill="url(#glBot)"/><path transform="translate(304 398)" d="M42.8 424.8v-272c0-108.8 65.7-174.1 197.2-195.8 131.5 21.8 197.2 87 197.2 195.8v272z" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="84"/><path transform="translate(304 398)" d="M42.8 424.8v-272c0-108.8 65.7-174.1 197.2-195.8 131.5 21.8 197.2 87 197.2 195.8v272z" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="34"/><path transform="translate(304 398) translate(240 0) scale(.955 .965) translate(-240 0)" d="M42.8 424.8v-272c0-108.8 65.7-174.1 197.2-195.8 131.5 21.8 197.2 87 197.2 195.8v272" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/></g></svg>`;
-  const EXTRA_DEFS = `<radialGradient id="crystalGlow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
+  const GLASS_SVG = `<svg viewBox="300 290 475 560" preserveAspectRatio="none" aria-hidden="true"><defs><clipPath id="glC"><path transform="translate(304 398)" d="M42.8 424.8v-272c0-108.8 65.7-174.1 197.2-195.8 131.5 21.8 197.2 87 197.2 195.8v272z"/></clipPath><linearGradient id="glBand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".17"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="glTop" cx="430" cy="390" r="250" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="glBot" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#ffd59a" stop-opacity="0"/><stop offset="1" stop-color="#ffd59a" stop-opacity=".16"/></linearGradient></defs><g clip-path="url(#glC)"><rect x="300" y="290" width="475" height="560" fill="url(#glTop)"/><polygon points="392,330 452,330 318,760 300,760 300,640" fill="url(#glBand)"/><polygon points="478,330 498,330 352,800 332,800" fill="url(#glBand)" opacity=".75"/><polygon points="640,520 662,520 600,820 578,820" fill="url(#glBand)" opacity=".45"/><rect x="300" y="290" width="475" height="560" fill="url(#glBot)"/></g></svg>`;
+  const TINT_SVG = `<svg viewBox="300 290 475 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="dlG" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" style="stop-color:var(--win-top,#fff)"/><stop offset="1" style="stop-color:var(--win-low,#fff)"/></linearGradient></defs><path d="M346.8 822.8V550.8C346.8 442 412.5 376.7 544 355C675.5 376.7 741.2 442 741.2 550.8V822.8Z" fill="url(#dlG)"/></svg>`;
+  const EXTRA_DEFS = `<linearGradient id="castG" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".45" stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient><radialGradient id="poolG"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".34"/><stop offset=".5" stop-color="#ffcf80" stop-opacity=".13"/><stop offset="1" stop-color="#ffcf80" stop-opacity="0"/></radialGradient><radialGradient id="crystalGlow"><stop offset="0" stop-color="#9fd0ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd0ff" stop-opacity="0"/></radialGradient>
     <radialGradient id="boostGlow"><stop offset="0" stop-color="#f4f0ff" stop-opacity=".55"/><stop offset=".45" stop-color="#b9c8ff" stop-opacity=".22"/><stop offset="1" stop-color="#b9c8ff" stop-opacity="0"/></radialGradient>`;
   function floatingBooks(n) {
     const spots = [[1590, 520, -8, "#7c3b3f"], [2000, 560, 7, "#3f5a7c"], [1700, 200, 4, "open"], [1905, 250, -5, "#5a4a7a"], [1520, 300, 10, "#44694c"], [2085, 330, -9, "open"]];
@@ -1771,6 +1898,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       if (e.fx === "orrery") { midDyn += glowDiv(1640, 640, 40); FX.orrery = true; return; }
       if (e.fx === "books") { midDyn += floatingBooksHTML(decor.floatingBooks ?? 4, pc); return; }
       if (e.fx) return;
+      if (e.raw) { midStatic.push(e); return; }
       // 重ねた部品：layers（{ part, sway }）を同じ枠に重ねて置く。sway の部品だけゆっくり揺れる（あとで部品ごとに差しかえられる）
       if (e.layers) {
         const p0 = parts[e.layers[0].part]; if (!p0 || !p0.file) return;
@@ -1795,16 +1923,16 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       if (e.glow) midDyn += glowDiv(e.glow[0], e.glow[1], e.glow[2], e.glow[3] === "crystalGlow" ? "crystal" : "lamp", "flick", i * .37 % 2.6);
       if (e.glowAt) { const [wx, wy] = q.toWorld(e.glowAt[0], e.glowAt[1]); midDyn += glowDiv(wx, wy, e.glowAt[2]); }
     });
-    const imgTag = ({ q, e, p }) => { let im = `<image href="${esc(p.file)}" x="${f1(q.x)}" y="${f1(q.y)}" width="${f1(q.w)}" height="${f1(q.h)}" preserveAspectRatio="none"/>`; if (e.flip) { const cx = (e.slot[0] + e.slot[1]) / 2; im = `<g transform="translate(${f1(2 * cx)} 0) scale(-1 1)">${im}</g>`; } return im; };
-    let backSvg = "", backDyn = [];
+    const imgTag = ({ q, e, p, raw }) => { if (raw) return raw; let im = `<image href="${esc(p.file)}" x="${f1(q.x)}" y="${f1(q.y)}" width="${f1(q.w)}" height="${f1(q.h)}" preserveAspectRatio="none"/>`; if (e.flip) { const cx = (e.slot[0] + e.slot[1]) / 2; im = `<g transform="translate(${f1(2 * cx)} 0) scale(-1 1)">${im}</g>`; } return im; };
+    let backSvg = "", backDyn = []; const backPieces = []; // backPieces：スマホで板に描くときの一覧（STRIP）
     L.back.forEach((e) => {
       if (e.fx === "winboost") { backDyn.push({ id: "winBoost", cls: "boost", x: 980, y: -40, w: 840, h: 940 }, { id: "winHalo", cls: "halo", x: 1200, y: 190, w: 400, h: 400 }); return; }
-      if (e.fx === "wall" && STONE) { const E = WORLD.plan.backExt; backSvg += cut(back, e.fx) + `<rect x="${-E}" y="330" width="${2800 + 2 * E}" height="530" fill="url(#stoneP)"/><rect x="${-E}" y="330" width="${2800 + 2 * E}" height="530" fill="url(#stoneShade)"/>`; return; }
-      if (e.fx) { backSvg += cut(back, e.fx); return; }
+      if (e.fx === "wall" && STONE) { const E = WORLD.plan.backExt; backSvg += cut(back, e.fx) + `<rect x="${-E}" y="330" width="${2800 + 2 * E}" height="530" fill="url(#stoneP)"/><rect x="${-E}" y="330" width="${2800 + 2 * E}" height="530" fill="url(#stoneShade)"/>`; backPieces.push({ raw: backSvg }); return; }
+      if (e.fx) { const c = cut(back, e.fx); backSvg += c; if (c) backPieces.push({ raw: c }); return; }
       const p = parts[e.part]; if (!p || !p.file) return;
-      const q = placePart(p, e.slot); backSvg += imgTag({ q, e, p });
+      const q = placePart(p, e.slot); backSvg += imgTag({ q, e, p }); backPieces.push({ q, e, p });
       // 窓のガラス：表面のつやと、ときどき走る光（鉄格子の窓にはつけない）
-      if (e.part === (decor.window || "window") && !/vault_gate/.test(p.file)) backDyn.push({ cls: "glass", x: q.x, y: q.y, w: q.w, h: q.h, html: GLASS_SVG }, { cls: "glass-shimmer", x: q.x, y: q.y, w: q.w, h: q.h, html: "<i></i>" });
+      if (e.part === (decor.window || "window") && !/vault_gate/.test(p.file)) backDyn.push({ cls: "daylight", x: q.x, y: q.y, w: q.w, h: q.h, html: TINT_SVG }, { cls: "glass", x: q.x, y: q.y, w: q.w, h: q.h, html: GLASS_SVG }, { cls: "glass-shimmer", x: q.x, y: q.y, w: q.w, h: q.h, html: "<i></i>" });
       if (e.glow) backDyn.push({ cls: "dglow crystal flick", x: e.glow[0] - e.glow[2], y: e.glow[1] - e.glow[2], w: e.glow[2] * 2, h: e.glow[2] * 2 });
     });
     let frontSvg = "";
@@ -1812,9 +1940,10 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     return {
       mid: `<svg viewBox="${X0} 0 ${W} 1000" preserveAspectRatio="none">${midDefs}${midStatic.map(imgTag).join("")}</svg>`,
       midTop: midDyn,
+      strip: { mid: { pieces: midStatic, defs: midDefs, x0: X0, x1: X0 + W }, back: { pieces: backPieces, defs: backDefs, x0: -WORLD.plan.backExt, x1: 2800 + WORLD.plan.backExt } },
       back: `<svg viewBox="0 0 2800 1000" preserveAspectRatio="none">${backDefs}${backSvg}</svg>`,
       backDyn,
-      front: `<svg viewBox="0 0 4600 1000" preserveAspectRatio="none"><defs><filter id="frontBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/><feComponentTransfer><feFuncR type="linear" slope=".38"/><feFuncG type="linear" slope=".38"/><feFuncB type="linear" slope=".42"/></feComponentTransfer></filter></defs><g filter="url(#frontBlur)">${frontSvg}</g></svg>`
+      front: `<svg viewBox="0 0 4600 1000" preserveAspectRatio="none">${parts.front_plant_dark ? "" : `<defs><filter id="frontBlur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/><feComponentTransfer><feFuncR type="linear" slope=".38"/><feFuncG type="linear" slope=".38"/><feFuncB type="linear" slope=".42"/></feComponentTransfer></filter></defs>`}<g${parts.front_plant_dark ? "" : ' filter="url(#frontBlur)"'}>${frontSvg}</g></svg>`
     };
   }
   // 窓まわりの光（奥の層）：奥の層の座標から画面の位置を計算して置く
@@ -1854,9 +1983,49 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     const spots = {};
     books.forEach((b) => { const bay = lib.bays.find((x) => x.id === b.place.bay); if (!bay) return; const base = 250 + b.place.row * 116 + 104; let x = bay.x + 24 + Math.min(b.place.slot, 14) * 22;
       if (ladder && x + 30 > 2632 && x < 2832) x = Math.min(bay.x + 24 + 14 * 22, 2840);
-      spots[b.id] = { x, y: base - 96, w: 30, h: 96, slot: true }; });
+      const sz = LOOK ? LOOK.spineSize(b) : { w: 30, h: 96 }; // 本の厚さと高さは、本文の長さで変わる
+      spots[b.id] = { x: x - (sz.w - 30) / 2, y: base - sz.h, w: sz.w, h: sz.h, slot: true }; });
     return spots;
   }
+
+  /* ====================================================
+     実際の時刻で変わる光：夜明け・朝・昼・夕方・夜で、空の色・窓ガラス・床に差す光の色が少しずつ変わる
+     ・夜（20時〜4時）は、もとの絵そのまま。禁書庫のように外の見えない棟では変わらない
+     ・1分に1回だけ計算して CSS の色を書きかえるので、歩いているときの重さは変わらない
+     ・たしかめたいときは、アドレスのうしろに ?hour=17.5 のように書く（17時半の光になる）
+     ==================================================== */
+  // [時, 空の上, 空の下, 空の濃さ, 窓の上, 窓の下, 窓の濃さ, 夜の暗さをうすくする量]
+  const DAYLIGHT = [
+    [0, "#101642", "#101642", 0, "#c8d6ff", "#c8d6ff", 0, 0],
+    [4, "#17205c", "#3a478f", .1, "#c8d6ff", "#a9b8f0", 0, 0],
+    [5.2, "#2a3c8c", "#b583b8", .5, "#a9b4f4", "#e8a8c4", .14, .03],
+    [6.3, "#4a68b8", "#f6b098", .66, "#ffd9c0", "#ffb49c", .26, .07],
+    [8, "#5f8fd4", "#f4dcc0", .62, "#fff6dc", "#ffe6b4", .24, .11],
+    [12, "#5c93dc", "#b9dcf4", .62, "#ffffff", "#f2f7ff", .22, .13],
+    [15, "#5f8cd0", "#dfd9d4", .6, "#fffaea", "#ffeec4", .22, .12],
+    [16.8, "#5a5fae", "#ff9f62", .68, "#ffd08a", "#ff9a58", .32, .08],
+    [18, "#352f86", "#d4668a", .58, "#f2a08c", "#b86cb8", .27, .04],
+    [19.2, "#1c1f60", "#5a4a9c", .3, "#a48cdc", "#7a78d0", .1, .01],
+    [20.2, "#101642", "#101642", 0, "#c8d6ff", "#c8d6ff", 0, 0],
+    [24, "#101642", "#101642", 0, "#c8d6ff", "#c8d6ff", 0, 0]
+  ];
+  const DAY = { shade: 0, tint: "#ffffff", a: 0, test: parseFloat(new URLSearchParams(location.search).get("hour")) };
+  const mixHex = (a, b, t) => "#" + [1, 3, 5].map((i) => { const x = parseInt(a.slice(i, i + 2), 16), y = parseInt(b.slice(i, i + 2), 16); return Math.round(x + (y - x) * t).toString(16).padStart(2, "0"); }).join("");
+  function applyDaylight() {
+    const now = new Date(); let h = Number.isFinite(DAY.test) ? ((DAY.test % 24) + 24) % 24 : now.getHours() + now.getMinutes() / 60;
+    const H = HALL() || {}; if (SET.daylight === false || H.daylight === false || H.vault || H.ageGate) h = 0;   // 0時＝もとの夜の絵
+    const i = Math.max(1, DAYLIGHT.findIndex((q) => q[0] >= h)), A = DAYLIGHT[i - 1], B = DAYLIGHT[i], k = (h - A[0]) / (B[0] - A[0]), v = A.map((a, j) => typeof a === "string" ? mixHex(a, B[j], k) : a + (B[j] - a) * k);
+    const st = $("sceneWrap").style;
+    st.setProperty("--sky-top", v[1]); st.setProperty("--sky-low", v[2]); st.setProperty("--sky-a", v[3].toFixed(3));
+    $("sceneWrap").classList.toggle("no-daylight", v[3] < .004 && v[6] < .004);
+    st.setProperty("--win-top", v[4]); st.setProperty("--win-low", v[5]); st.setProperty("--win-a", (v[6] * .92).toFixed(3));
+    DAY.shade = v[7]; const amt = Math.min(.6, v[6] * 1.9);
+    // 床に差す光の筋も、窓の色に寄せる
+    RAYS.forEach((r, n) => { r.c = mixHex((H.rayColors && H.rayColors[n]) || RAY_BASE[n], v[5], amt); });
+    RAYCACHE.key = ""; SHADECACHE.key = ""; FX.due = true;
+  }
+  setInterval(() => { if (!document.hidden && WORLD.plan) applyDaylight(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && WORLD.plan) applyDaylight(); });
 
   /* ====================================================
      月の窓の光：ステンドグラスに近づくほど、光の筋・床の色・ちりが強くなる
@@ -1882,8 +2051,8 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       MOON.shown = L;
       const fl = document.getElementById("floorlight"); if (fl) fl.style.opacity = (.35 + .65 * L).toFixed(2);
       // 窓から差す光：遠くにいても少し光っていて、近づくほど強くなる
-      const wb = document.getElementById("winBoost"); if (wb) wb.style.opacity = (.14 + L * .4).toFixed(2);
-      const wh = document.getElementById("winHalo"); if (wh) wh.style.opacity = (.16 + L * .44).toFixed(2);
+      const wb = document.getElementById("winBoost"); if (wb) wb.style.opacity = (.05 + L * .1).toFixed(2);
+      const wh = document.getElementById("winHalo"); if (wh) wh.style.opacity = (.06 + L * .1).toFixed(2);
       $("vignette").style.opacity = (1 - .35 * L).toFixed(2);
     }
     MOON.dust.forEach((p) => { p.t += p.sp * dt; if (p.t > 1) { p.t = 0; p.k = Math.random() - .5; } });
@@ -1906,8 +2075,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     const fw = cam.vw + maxPx * PAR.front, fs = $("front").querySelector("svg"); if (fs) fs.setAttribute("viewBox", `0 0 ${f1(fw / s)} 1000`);
   }
   function resize() {
-    const hall = $("hall"); cam.lastPx = NaN; FX.due = true;
-    cam.H = hall.clientHeight; cam.vw = hall.clientWidth; cam.s = cam.H / 1000; cam.viewU = cam.vw / cam.s;
+    const hall = $("hall"); cam.lastPx = NaN; FX.due = true; cullReset();
+    if (FX.allStars && FX.dpr !== fxScale()) { FX.dpr = fxScale(); ["fx", "skyfx", "trail"].forEach((id) => sizeCanvas($(id))); } // 窓の大きさが変わったら、きらめきの層の細かさも合わせ直す
+    cam.H = hall.clientHeight; cam.vw = hall.clientWidth; cam.s = cam.H / 1000; cam.viewU = cam.vw / cam.s; stripClear();
     const maxPx = Math.max(0, cam.W * cam.s - cam.vw);
     ["mid", "midTop", "knTop"].forEach((id) => { $(id).style.width = cam.W * cam.s + "px"; });
     $("sky").style.width = cam.vw + maxPx * PAR.sky + "px";
@@ -1927,6 +2097,99 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     const c = (v) => (lo > hi ? cam.L + cam.W / 2 : Math.min(hi, Math.max(lo, v)));
     cam.target = c(cam.target); cam.x = c(cam.x);
   }
+  // 画面から遠い飾り（明かり・浮かぶ本・本の光・吹き出し・窓のつや）を止めて、合成する層と動きを減らす。
+  // 90px 歩くごとに見直し、画面の外 320px までは先に出しておくので、出てくるところは見えない
+  const CULL = { list: null, px: NaN };
+  function cullFar(px) {
+    CULL.px = px;
+    if (!CULL.list) {
+      const W = $("midTop").offsetWidth; if (!W) { CULL.list = null; return; }
+      CULL.list = [...$("midTop").children].filter((e) => !e.matches(".door-hit, .door-sign")).map((e) => { const x = e.offsetLeft ?? 0, st = parseFloat(e.style.left), w = e.offsetWidth || 0; return e.offsetWidth === undefined ? { e, a: st / 100 * W, b: (st + parseFloat(e.style.width)) / 100 * W } : { e, a: x, b: x + w }; }).filter((q) => Number.isFinite(q.a + q.b));
+      // しずくと水たまりは対なので、同じときに止めて同じときに動かす（ずれないように、広いほうの水たまりに合わせる）
+      CULL.list.forEach((q, i) => { const n = CULL.list[i + 1]; if (n && q.e.matches(".hdrip") && n.e.matches(".hpuddle")) { q.a = n.a; q.b = n.b; } });
+      CULL.back = BACKDYN.map(({ el }) => ({ e: el, a: el.offsetLeft, b: el.offsetLeft + el.offsetWidth }));
+      CULL.list.concat(CULL.back).forEach((q) => { q.far = q.e.classList.contains("cull"); });
+    }
+    const M = 320, bpx = px * PAR.back, vw = cam.vw, set = (q, p) => { const far = q.b < p - M || q.a > p + vw + M; if (far !== q.far) { q.far = far; q.e.classList.toggle("cull", far); } };
+    CULL.list.forEach((q) => set(q, px)); CULL.back.forEach((q) => set(q, bpx));
+  }
+  /* ---------- スマホの館内の絵（STRIP） ----------
+     本棚の層は横に約4500px、奥の層も約2300pxある。スマホの細かい画面でこれを1枚の層として持つと、画像用のメモリからあふれて
+     「本棚が半分しか出ない」「点滅する」ことがある。そこで、横 320px の板（canvas）を数枚だけ持ち、画面のまわりの分を描いて使い回す。
+     細かさは画面の2倍まで（メモリが4GB以下の端末は1.5倍）。パソコンでは、いままでどおり SVG のまま */
+  const STRIP = { on: false, use: false, L: {}, wait: Promise.resolve(), gen: 0, lost: 0, q: (navigator.deviceMemory || 8) <= 4 ? 1.5 : 2 };
+  const STRIP_W = 320, STRIP_M = 260;
+  function stripBuild(spec) {
+    const gen = ++STRIP.gen; STRIP.on = false; const waits = [];
+    Object.entries(spec).forEach(([id, { pieces, defs, x0, x1 }]) => {
+      const items = []; let raw = "";
+      const load = (src, o) => { const im = new Image(); o.im = im; items.push(o); waits.push(new Promise((ok, no) => { im.onload = () => { ok(); }; // decode() は、返ってこない端末があるので待たない
+         im.onerror = () => no(new Error("strip")); im.src = src; })); };
+      const flush = () => { if (raw) load("data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(x1 - x0)}" height="1000" viewBox="${x0} 0 ${x1 - x0} 1000" preserveAspectRatio="none">${defs}${raw}</svg>`), { vec: true, x: x0, y: 0, w: x1 - x0, h: 1000 }); raw = ""; };
+      pieces.forEach((p) => { if (p.raw) { raw += p.raw; return; } flush(); load(p.p.file, { x: p.q.x, y: p.q.y, w: p.q.w, h: p.q.h, flip: p.e.flip ? (p.e.slot[0] + p.e.slot[1]) : 0 }); }); flush();
+      STRIP.L[id] = { el: $(id), items, tiles: [] };
+    });
+    // もとの SVG を出したまま用意し、板がきちんと描けたのを確かめてから入れかえる。だめなら SVG のまま（何も出ない、ということが起きないように）
+    const ready = Promise.all(waits).then(() => { if (gen !== STRIP.gen) return; STRIP.on = true; STRIP.lost = 0; cam.lastPx = NaN; stripClear(); try { render(); if (!stripCheck(true)) stripOff(); else stripShow(true); } catch (e) { stripOff(); } }).catch(() => { if (gen === STRIP.gen) stripOff(); });
+    STRIP.wait = Promise.race([ready, new Promise((ok) => setTimeout(ok, 5000))]);
+  }
+  // true：板を出して SVG をしまう／false：SVG にもどす
+  function stripShow(on) { Object.values(STRIP.L).forEach((l) => { l.el.querySelectorAll(":scope > svg").forEach((s) => { s.style.display = on ? "none" : ""; }); l.tiles.forEach((q) => { q.c.style.display = on ? "" : "none"; }); }); }
+  function stripOff() { if (!STRIP.on && !Object.keys(STRIP.L).length) return; STRIP.on = false; STRIP.gen++; stripShow(false); Object.values(STRIP.L).forEach((l) => l.tiles.forEach((q) => { q.c.width = 0; q.c.remove(); })); STRIP.L = {}; fitLayerArt(); cam.lastPx = NaN; FX.due = true; }
+  // 描いた板の中身が残っているか（廊下の先のように、もともと何もない所の板は数えない）：奥の層は床ぎわ、本棚の層は床の点を調べる（どの棟でも必ず色がある所）
+  const stripAlpha = (q) => { const c = q.c; if (!c.width) return 0; const d = q.g.getImageData(0, Math.round(c.height * .965), c.width, 1).data; let n = 0; for (let i = 3; i < d.length; i += 160) if (d[i] > 8) n++; return n; };
+  function stripCheck(first) {
+    try { return Object.values(STRIP.L).every((l) => { const p = l.p || 0, see = l.tiles.filter((q) => q.i !== null && (q.i + 1) * STRIP_W > p + 4 && q.i * STRIP_W < p + cam.vw - 4); return see.length > 0 && see.every((q) => !(q.g.isContextLost && q.g.isContextLost()) && (!q.a || stripAlpha(q) > 0)) && (!first || see.some((q) => q.a > 0)); }); } catch (e) { return false; }
+  }
+  // 板を新しく作り直す（こわれた板は使い回さない）
+  function stripNew() { Object.values(STRIP.L).forEach((l) => { l.tiles.forEach((q) => { q.c.width = 0; q.c.remove(); }); l.tiles = []; }); cam.lastPx = NaN; }
+  // 画像メモリが捨てられた（GPU が落ちた）とき：本棚の板・トルサ・きらめき・暗さの絵を、ぜんぶ作り直す
+  let gfxLost = false, gfxT = 0;
+  function gfxBack() { clearTimeout(gfxT); gfxT = setTimeout(() => { gfxLost = false; FX.sprites = {}; SHADECACHE.cv = RAYCACHE.cv = SMOKE.cv = null; SHADECACHE.key = RAYCACHE.key = ""; FX.due = true; if (STRIP.on) { stripNew(); try { render(); if (!stripCheck(true)) stripOff(); else stripShow(true); } catch (e) { stripOff(); } } dispatchEvent(new Event("torsa:gfx")); }, 250); }
+  function gfxWatch() {
+    const g = ["fx", "skyfx", "trail"].map((id) => $(id) && $(id).getContext("2d")).filter((c) => c && c.isContextLost), lost = g.some((c) => c.isContextLost());
+    if (lost) gfxLost = true; else if (gfxLost) gfxBack();
+  }
+  addEventListener("contextlost", () => { if (!gfxLost && STRIP.on) { stripShow(false); STRIP.q = Math.max(1, STRIP.q - .5); } gfxLost = true; }, true); // 描き直すまでは、もとの SVG を出しておく。落ちるたびに板を粗くして、メモリの負担を減らす
+  addEventListener("contextrestored", gfxBack, true);
+  setInterval(gfxWatch, 1000);
+  // 見張り：スマホの画像メモリが足りなくなったり、ほかのアプリから戻ったりして板の中身が消えていたら、描き直す。くり返すときは SVG にもどす
+  function stripWatch() {
+    if (!STRIP.on || gfxLost || document.hidden || !cam.vw || stripCheck()) return;
+    if (++STRIP.lost > 3) { stripOff(); return; }
+    stripNew(); try { render(); } catch (e) { stripOff(); return; }
+    if (!stripCheck(true)) stripOff();
+  }
+  setInterval(stripWatch, 1500);
+  ["visibilitychange", "pageshow", "focus"].forEach((n) => (n === "visibilitychange" ? document : window).addEventListener(n, () => setTimeout(stripWatch, 60)));
+  const stripClear = () => Object.values(STRIP.L).forEach((l) => l.tiles.forEach((t) => { t.i = null; }));
+  function stripDraw(l, t, i, u0) {
+    const s = cam.s, d = Math.min(STRIP.q, window.devicePixelRatio || 1), k = s * d, w = STRIP_W * d, h = Math.round(cam.H * d), c = t.c, g = t.g;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.width = STRIP_W + "px"; } else { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); }
+    const a = u0 + i * STRIP_W / s, b = a + STRIP_W / s; g.imageSmoothingQuality = "high";
+    l.items.forEach((o) => {
+      const x = o.flip ? o.flip - o.x - o.w : o.x; if (o.bad || x > b || x + o.w < a) return;
+      if (o.flip) { g.setTransform(-k, 0, 0, k, (o.flip - a) * k, 0); g.drawImage(o.im, o.x, o.y, o.w, o.h); }
+      else if (o.vec) { const sx = a - o.x, sw = STRIP_W / s; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(o.im, sx, 0, sw, 1000, 0, 0, w, 1000 * k); }
+      else { g.setTransform(k, 0, 0, k, -a * k, 0); g.drawImage(o.im, o.x, o.y, o.w, o.h); }
+    });
+    c.style.left = i * STRIP_W + "px"; t.i = i; t.a = stripAlpha(t); // 描いた直後に色があったかを覚えておく（見張りで比べる）
+  }
+  // kx・kb：それぞれの層を、画面の左からどれだけずらしているか
+  function stripMove(kx, kb) {
+    [["mid", kx, cam.L], ["back", -kb, VIEW.backX]].forEach(([id, p, u0]) => {
+      const l = STRIP.L[id]; if (!l) return; l.p = p;
+      const n = Math.ceil((cam.vw + STRIP_M * 2) / STRIP_W) + 1, i0 = Math.floor((p - STRIP_M) / STRIP_W);
+      while (l.tiles.length < n) { const c = document.createElement("canvas"); c.className = "strip"; c.setAttribute("aria-hidden", "true"); // willReadFrequently：中身を GPU でなくふつうのメモリに置く（GPU が落ちても消えない）
+        l.el.prepend(c); l.tiles.push({ c, g: c.getContext("2d", { willReadFrequently: true }), i: null }); }
+      while (l.tiles.length > n) l.tiles.pop().c.remove();
+      const need = []; for (let i = i0; i < i0 + n; i++) if (!l.tiles.some((t) => t.i === i)) need.push(i);
+      // いちばん画面に近い所から描く。画面の中は必ずその場で、画面の外は1回に1枚ずつ
+      const inView = (i) => (i + 1) * STRIP_W > p && i * STRIP_W < p + cam.vw; let extra = 1;
+      need.sort((x, y) => inView(y) - inView(x)).forEach((i) => { if (!inView(i) && extra-- <= 0) { FX.due = true; STRIP.more = true; return; } const t = l.tiles.find((q) => q.i === null || q.i < i0 || q.i >= i0 + n); if (t) stripDraw(l, t, i, u0); });
+    });
+  }
+  const cullReset = () => { CULL.list = null; CULL.px = NaN; };
   function render() {
     const leftU = cam.x - cam.viewU / 2;
     const px = cam.W * cam.s < cam.vw ? -(cam.vw - cam.W * cam.s) / 2 : (leftU - cam.L) * cam.s; cam.px = px;
@@ -1934,8 +2197,10 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     // 層の位置は、画面の点（デバイスピクセル）のちょうど上にそろえる。半端な位置だと、細い線や小さな星が動くたびにちらつく（スマホで「ぱちぱち」見える）
     const dp = window.devicePixelRatio || 1, sn = (v) => Math.round(v * dp) / dp + 0;
     const kx = sn(px), kb = sn(bob);
-    if (kx === cam.lastPx && kb === cam.lastBob) return;
+    if (kx === cam.lastPx && kb === cam.lastBob) { if (STRIP.on && STRIP.more) { STRIP.more = false; stripMove(kx, sn(-px * PAR.back)); } return; }
     cam.lastPx = kx; cam.lastBob = kb; FX.due = true;
+    if (!(Math.abs(kx - CULL.px) < 90)) cullFar(kx);
+    if (STRIP.on) stripMove(kx, sn(-px * PAR.back));
     const mt = `translate3d(${-kx}px, ${kb}px, 0)`; $("mid").style.transform = mt; $("midTop").style.transform = mt; $("knTop").style.transform = mt;
     $("sky").style.transform = `translate3d(${sn(-px * PAR.sky)}px, 0, 0)`;
     const bt = `translate3d(${sn(-px * PAR.back)}px, ${sn(bob * .4)}px, 0)`; $("back").style.transform = bt; $("backTop").style.transform = bt;
@@ -1954,9 +2219,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     if (cam.dir && !uiBusy()) cam.target += cam.dir * (DATA ? DATA.library.walkSpeed || 9 : 9) * dt / 16;
     clampCam();
     const prev = cam.x;
-    cam.x += (cam.target - cam.x) * (reduced ? 1 : capped ? 1 - Math.pow(.91, dt / 16.667) : .09);
+    cam.x += (cam.target - cam.x) * (reduced ? 1 : 1 - Math.pow(.91, dt / 16.667)); // 1コマごとではなく、たった時間で進める（コマが落ちても、細かい画面でも、同じ速さでなめらかに動く）
     if (Math.abs(cam.target - cam.x) * cam.s < .2) cam.x = cam.target; // 止まりぎわの、目に見えないほどのゆっくりした動きを続けない（細かいちらつきと、むだな描き直しを止める）
-    cam.vel = cam.x - prev;
+    cam.vel = (cam.x - prev) * 16.667 / Math.max(4, dt); window.__torsaWalking = Math.abs(cam.vel) > .6;
     if (Math.abs(cam.vel) > .3) cam.phase += dt * .012;
     // 本との会話・目録・読書のあいだは、後ろの館内を止めて軽くする
     const busy = uiBusy(), over = overlayBusy(), roomOpen = !$("room").hidden;
@@ -1987,9 +2252,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     if (!first && !(z.name === (HALL().windowName || "月の窓") && !MOON.said && DATA.torsa.lines[HALL().windowLine || "moonWindow"])) zoneTimer = setTimeout(() => { const arr = DATA.torsa.lines.zone && DATA.torsa.lines.zone[z.name]; if (arr && !uiBusy() && Math.random() < .6) say(pick(arr)); }, 1400);
   }
   window.__goto = (x) => { cam.target = x; };
-  const uiBusy = () => !$("talk").hidden || !$("catalog").hidden || !$("reader").hidden || !$("room").hidden || !$("ageGate").hidden;
+  const uiBusy = () => !$("mapPanel").hidden || !$("talk").hidden || !$("catalog").hidden || !$("reader").hidden || !$("room").hidden || !$("ageGate").hidden;
   // 会話・目録・読書・年齢確認のとき（トルサも止める）
-  const overlayBusy = () => !$("talk").hidden || !$("catalog").hidden || !$("reader").hidden || !$("ageGate").hidden || document.body.classList.contains("in-event");
+  const overlayBusy = () => !$("mapPanel").hidden || !$("talk").hidden || !$("catalog").hidden || !$("reader").hidden || !$("ageGate").hidden || document.body.classList.contains("in-event");
 
   // 歩く操作
   const hold = (btn, d) => {
@@ -2022,7 +2287,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   }
   addEventListener("keydown", (e) => {
     const d = KEYDIR[e.key]; if (!d || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
-    if (document.body.classList.contains("at-door") || document.body.classList.contains("in-event") || !$("talk").hidden || !$("catalog").hidden || !$("reader").hidden || !$("ageGate").hidden || !$("setPanel").hidden) return;
+    if (document.body.classList.contains("at-door") || document.body.classList.contains("in-event") || !$("mapPanel").hidden || !$("talk").hidden || !$("catalog").hidden || !$("reader").hidden || !$("ageGate").hidden || !$("setPanel").hidden) return;
     e.preventDefault(); keyHeld = d;
     if (!$("room").hidden) { roomMove(); return; }
     if (document.body.classList.contains("gazing")) $("gazeBtn").click(); // 見つめるのをやめて歩きだす
@@ -2048,6 +2313,8 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   // 演出の段階：full＝きらきら / lite＝ひかえめ / off＝オフ / min＝最軽量（オフ＋描き直しを1秒に30回・きらめきの層を半分の細かさ）。
   // 設定で選んでいなければ、スマホはひかえめ、ほかはきらきら
   let FX_LEVEL = "full";
+  // きらめきの層の細かさ：画面いっぱいの1枚を毎コマ描き直すので、大きな画面ほど重い。やわらかい光の絵なので、点の数に上限をつけて引きのばす
+  function fxScale() { const cap = FX_LEVEL === "min" ? 2.6e5 : PERF.low ? 3.6e5 : FX_LEVEL === "full" ? 8e5 : 5e5; return Math.min(1, Math.round(Math.sqrt(cap / Math.max(1, innerWidth * innerHeight)) * 20) / 20); }
   function applyFxLevel(level, chosen) {
     if (!["full", "lite", "off", "min"].includes(level)) level = "full";
     FX_LEVEL = level;
@@ -2057,7 +2324,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     document.body.classList.toggle("fx-min", min);
     FX.on = !reduced && level !== "off" && !min;
     // きらめきの層（夜の暗さ・月の光・煙）はやわらかい絵なので、最軽量では半分の細かさで描く
-    const dpr = min ? .5 : 1;
+    const dpr = fxScale();
     if (FX.dpr !== dpr) { FX.dpr = dpr; if (FX.allStars) { ["fx", "skyfx", "trail"].forEach((id) => sizeCanvas($(id))); FX.due = true; } }
     if (FX.allStars) {
       const n = level === "full" ? 1 : 2;
@@ -2085,6 +2352,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     for (let i = 0; i < Math.round(36 * W / 3600); i++) FX.orbs.push({ u: X0 + r() * W, v: 240 + r() * 560, ax: 30 + r() * 60, ay: 20 + r() * 40, sp: .1 + r() * .18, ph: r() * 9, size: 14 + r() * 18, col: ["#ffd98a", "#9fd0ff", "#c8f0d8", "#d9c8ff"][i % 4] });
     FX.allStars = FX.stars.slice(); FX.allOrbs = FX.orbs.slice();
     applyFxLevel(SET.fx || (IS_MOBILE ? "lite" : "full"), !!SET.fx);
+    if (!SET.fx) try { const v = +sessionStorage.getItem(PERF_KEY) || 0; if (v && FX_LEVEL === "full") perfDown(); if (v > 1 && !PERF.low) perfDown(); } catch (e) {}
     ["fx", "skyfx", "trail"].forEach((id) => sizeCanvas($(id)));
     // 指先・マウスのきらめき
     let last = 0;
@@ -2098,14 +2366,22 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   }
   function burstAt(el, n, power) { const r = el.getBoundingClientRect(); for (let i = 0; i < n; i++) burst(r.left + Math.random() * r.width, r.top + Math.random() * r.height, 1, power, 50 + Math.random() * 30); }
   // 自動の軽量化：入館してしばらくのあいだ描画の速さを見て、遅ければきらめきの数を減らす
-  const PERF = { t: 0, n: 0, done: false };
-  function watchPerf(dt) {
-    if (PERF.done || document.body.classList.contains("at-door")) return;
-    PERF.t += dt; PERF.n++;
-    if (PERF.t < 3000) return;
-    PERF.done = true; const fps = PERF.n / (PERF.t / 1000);
-    // 設定で選んでいないときだけ、遅い端末では自動で「ひかえめ」にする
-    if (fps < 30 && FX_LEVEL === "full") applyFxLevel("lite", false);
+  // 重さの見張り：館内を見ているあいだ、ずっと測りつづける。2.5秒ずつ測って、重いのが2回つづいたら1段ずつ軽くする（ふつう→ひかえめ→きらめきの層を粗く）
+  const PERF = { t0: 0, n: 0, bad: 0, low: false, done: false };
+  const PERF_KEY = KEY + "-perf"; // このブラウザの窓を閉じるまで覚えておく（読み直すたびに重い状態から始めないように）
+  function perfDown(save) {
+    if (FX_LEVEL === "full") applyFxLevel("lite", false); else if (FX_LEVEL === "lite" && !PERF.low) { PERF.low = true; applyFxLevel("lite", false); } else { PERF.done = true; return; }
+    if (save) try { sessionStorage.setItem(PERF_KEY, PERF.low ? "2" : "1"); } catch (e) {}
+  }
+  function watchPerf() {
+    if (PERF.done) return; // 設定で選んであるときは変えない
+    const now = performance.now();
+    if (document.hidden || document.body.classList.contains("at-door") || document.body.classList.contains("entering") || HALL_MOVING > now || $("curtain").classList.contains("on") || now - (PERF.last || 0) > 400) { PERF.last = PERF.t0 = now; PERF.n = 0; return; }
+    PERF.last = now; PERF.n++;
+    if (now - PERF.t0 < 2500) return;
+    const fps = PERF.n / ((now - PERF.t0) / 1000); PERF.t0 = now; PERF.n = 0;
+    PERF.bad = fps < 46 ? PERF.bad + 1 : 0;
+    if (PERF.bad >= 2) { PERF.bad = 0; perfDown(true); }
   }
   // 夜の暗さ：画面に合わせて毎フレーム描く。明かりのまわりと、手もとのランタン（画面のまん中）は丸く明るく抜く
   // 夜の暗さは、立ち位置と画面の大きさが変わったときだけ、半分の大きさの見えないキャンバスに描き直す（やわらかい影なので見た目は同じ）
@@ -2113,7 +2389,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   function drawShade(g) {
     const o = SHADE.opt; if (!o) return;
     const key = `${HALL_ID},${Math.round(cam.px || 0)},${cam.s.toFixed(4)},${cam.vw},${cam.H},${SHADE.holes.length}`;
-    const cv = SHADECACHE.cv || (SHADECACHE.cv = document.createElement("canvas")), k = 2;
+    const cv = SHADECACHE.cv || (SHADECACHE.cv = document.createElement("canvas")), k = 4;
     if (key !== SHADECACHE.key) {
       SHADECACHE.key = key;
       const w = Math.ceil(cam.vw / k), h = Math.ceil(cam.H / k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -2128,7 +2404,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     g.globalAlpha = 1;
     const P = WORLD.plan, s = cam.s, px = cam.px || 0, vw = cam.vw, H = cam.H, X = (u) => -px + (u - cam.L) * s;
     g.globalCompositeOperation = "source-over";
-    g.fillStyle = `rgba(6,7,24,${o.base ?? .34})`; g.fillRect(0, 0, vw, H);
+    g.fillStyle = `rgba(6,7,24,${Math.max(0, (o.base ?? .34) - DAY.shade)})`; g.fillRect(0, 0, vw, H);
     // 左右の端（扉のあたり）ほど暗く、本棚に近づくにつれて明るくする
     const ends = o.ends ?? .45, lg = g.createLinearGradient(X(P.L), 0, X(P.R), 0), fa = Math.min(.45, (P.pillars[1] + 1000 - P.L) / P.W), fb = Math.max(.55, 1 - (P.R - P.pillars[P.pillars.length - 2] + 1000) / P.W);
     lg.addColorStop(0, `rgba(3,4,15,${ends})`); lg.addColorStop(fa, "rgba(3,4,15,0)"); lg.addColorStop(fb, "rgba(3,4,15,0)"); lg.addColorStop(1, `rgba(3,4,15,${ends})`);
@@ -2184,7 +2460,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   const RAYCACHE = { cv: null, key: "" };
   function drawRays(g, t) {
     const L = MOON.level; if (L < .01) return;
-    const m = layerMap(), s = cam.s, vw = cam.vw, H = cam.H, k = 2;
+    const m = layerMap(), s = cam.s, vw = cam.vw, H = cam.H, k = 3;
     RAYS.forEach((r) => { r._pts = [m.back(r.u - 24, r.v), m.back(r.u + 24, r.v), m.mid(r.f + 90, 1000), m.mid(r.f - 90, 1000)]; });
     const key = `${Math.round(cam.px || 0)},${s.toFixed(4)},${Math.round(L * 50)},${vw},${H}`;
     const cv = RAYCACHE.cv || (RAYCACHE.cv = document.createElement("canvas"));
@@ -2196,7 +2472,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
         const [a, b, c, e] = r._pts;
         if (Math.max(a[0], b[0], c[0], e[0]) < 0 || Math.min(a[0], b[0], c[0], e[0]) > vw) return;
         const lg = o.createLinearGradient(0, a[1], 0, c[1]); lg.addColorStop(0, r.c + "00"); lg.addColorStop(.15, r.c + "55"); lg.addColorStop(.7, r.c + "22"); lg.addColorStop(1, r.c + "0a");
-        o.globalAlpha = L * .7; o.fillStyle = lg; o.beginPath(); o.moveTo(...a); o.lineTo(...b); o.lineTo(...c); o.lineTo(...e); o.closePath(); o.fill();
+        o.globalAlpha = L * .42; o.fillStyle = lg; o.beginPath(); o.moveTo(...a); o.lineTo(...b); o.lineTo(...c); o.lineTo(...e); o.closePath(); o.fill();
         const pc = m.mid(r.f, 950); o.globalAlpha = L * .6; o.save(); o.translate(pc[0], pc[1]); o.scale(110 * s, 26 * s); o.drawImage(sprite(r.c, "orb"), -1, -1, 2, 2); o.restore();
       });
     }
@@ -2476,6 +2752,20 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     $("moveNote").textContent = { full: "呼吸やゆれ、まわりを見る動きをぜんぶ見せます。", lite: "ゆれを小さく、ゆっくりにします。", off: "トルサの動きを止めます（表情とセリフは変わります）。" }[level];
   }
   applyTorsaMove(SET.tmove);
+  function showDaySet() {
+    const on = SET.daylight !== false; document.querySelectorAll(".seg button[data-day]").forEach((b) => b.setAttribute("aria-checked", String((b.dataset.day === "time") === on)));
+    $("dayNote").textContent = on ? "朝・夕方・夜で、窓と空の色が変わります。" : "いつ来ても、夜の図書館のままです。";
+  }
+  showDaySet();
+  // トルサの立ち位置：stay＝いつもの場所／edge＝ずっとはじっこ／auto＝本や扉をよける（よけるのは js/hall-ui.js）
+  function showTorsaPos() {
+    const v = ["edge", "auto"].includes(SET.torsaPos) ? SET.torsaPos : "stay"; document.body.dataset.torsaPos = v;
+    document.querySelectorAll(".seg button[data-tpos]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.tpos === v)));
+    $("tposNote").textContent = { stay: "トルサは、いつも同じ場所に立っています。", edge: "トルサは、ずっと画面のはしに寄っています。本や扉が見やすくなります。", auto: "うしろに本や扉があるときだけ、少しよけます。" }[v];
+  }
+  showTorsaPos();
+  document.querySelectorAll(".seg button[data-tpos]").forEach((b) => b.addEventListener("click", () => { SET.torsaPos = b.dataset.tpos; showTorsaPos(); saveSet(); }));
+  document.querySelectorAll(".seg button[data-day]").forEach((b) => b.addEventListener("click", () => { SET.daylight = b.dataset.day === "time"; showDaySet(); saveSet(); if (WORLD.plan) applyDaylight(); }));
   document.querySelectorAll(".seg button[data-tmove]").forEach((b) => b.addEventListener("click", () => { applyTorsaMove(b.dataset.tmove); saveSet(); }));
 
   function openSettings(open) {
@@ -2521,8 +2811,8 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   }
   ["pointerdown", "keydown"].forEach((ev) => addEventListener(ev, resetIdle));
   // 絵の上の右クリック・長押しメニューと、絵のドラッグを止める（文字の上ではそのまま）
-  const onArt = (t) => t instanceof Element && !!t.closest("img, svg, canvas, #hall, .room-stage, .torsa, #bigCover, .rb-cover") && !t.closest(".panel, #reader, input, textarea, .line, #line, .bubble");
-  addEventListener("contextmenu", (e) => { if (onArt(e.target)) e.preventDefault(); });
+  const onArt = (t) => t instanceof Element && (!!t.closest("img, svg, canvas, picture, .ill, .rb-cover, #bigCover") || (!!t.closest("#hall, .room-stage, .torsa") && !t.closest(".panel, #reader, input, textarea, .line, #line, .bubble")));
+  addEventListener("contextmenu", (e) => { if (onArt(e.target)) e.preventDefault(); }, true);
   addEventListener("dragstart", (e) => { if (onArt(e.target)) e.preventDefault(); });
   $("torsaBtn").addEventListener("click", () => { if (DATA) { like("torsaTalk"); torsa("talk"); } });
 
@@ -2653,7 +2943,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   let COVER_PARTS = null;
   try { if (window.TorsaCoverParts) COVER_PARTS = window.TorsaCoverParts({ get emblemSVG() { return emblemSVG; }, get titleSVG() { return titleSVG; }, fitSize, mix, star4: (...a) => star4(...a), f1, esc, rng }); } catch (e) { console.warn("表紙の部品（js/cover-parts.js）を使えませんでした", e); }
   function emblemSVG(kind, cx, cy, R, col, hi) {
-    const st = `fill="${col}" stroke="${hi}" stroke-width="${f1(R * .05)}" stroke-linejoin="round"`;
+    const st = `fill="${col}"`;
     switch (kind) {
       case "none": return "";
       case "moon": {
@@ -2675,7 +2965,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       case "drop": return `<path d="M${cx} ${cy - R}C${cx + R * .2} ${cy - R * .55} ${cx + R * .75} ${cy - R * .05} ${cx + R * .75} ${cy + R * .35}A${R * .75} ${R * .65} 0 0 1 ${cx - R * .75} ${cy + R * .35}C${cx - R * .75} ${cy - R * .05} ${cx - R * .2} ${cy - R * .55} ${cx} ${cy - R}Z" ${st}/><path d="M${cx - R * .42} ${cy + R * .3}Q${cx - R * .4} ${cy - R * .1} ${cx - R * .12} ${cy - R * .4}" stroke="${hi}" stroke-width="${f1(R * .1)}" fill="none" stroke-linecap="round"/>`;
       case "bell": return `<path d="M${cx} ${cy - R}C${cx + R * .55} ${cy - R} ${cx + R * .6} ${cy - R * .3} ${cx + R * .65} ${cy + R * .2}C${cx + R * .7} ${cy + R * .55} ${cx + R * .95} ${cy + R * .6} ${cx + R * .95} ${cy + R * .72}H${cx - R * .95}C${cx - R * .95} ${cy + R * .6} ${cx - R * .7} ${cy + R * .55} ${cx - R * .65} ${cy + R * .2}C${cx - R * .6} ${cy - R * .3} ${cx - R * .55} ${cy - R} ${cx} ${cy - R}Z" ${st}/><circle cx="${cx}" cy="${cy + R * .86}" r="${R * .17}" fill="${hi}"/><circle cx="${cx}" cy="${cy - R}" r="${R * .12}" fill="${hi}"/><path d="M${cx - R * .3} ${cy - R * .55}Q${cx - R * .45} ${cy} ${cx - R * .42} ${cy + R * .45}" stroke="${hi}" stroke-width="${f1(R * .08)}" fill="none" stroke-linecap="round" opacity=".8"/>`;
       case "hourglass": return `<rect x="${cx - R * .75}" y="${cy - R}" width="${R * 1.5}" height="${R * .18}" rx="${R * .05}" ${st}/><rect x="${cx - R * .75}" y="${cy + R * .82}" width="${R * 1.5}" height="${R * .18}" rx="${R * .05}" ${st}/><path d="M${cx - R * .55} ${cy - R * .82}H${cx + R * .55}C${cx + R * .55} ${cy - R * .3} ${cx + R * .1} ${cy - R * .1} ${cx + R * .1} ${cy}C${cx + R * .1} ${cy + R * .1} ${cx + R * .55} ${cy + R * .3} ${cx + R * .55} ${cy + R * .82}H${cx - R * .55}C${cx - R * .55} ${cy + R * .3} ${cx - R * .1} ${cy + R * .1} ${cx - R * .1} ${cy}C${cx - R * .1} ${cy - R * .1} ${cx - R * .55} ${cy - R * .3} ${cx - R * .55} ${cy - R * .82}Z" fill="none" stroke="${col}" stroke-width="${f1(R * .1)}"/><path d="M${cx - R * .35} ${cy - R * .55}H${cx + R * .35}L${cx} ${cy - R * .05}Z M${cx} ${cy + R * .35}L${cx + R * .45} ${cy + R * .78}H${cx - R * .45}Z" fill="${hi}"/>`;
-      case "sword": return `<path d="M${cx} ${cy - R}L${cx + R * .14} ${cy - R * .78}V${cy + R * .3}H${cx - R * .14}V${cy - R * .78}Z" ${st}/><path d="M${cx - R * .55} ${cy + R * .3}H${cx + R * .55}" stroke="${col}" stroke-width="${f1(R * .16)}" stroke-linecap="round"/><path d="M${cx} ${cy + R * .38}V${cy + R * .82}" stroke="${col}" stroke-width="${f1(R * .14)}"/><circle cx="${cx}" cy="${cy + R * .92}" r="${f1(R * .12)}" fill="${hi}"/><path d="M${cx} ${cy - R * .7}V${cy + R * .2}" stroke="${hi}" stroke-width="${f1(R * .04)}" opacity=".8"/>`;
+      case "sword": return `<path d="M${cx} ${cy - R}L${cx + R * .14} ${cy - R * .78}V${cy + R * .3}H${cx - R * .14}V${cy - R * .78}Z" ${st}/><rect x="${f1(cx - R * .58)}" y="${f1(cy + R * .22)}" width="${f1(R * 1.16)}" height="${f1(R * .17)}" rx="${f1(R * .08)}" ${st}/><rect x="${f1(cx - R * .08)}" y="${f1(cy + R * .39)}" width="${f1(R * .16)}" height="${f1(R * .46)}" ${st}/><circle cx="${cx}" cy="${cy + R * .92}" r="${f1(R * .12)}" fill="${hi}"/><path d="M${cx} ${cy - R * .7}V${cy + R * .2}" stroke="${hi}" stroke-width="${f1(R * .04)}" opacity=".8"/>`;
       case "snowflake": { let p = ""; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, ex = cx + Math.cos(a) * R, ey = cy + Math.sin(a) * R, mx = cx + Math.cos(a) * R * .55, my = cy + Math.sin(a) * R * .55; p += `M${cx} ${cy}L${f1(ex)} ${f1(ey)}M${f1(mx)} ${f1(my)}L${f1(mx + Math.cos(a + .7) * R * .3)} ${f1(my + Math.sin(a + .7) * R * .3)}M${f1(mx)} ${f1(my)}L${f1(mx + Math.cos(a - .7) * R * .3)} ${f1(my + Math.sin(a - .7) * R * .3)}`; } return `<path d="${p}" stroke="${col}" stroke-width="${f1(R * .12)}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="${f1(R * .16)}" fill="${hi}"/>`; }
       case "anchor": return `<circle cx="${cx}" cy="${cy - R * .72}" r="${f1(R * .18)}" fill="none" stroke="${col}" stroke-width="${f1(R * .1)}"/><path d="M${cx} ${cy - R * .54}V${cy + R * .9}M${cx - R * .42} ${cy - R * .3}H${cx + R * .42}M${cx - R * .8} ${cy + R * .2}C${cx - R * .7} ${cy + R * .8} ${cx - R * .3} ${cy + R * .92} ${cx} ${cy + R * .9}C${cx + R * .3} ${cy + R * .92} ${cx + R * .7} ${cy + R * .8} ${cx + R * .8} ${cy + R * .2}" fill="none" stroke="${col}" stroke-width="${f1(R * .14)}" stroke-linecap="round"/><path d="M${cx - R * .9} ${cy + R * .32}L${cx - R * .8} ${cy + R * .1}L${cx - R * .62} ${cy + R * .3}ZM${cx + R * .9} ${cy + R * .32}L${cx + R * .8} ${cy + R * .1}L${cx + R * .62} ${cy + R * .3}Z" fill="${col}"/>`;
       case "butterfly": return `<path d="M${cx} ${cy}C${cx - R * .3} ${cy - R} ${cx - R * 1.05} ${cy - R * .95} ${cx - R * .95} ${cy - R * .3}C${cx - R * .9} ${cy} ${cx - R * .4} ${cy + R * .05} ${cx} ${cy}ZM${cx} ${cy}C${cx + R * .3} ${cy - R} ${cx + R * 1.05} ${cy - R * .95} ${cx + R * .95} ${cy - R * .3}C${cx + R * .9} ${cy} ${cx + R * .4} ${cy + R * .05} ${cx} ${cy}ZM${cx} ${cy}C${cx - R * .2} ${cy + R * .3} ${cx - R * .75} ${cy + R * .85} ${cx - R * .55} ${cy + R * .45}C${cx - R * .4} ${cy + R * .15} ${cx - R * .15} ${cy + R * .1} ${cx} ${cy}ZM${cx} ${cy}C${cx + R * .2} ${cy + R * .3} ${cx + R * .75} ${cy + R * .85} ${cx + R * .55} ${cy + R * .45}C${cx + R * .4} ${cy + R * .15} ${cx + R * .15} ${cy + R * .1} ${cx} ${cy}Z" ${st}/><path d="M${cx} ${cy - R * .35}V${cy + R * .5}M${cx} ${cy - R * .35}l${-R * .2} ${-R * .3}M${cx} ${cy - R * .35}l${R * .2} ${-R * .3}" stroke="${hi}" stroke-width="${f1(R * .07)}" stroke-linecap="round"/><circle cx="${cx - R * .6}" cy="${cy - R * .45}" r="${f1(R * .12)}" fill="${hi}"/><circle cx="${cx + R * .6}" cy="${cy - R * .45}" r="${f1(R * .12)}" fill="${hi}"/>`;
@@ -2686,8 +2976,14 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   function titleSVG(text, x, y, size, col, vertical, extra = "") {
     const font = `font-family="Kaisei Decol, 'Hiragino Mincho ProN', serif" font-weight="700"`;
     if (!vertical) return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${font} fill="${col}" ${extra}>${esc(text)}</text>`;
-    const chars = Array.from(text);
-    return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" ${font} fill="${col}" ${extra}>${chars.map((ch, i) => `<tspan x="${x}" dy="${i ? size * 1.12 : 0}">${esc(ch)}</tspan>`).join("")}</text>`;
+    // 縦書き：「ー」やかっこは寝かせ、「、」「。」は右上へ、小さい「っ」「ょ」は少し右上へ寄せる（ふつうの本の縦組みと同じ）
+    return `<g text-anchor="middle" font-size="${f1(size)}" ${font} fill="${col}" ${extra}>${Array.from(text).map((ch, i) => {
+      let X = x, Y = y + i * size * 1.12, turn = "";
+      if (/[ー―—‐\-~〜～…‥=＝:：|()（）「」『』【】〈〉《》\[\]［］<>＜＞]/.test(ch)) turn = ` transform="rotate(90 ${f1(X)} ${f1(Y - size * .36)})"`;
+      else if (/[、。，．]/.test(ch)) { X += size * .58; Y -= size * .58; }
+      else if (/[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]/.test(ch)) { X += size * .09; Y -= size * .09; }
+      return `<text x="${f1(X)}" y="${f1(Y)}"${turn}>${esc(ch)}</text>`;
+    }).join("")}</g>`;
   }
   function coverHTML(book) {
     const c = book.cover || {};
@@ -2701,7 +2997,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       <linearGradient id="${id}b" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".08" stop-color="#000" stop-opacity=".1"/><stop offset=".1" stop-color="#fff" stop-opacity=".12"/><stop offset=".4" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
       <radialGradient id="${id}l" cx=".55" cy="-.05" r="1.05"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient>
       <linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".35" stop-color="${acc}"/><stop offset=".7" stop-color="${acc}"/><stop offset="1" stop-color="#5a4426"/></linearGradient></defs>`;
-    let g = `<rect width="300" height="400" rx="6" fill="${base}"/>`;
+    let g = `<rect width="300" height="400" rx="6" fill="url(#${id}bg)"/>`;
     const metal = `url(#${id}m)`, hi = "#fff8e2";
     const corner = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="M0 0H58Q40 10 34 34Q10 40 0 58Z" fill="${metal}" stroke="#4a3620" stroke-width="1.5"/><circle cx="14" cy="14" r="4" fill="${hi}" opacity=".85"/></g>`;
     switch (tpl) {
@@ -2912,6 +3208,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
         }
         if (sub) g += titleSVG(sub, 162, vert ? 330 : 318, 12, ink, false, `opacity=".85" letter-spacing="3"`);
     }
+    // 飾りの色は箔のグラデーションに、金具などのふちの線はなくす（部品の表紙 js/cover-parts.js と同じ描き方）
+    d = d.replace("</defs>", `<linearGradient id="${id}bg" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${mix(base, "#fff", .16)}"/><stop offset=".42" stop-color="${base}"/><stop offset="1" stop-color="${mix(base, "#04040e", .38)}"/></linearGradient><linearGradient id="${id}au" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="400"><stop offset="0" stop-color="${mix(acc, "#fff", .3)}"/><stop offset=".18" stop-color="${acc}"/><stop offset=".38" stop-color="${mix(acc, "#fff", .5)}"/><stop offset=".58" stop-color="${mix(acc, "#2a1406", .2)}"/><stop offset=".8" stop-color="${mix(acc, "#fff", .3)}"/><stop offset="1" stop-color="${mix(acc, "#2a1406", .25)}"/></linearGradient></defs>`);
+    g = g.split(`"${acc}"`).join(`"url(#${id}au)"`).replace(/ stroke="#(4a3620|3a2a14)"( stroke-width="[\d.]+")?/g, "");
     g += `<rect width="300" height="400" rx="6" fill="url(#${id}b)"/><rect width="300" height="400" rx="6" fill="url(#${id}l)"/><path d="M26 0V400" stroke="#000" stroke-opacity=".35" stroke-width="2"/><path d="M29 0V400" stroke="#fff" stroke-opacity=".12" stroke-width="1.5"/>`;
     return `<svg viewBox="0 0 300 400" role="img" aria-label="${esc(book.title)}の表紙">${d}${g}</svg>`;
   }
@@ -2926,6 +3225,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     ["ribbon", "リボン", "#e9d6dc", "#c0485e"], ["forest", "夜の森", "#24406a", "#f0e2a8"], ["deco", "アール・デコ", "#1d2a2a", "#d6b062"]
   ];
   const COVER_EMBLEMS = ["star", "moon", "leaf", "key", "eye", "heart", "feather", "flame", "sun", "crown", "flower", "drop", "bell", "hourglass", "sword", "snowflake", "anchor", "butterfly"];
+  // 本の見た目（js/book-look.js）。読めなければ、これまでの見た目のまま動く
+  let LOOK = null;
+  try { if (window.TorsaBookLook) LOOK = window.TorsaBookLook({ $, esc, f1, mix, star4: (...a) => star4(...a), titleSVG, emblemSVG, coverHTML, reduced, KEY, sfx: (n) => SFX.play(n), readable: COVER_PARTS && COVER_PARTS.readable, work: (b) => workOf(b), place: (b) => placeName(roomOf(b)), books: () => DATA.books.books, onEnd: () => { if (!pendingImgs) readToEnd = true; } }); } catch (e) { console.warn("本の見た目（js/book-look.js）を使えませんでした", e); }
   function showCoverGallery() {
     const wrap = document.createElement("div");
     wrap.className = "cover-gallery";
@@ -3072,6 +3374,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     currentBook = book; cam.dir = 0;
     $("speaker").textContent = book.title;
     $("bigCover").innerHTML = coverHTML(book);
+    if (LOOK) LOOK.hold(book);
     $("actions").innerHTML = "";
     $("talk").hidden = false;
     queue = lines.slice();
@@ -3089,7 +3392,15 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   }
   function openBook(book, source) {
     const L = book.lines, m = bookMem(book.id);
-    const read = { label: "読む", primary: true, run: () => { closeTalk(); openReader(book); } };
+    // 本文は、手に取ったときに先に読みはじめる。「読む」を押したときにまだなら、届くまで待ってから開く
+    const w0 = workOf(book); loadText(w0).catch(() => {});
+    const read = { label: "読む", primary: true, run: (e) => {
+      const btn = e && e.currentTarget; if (btn && btn.disabled) return;
+      const go = () => { if (currentBook !== book || $("talk").hidden) return; if (LOOK) LOOK.open(() => { closeTalk(); openReader(book); }); else { closeTalk(); openReader(book); } };
+      if (!w0 || w0.paragraphs) return go();
+      const tm = setTimeout(() => { if (btn) btn.textContent = "ページをひらいています…"; }, 250); if (btn) btn.disabled = true;
+      loadText(w0).then(go, () => {}).finally(() => { clearTimeout(tm); if (btn) { btn.disabled = false; btn.textContent = w0.paragraphs ? "読む" : "読みこめませんでした。もう一度"; } });
+    } };
     const back = { label: source === "catalog" ? "目録に戻る" : "棚に戻す", run: () => { closeTalk(); if (source === "catalog") openCatalog(); } };
     let lines, actions = [read, back];
     if (source === "catalog") lines = [L.catalog || { emote: "normal", text: "……" }];
@@ -3157,7 +3468,9 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   // 浮かべる本の位置（books.json の float：x・y は表紙のまん中、w は幅。高さは表紙の形 3:4 から決める）
   function floatSpots(books) {
     const spots = {};
-    books.forEach((b) => { const f = b.float; if (!f) return; const w = f.w || 56, h = w * 4 / 3; spots[b.id] = { x: (f.x ?? 1530) - w / 2, y: (f.y ?? 330) - h / 2, w, h, float: true, rot: f.rot || 0 }; });
+    books.forEach((b) => { let f = b.float; if (!f) return;
+      if (innerWidth / innerHeight < .62) f = { ...f, x: 1866, y: 440, w: (f.w || 56) * 1.25, ...(f.narrow || {}) }; // せまい画面では月のふところに（books.json の float に narrow: { x, y, w } を書くと、その位置）
+      const w = f.w || 56, h = w * 4 / 3; spots[b.id] = { x: (f.x ?? 1530) - w / 2, y: (f.y ?? 330) - h / 2, w, h, float: true, rot: f.rot || 0 }; });
     return spots;
   }
   function placeBooks(spots) {
@@ -3193,8 +3506,10 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       el.setAttribute("aria-label", `${b.title}を手に取る`);
       el.addEventListener("click", () => { burstAt(el, 26, 1.6); SFX.play("pickup"); openBook(b, "shelf"); });
       el.addEventListener("pointerenter", () => { burstAt(el, 8, .6); SFX.play("hover"); });
-      el.innerHTML = '<span class="shine"></span>';
-      if (sp.slot) { const bk = document.createElement("span"); bk.className = "slot-back"; bk.style.cssText = `left:${((sp.x - 5 - X0) / W) * 100}%;top:${(sp.y - 4) / 10}%;width:${((sp.w + 10) / W) * 100}%;height:${(sp.h + 4) / 10}%`; mid.appendChild(bk); }
+      const spine = LOOK && LOOK.spine(b);
+      if (spine) el.classList.add("has-spine");
+      el.innerHTML = (spine || "") + '<span class="shine"></span>';
+      if (sp.slot) { const bk = document.createElement("span"); bk.className = "slot-back"; bk.style.cssText = `left:${((sp.x - (LOOK ? 2.5 : 5) - X0) / W) * 100}%;top:${(sp.y - 4) / 10}%;width:${((sp.w + (LOOK ? 5 : 10)) / W) * 100}%;height:${(sp.h + 4) / 10}%`; mid.appendChild(bk); }
       const halo = document.createElement("span"); halo.className = "live-halo" + (b.type === "jumper" ? " restless" : ""); halo.style.cssText = el.style.cssText; mid.appendChild(halo);
       mid.appendChild(el);
       b._x = sp.x + sp.w / 2;
@@ -3233,7 +3548,7 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   /* ---------- 読書画面 ---------- */
   const sizes = [["size-s", "小"], ["size-m", "中"], ["size-l", "大"]];
   let sizeIdx = 1; try { const v = localStorage.getItem(KEY + "-size"); if (v !== null && sizes[+v]) sizeIdx = +v; } catch (e) {}
-  const applySize = () => { $("rBody").className = "r-body " + sizes[sizeIdx][0]; $("sizeBtn").textContent = "文字 " + sizes[sizeIdx][1]; };
+  const applySize = () => { $("rBody").className = "r-body " + sizes[sizeIdx][0]; if (LOOK) LOOK.relayout(sizeIdx); $("sizeBtn").textContent = "文字 " + sizes[sizeIdx][1]; };
   $("sizeBtn").addEventListener("click", () => { sizeIdx = (sizeIdx + 1) % 3; applySize(); try { localStorage.setItem(KEY + "-size", sizeIdx); } catch (e) {} });
   applySize();
   let readingBook = null, readToEnd = false, pendingImgs = 0;
@@ -3248,14 +3563,14 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
       return `<figure class="ill"><img src="${esc(m[1])}" alt="${esc(cap || "挿絵")}" decoding="async">${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`;
     }
     if (/^[ー―─━=＝\-~〜]{8,}$/.test(p)) return `<p class="sep" aria-hidden="true">${esc(p)}</p>`; // 区切り線
-    return `<p>${esc(p)}</p>`;
+    return LOOK ? LOOK.para(p, readingBook) : `<p>${esc(p)}</p>`;
   }
   function openReader(book) {
     readToEnd = false;
     like("read", book.id);
     SFX.play("page");
     const w = DATA.works.works.find((x) => x.id === book.workId); readingBook = book;
-    $("rWhere").textContent = `${book.title} ／ ${w ? w.title : "（作品が見つかりません）"}`;
+    $("rWhere").textContent = !w ? `${book.title} ／ （作品が見つかりません）` : LOOK ? LOOK.where(book, w) : `${book.title} ／ ${w.title}`;
     $("rArticle").innerHTML = w
       ? `<h2>${esc(w.title)}</h2><p class="meta">${esc(w.author || "")}${w.genre ? "　・　" + esc(w.genre) : ""}</p>` + w.paragraphs.map(paraHTML).join("") + '<p class="fin">おしまい</p>'
       : `<p>works.json に「${esc(book.workId)}」が見つかりませんでした。</p>`;
@@ -3264,17 +3579,17 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     $("rArticle").querySelectorAll("figure.ill img").forEach((im) => {
       if (im.complete && im.naturalWidth) return;
       pendingImgs++;
-      const done = () => { pendingImgs = Math.max(0, pendingImgs - 1); updateProgress(); };
+      const done = () => { pendingImgs = Math.max(0, pendingImgs - 1); updateProgress(); if (LOOK) LOOK.relayout(); };
       im.addEventListener("load", done, { once: true });
       im.addEventListener("error", () => { const s = document.createElement("span"); s.className = "ill-miss"; s.textContent = "（挿絵を読みこめませんでした）"; im.replaceWith(s); done(); }, { once: true });
     });
-    $("reader").hidden = false; $("rBody").scrollTop = 0; updateProgress(); $("closeReader").focus({ preventScroll: true });
+    $("reader").hidden = false; $("rBody").scrollTop = 0; if (LOOK && w) LOOK.read(book, w); updateProgress(); $("closeReader").focus({ preventScroll: true });
   }
   // 最後（「おしまい」のあたり）までスクロールしたら「読みおわった」にする（短くてスクロールしない本は、ひらいただけで読みおわり）
-  function updateProgress() { const b = $("rBody"), max = b.scrollHeight - b.clientHeight; $("progress").style.width = (max > 0 ? (b.scrollTop / max) * 100 : 100) + "%"; if (!pendingImgs && (max <= 0 || b.scrollTop >= max - 40)) readToEnd = true; }
+  function updateProgress() { if (LOOK && LOOK.paging()) return; const b = $("rBody"), max = b.scrollHeight - b.clientHeight; $("progress").style.width = (max > 0 ? (b.scrollTop / max) * 100 : 100) + "%"; if (!pendingImgs && (max <= 0 || b.scrollTop >= max - 40)) readToEnd = true; }
   $("rBody").addEventListener("scroll", updateProgress, { passive: true });
   $("closeReader").addEventListener("click", () => {
-    $("reader").hidden = true; const b = readingBook; if (!b) return;
+    $("reader").hidden = true; if (LOOK) LOOK.close(); const b = readingBook; if (!b) return;
     bookMem(b.id).read++; save();
     if (readToEnd) like("readEnd", b.id); // 最後まで読むと、好感度がいちばんふえる
     if (EVENTS && EVENTS.onRead && !ROOM.cur) EVENTS.onRead(HALL_ID); // 「○冊読んだら」のイベント（trigger の readBooks）を数えなおす
@@ -3289,6 +3604,14 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
   const PLACE_NAMES = { main: "本館", east: "東の書館", west: "西の書館", annex: "図書館の間", forbidden: "禁書庫" };
   const placeName = (p) => ((DATA && DATA.rooms && DATA.rooms.rooms[p]) ? DATA.rooms.rooms[p].name : (DATA && DATA.library.halls && DATA.library.halls[p] && DATA.library.halls[p].name)) || PLACE_NAMES[p] || p;
   const workOf = (b) => DATA.works.works.find((x) => x.id === b.workId);
+  // 作品の本文：works.json の text に書いたファイル（data/works/○○.json）から、読むときに読みこむ。works.json に paragraphs ごと書いた作品はそのまま使う
+  const TEXTS = new Map();
+  function loadText(w) {
+    if (!w || w.paragraphs) return Promise.resolve(w);
+    if (!/^data\/works\/[\w\-]+\.json$/.test(w.text || "")) { w.paragraphs = ["（本文がありません）"]; return Promise.resolve(w); }
+    if (!TEXTS.has(w.id)) TEXTS.set(w.id, fetch(w.text).then((r) => { if (!r.ok) throw new Error(w.text); return r.json(); }).then((d) => { w.paragraphs = Array.isArray(d.paragraphs) ? d.paragraphs : ["（本文がありません）"]; return w; }).catch((e) => { TEXTS.delete(w.id); console.warn("本文を読めませんでした", e); throw e; }));
+    return TEXTS.get(w.id);
+  }
   // 年齢確認：一度「入る」を選んだら、ブラウザを閉じるまで覚えておく
   let ageOkMem = false;
   function ageOK() { if (ageOkMem) return true; try { return sessionStorage.getItem(KEY + "-age") === "1"; } catch (e) { return false; } }
@@ -3334,7 +3657,8 @@ body.fx-off .magic-circle svg, body.fx-off .float-y, body.fx-off .hover-float, b
     list.forEach((b) => {
       const w = workOf(b), p = roomOf(b), no = DATA.books.books.indexOf(b) + 1;
       const li = document.createElement("li");
-      li.innerHTML = `<span class="thumb">${coverHTML(b)}</span><span style="min-width:0"><span class="no">No.${String(no).padStart(3, "0")}</span><br><span class="t">${hl(w ? w.title : b.workId, CAT.q)}</span><br><span class="m">${hl(b.title, CAT.q)}${w && w.author ? "　・　" + hl(w.author, CAT.q) : ""}</span><br><span class="tags"><span class="tag place-${gatedPlace(p) ? "forbidden" : p}">${esc(placeName(p))}</span>${w && w.genre ? `<span class="tag">${hl(w.genre, CAT.q)}</span>` : ""}</span></span>`;
+if (LOOK) li.innerHTML = LOOK.card(b, w, no, { hl: (t) => hl(t, CAT.q), place: placeName(p), placeCls: gatedPlace(p) ? "forbidden" : p, read: (mem.books[b.id] || {}).read || 0 });
+      else li.innerHTML = `<span class="thumb">${coverHTML(b)}</span><span style="min-width:0"><span class="no">No.${String(no).padStart(3, "0")}</span><br><span class="t">${hl(w ? w.title : b.workId, CAT.q)}</span><br><span class="m">${hl(b.title, CAT.q)}${w && w.author ? "　・　" + hl(w.author, CAT.q) : ""}</span><br><span class="tags"><span class="tag place-${gatedPlace(p) ? "forbidden" : p}">${esc(placeName(p))}</span>${w && w.genre ? `<span class="tag">${hl(w.genre, CAT.q)}</span>` : ""}</span></span>`;
       const btn = document.createElement("button"); btn.className = "btn small primary"; btn.textContent = "読む";
       btn.setAttribute("aria-label", `${w ? w.title : b.title}を読む`);
       btn.addEventListener("click", () => { closeCatalog(true); openBook(b, "catalog"); });
@@ -3361,13 +3685,18 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     if (opts && opts.place) { CAT.place = opts.place; CAT.cat = "all"; }
     $("catSearch").value = CAT.q; renderCatalog();
     resetArmed = false; $("resetBtn").textContent = "来館記録をリセット";
+    const where = inRoom() ? "部屋へもどる" : "図書館へもどる"; $("catBack").lastChild.data = where; $("catClose").textContent = where;
+    try { if (!(history.state && history.state.torsaCat)) history.pushState({ torsaCat: 1 }, ""); } catch (e) {}
     cam.dir = 0; $("catalog").hidden = false; $("catalog").querySelector(".panel").scrollTop = 0;
-    (matchMedia("(pointer: fine)").matches ? $("catSearch") : $("catClose")).focus({ preventScroll: true });
+    (matchMedia("(pointer: fine)").matches ? $("catSearch") : $("catBack")).focus({ preventScroll: true });
   }
   let catReturn = null;
-  function closeCatalog(silent) { $("catalog").hidden = true; if (!silent) { const r = catReturn && document.contains(catReturn) && !catReturn.closest("[hidden]") ? catReturn : $("catalogBtn"); r.focus({ preventScroll: true }); } }
-  $("catalogBtn").addEventListener("click", () => { catReturn = $("paletteBtn"); openCatalog(); if (!inRoom()) torsa("catalog"); });
+  // スマホの「戻る」でも目録が閉じるように、ひらくときに履歴を1つ足す
+  addEventListener("popstate", () => { if (!$("catalog").hidden && !(history.state && history.state.torsaCat)) closeCatalog(); });
+  function closeCatalog(silent) { $("catalog").hidden = true; try { if (history.state && history.state.torsaCat) history.back(); } catch (e) {} if (!silent) { const r = catReturn && document.contains(catReturn) && !catReturn.closest("[hidden]") ? catReturn : $("catalogBtn"); r.focus({ preventScroll: true }); } }
+  $("catalogBtn").addEventListener("click", () => { catReturn = $("catalogBtn"); openCatalog(); if (!inRoom()) torsa("catalog"); });
   $("catClose").addEventListener("click", () => closeCatalog());
+  $("catBack").addEventListener("click", () => closeCatalog());
   $("catalog").addEventListener("click", (e) => { if (e.target === $("catalog")) closeCatalog(); });
   $("resetBtn").addEventListener("click", () => {
     if (!resetArmed) { resetArmed = true; $("resetBtn").textContent = "本当にリセットする"; return; }
@@ -3390,34 +3719,11 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
   const partFile = (name) => (PART_THEME && (PART_THEME.recolored || []).includes(name) ? `${PART_THEME.dir}/${name}${PART_EXT(name)}` : `assets/parts/${name}${PART_EXT(name)}`);
   const part = (name, x, y, w, extra = "", cls = "") => `<img class="part ${cls}" src="${partFile(name)}" alt="" style="${at(x, y, w)}${extra}">`;
   const flipX = "transform:scaleX(-1);";
-  // 鎖：(x1,y1)→(x2,y2) に輪をつなげる
-  function chainPath(x1, y1, x2, y2, link, col, sag = 0) {
-    const len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(len / link)); let s = "";
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * sag;
-      const t2 = Math.min(1, (i + .5) / n), dx = (x1 + (x2 - x1) * t2) - x, dy = (y1 + (y2 - y1) * t2 + Math.sin(t2 * Math.PI) * sag) - y;
-      const a = Math.atan2(dy, dx) * 180 / Math.PI;
-      s += i % 2 ? `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(link * .62)}" ry="${f1(link * .14)}" transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})" fill="none" stroke="${col}" stroke-width="${f1(link * .16)}"/>`
-        : `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(link * .62)}" ry="${f1(link * .34)}" transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})" fill="none" stroke="${col}" stroke-width="${f1(link * .16)}"/>`;
-    }
-    return s;
-  }
   function motesHTML(n) { let s = '<div class="room-motes" aria-hidden="true">'; for (let i = 0; i < n; i++) s += `<i style="left:${(Math.random() * 100).toFixed(1)}%;top:${(35 + Math.random() * 60).toFixed(1)}%;animation-duration:${(10 + Math.random() * 10).toFixed(1)}s;animation-delay:${(-Math.random() * 20).toFixed(1)}s"></i>`; return s + "</div>"; }
-  const pedestalSVG = () => `<svg viewBox="0 0 110 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pdS" x1="0" x2="1"><stop offset="0" stop-color="#1d1622"/><stop offset=".45" stop-color="#3a2e3e"/><stop offset="1" stop-color="#151018"/></linearGradient></defs><rect x="8" y="0" width="94" height="16" rx="2" fill="#4a3a4e"/><rect x="22" y="16" width="66" height="112" fill="url(#pdS)"/><path d="M30 40h50M30 70h50M30 100h50" stroke="#000" stroke-opacity=".35"/><rect x="2" y="128" width="106" height="22" rx="2" fill="#2a2030"/><path d="M40 16v112" stroke="#b0463f" stroke-opacity=".25"/></svg>`;
-  const magicSVG = () => { let s = `<svg viewBox="-100 -100 200 200" aria-hidden="true"><g fill="none" stroke="#e57390" stroke-opacity=".55">`; s += `<circle r="96" stroke-width="1.2"/><circle r="88" stroke-width=".6"/><circle r="56" stroke-width=".8"/>`; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, b = a + Math.PI * 2 / 3 * 2; s += `<line x1="${f1(Math.cos(a) * 88)}" y1="${f1(Math.sin(a) * 88)}" x2="${f1(Math.cos(a + Math.PI * 2 / 3) * 88)}" y2="${f1(Math.sin(a + Math.PI * 2 / 3) * 88)}" stroke-width=".7"/>`; } for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12; s += `<path d="M${f1(Math.cos(a) * 90)} ${f1(Math.sin(a) * 90)}l${f1(Math.cos(a + 1.2) * 4)} ${f1(Math.sin(a + 1.2) * 4)}" stroke-width="1"/>`; } return s + `</g><circle r="40" fill="#e57390" fill-opacity=".08"/></svg>`; };
   function bookBtn(b, cls, style, inner) { return `<button class="room-book ${cls}" data-id="${esc(b.id)}" style="${style}" aria-label="${esc(b.title)}を手に取る">${inner}</button>`; }
   const tagOf = (b) => esc(((workOf(b) || {}).genre) || "本");
-  // 展示台（段ごとに斜めの棚板）
-  function standSVG(tiers) {
-    const W = 240, H = 100 + tiers * 150; let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="stW" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b48359"/><stop offset="1" stop-color="#6c4a33"/></linearGradient></defs>`;
-    s += `<rect x="6" y="40" width="14" height="${H - 40}" fill="#5b3d2b"/><rect x="${W - 20}" y="40" width="14" height="${H - 40}" fill="#5b3d2b"/><rect x="0" y="30" width="${W}" height="14" rx="3" fill="url(#stW)"/>`;
-    for (let i = 0; i < tiers; i++) { const y = H - 18 - i * 150; s += `<path d="M10 ${y - 70} L${W - 10} ${y - 70} L${W - 4} ${y} L4 ${y} Z" fill="#3a271b" opacity=".55"/><rect x="0" y="${y}" width="${W}" height="14" rx="2" fill="url(#stW)"/><rect x="0" y="${y + 12}" width="${W}" height="4" fill="#2e1f17" opacity=".7"/>`; }
-    return s + "</svg>";
-  }
-  // 目録の箱（カード目録の引き出し）
-  const cabinetSVG = () => `<svg viewBox="0 0 140 120" aria-hidden="true"><defs><linearGradient id="cbW" x1="0" x2="1"><stop offset="0" stop-color="#6c4a33"/><stop offset=".5" stop-color="#9a6d48"/><stop offset="1" stop-color="#6c4a33"/></linearGradient></defs>
-    <rect x="4" y="6" width="132" height="110" rx="4" fill="url(#cbW)" stroke="#3e2a1d" stroke-width="2"/><rect x="0" y="0" width="140" height="10" rx="3" fill="#b48359"/>
-    ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => { const x = 12 + c * 41, y = 18 + r * 32, open = r === 1 && c === 1; return `<g ${open ? 'class="drawer-open" style="transform-origin:' + (x + 18) + 'px ' + (y + 13) + 'px"' : ""}><rect x="${x}" y="${y}" width="36" height="26" rx="2" fill="${open ? "#b48359" : "#7d573c"}" stroke="#3e2a1d" stroke-width="1.5"/>${open ? `<rect x="${x + 4}" y="${y - 9}" width="28" height="12" fill="#f5f0e3" stroke="#c9b48a"/><rect x="${x + 8}" y="${y - 13}" width="22" height="10" fill="#fffaf0" stroke="#c9b48a"/>` : ""}<rect x="${x + 11}" y="${y + 5}" width="14" height="7" fill="#f1e6c8" stroke="#d6b062" stroke-width="1"/><circle cx="${x + 18}" cy="${y + 18}" r="2.6" fill="#e2b65e"/></g>`; }).join("")).join("")}</svg>`;
+  // 図書館の間の絵（assets/parts/annex_*.webp。作るプログラムは tools/scenery/make_annex.py）
+  const annexPic = (name, style = "", cls = "") => `<img src="assets/parts/${name}.webp" alt="" decoding="async" class="${cls}" style="${style}">`;
   // 今日の一冊：日付で決める（同じ日は同じ本）。禁書庫の本は選ばない
   function todaysPick() {
     const pool = DATA.books.books.filter((b) => !gatedPlace(roomOf(b))); if (!pool.length) return null;
@@ -3425,31 +3731,42 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     return pool[Math.floor(rng(seed)() * pool.length)];
   }
 
+  // 図書館の間の棚：本が増えたり日付が変わったりすると、ひとりでに入れかわる
+  //   新着の棚   … books.json のうしろの本・寄贈された日の新しい本から順に（rooms.json の annex.newCount 冊）
+  //   おすすめの棚 … annex.display の本を1日1冊、残りは館の本から毎日ちがう本（annex.recommendCount 冊）
+  function annexShelves() {
+    const cfg = roomCfg("annex"), all = DATA.books.books.filter((b) => !gatedPlace(roomOf(b))), num = (v, d) => Math.max(0, Math.min(8, Number.isFinite(+v) && v != null ? Math.floor(+v) : d));
+    const here = all.filter((b) => b.room === "annex"), fresh = all.slice().reverse().slice(0, num(cfg.newCount, 4));
+    const d = new Date(), day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), n = num(cfg.recommendCount, 4), pk = todaysPick();
+    // display の本は1日1冊ずつ順番に。残りは、よく切った館の本を先頭から毎日 n 冊ずつめくっていく（前の日と同じ本が続かない）
+    const disp = (cfg.display || []).map((id) => all.find((b) => b.id === id)).filter((b) => b && !fresh.includes(b)), liked = disp.length && n ? [disp[day % disp.length]] : [];
+    const R = rng(20261223), deck = all.filter((b) => !fresh.includes(b) && !disp.includes(b) && b.room !== "annex").map((b) => [R(), b]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    const rest = deck.map((_, k) => deck[(day * n + k) % deck.length]).filter((b) => b !== pk);
+    const picks = here.filter((b) => !fresh.includes(b)).concat(liked);   // この部屋だけの本は、いつも並べる（ほかに置き場所がないため）
+    return [picks.concat(rest).slice(0, Math.min(8, Math.max(n, picks.length))), fresh];
+  }
+
   // 図書館の間の右奥：寄贈の部屋への扉（rooms.json の annex.donateDoor で名前などを変えられる）
   function donateAlcove(sp0) {
     const dd = roomCfg("annex").donateDoor || {}, X = 1533, EW = ANNEX_W - X;
     STAGE_W = EW;
     const sp = (name, a, b, bottom, extra, cls) => sp0(name, a - X, b - X, bottom, extra, cls), A = (x, y, w, h) => at(x - X, y, w, h);
-    let s = `<div class="annex-alcove" style="${A(X, 0, EW, 1000)}"></div><div class="annex-floor"></div>`;
-    [1540, 1760].forEach((x) => { s += sp("wall_panel", x, x + 236, 885, "filter:brightness(.62);"); });
+    let s = "";
     s += `<div class="donate-glow" style="${A(1530, 300, 420, 560)}"></div>`;
-    s += sp("end_door", 1590, 1870, 862, "filter:sepia(.25) hue-rotate(60deg) brightness(.95);", "donate-door-art");
+    s += sp("donate_door", 1590, 1870, 862, "", "donate-door-art");
     s += sp("arch", 1533, 1960, 198) + sp("pillar", 1927, 1993, 838) + sp("tama", 1946, 1974, 151) + `<div class="lamp-glow crystal-glow" style="${A(1920, 96, 80, 80)}"></div>`;
     s += sp("candle", 1563, 1577, 742) + sp("candle", 1883, 1897, 742);
     [1570, 1890].forEach((x, k) => { s += `<div class="lamp-glow candle-glow" style="${A(x - 34, 668, 68, 68)}animation-delay:${-k * 1.1}s"></div>`; });
     s += `<button class="donate-door" type="button" style="${A(1600, 390, 260, 470)}" aria-label="${esc(dd.name || "寄贈の部屋")}への扉"></button>`;
     s += `<span class="door-sign donate-sign" style="left:${f1((1730 - X) / EW * 100)}%;top:${f1(352 / 10)}%">${esc(dd.name || "寄贈の部屋")}</span>`;
-    s += sp("tree_a", 1995, 2155, 866) + `<div class="annex-dim" style="${A(2040, 0, 360, 1000)}"></div>`;
+    s += sp("tree_a", 1995, 2155, 866);
     STAGE_W = 1600;
     return `<div class="annex-part" style="left:${f1(X / ANNEX_W * 100)}%;width:${f1(EW / ANNEX_W * 100)}%">${s}</div>`;
   }
   function annexHTML() {
-    // 展示台に並べる本：rooms.json の annex.display に書いた本（ほかの棟の本でもOK）と、"room": "annex" の本
-    const ids = roomCfg("annex").display || [];
-    const books = ids.map((id) => DATA.books.books.find((b) => b.id === id)).filter((b) => b && !gatedPlace(roomOf(b))).concat(DATA.books.books.filter((b) => b.room === "annex" && !ids.includes(b.id)));
     const cfg = roomCfg("annex"); PART_THEME = cfg.theme || null; STAGE_W = 1600;
     // もとの部屋（1600 の舞台）はそのまま枠に入れて、右に寄贈の部屋のくぼみの枠をつなげる（文字の大きさなどが変わらないように）
-    const head = `<div class="annex-wall"></div><div class="annex-stars"></div>`;
+    const head = annexPic("annex_room", "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;");
     let s = "";
     // 館内の部品と同じ決まり（slot＝左はし・右はし・下はし）で置く。舞台は 1600×1000、床は 860、まんなかは 760
     const C = 760, PIL = [20, 480, 1040, 1500];
@@ -3458,7 +3775,6 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
       return `<img class="part ${cls}" src="${partFile(name)}" alt="" style="${at(q.x, q.y, q.w)}${extra}">`;
     };
     // 奥の壁と、大きな月の窓
-    [480, 700, 920].forEach((x) => { s += sp("wall_panel", x - 8, x + 228, 885, "filter:brightness(.8);"); });
     const wq = placePart(SCENE.parts.window_leaf || SCENE.parts.window, [530, 990, 830]);
     s += `<div class="annex-glow" style="${at(C - 330, 200, 660, 640)}"></div>`;
     s += sp(SCENE.parts.window_leaf ? "window_leaf" : "window", 530, 990, 830) + `<div class="glass" style="${at(wq.x, wq.y, wq.w, wq.h)}">${GLASS_SVG}</div><div class="glass-shimmer" style="${at(wq.x, wq.y, wq.w, wq.h)}"><i></i></div>`;
@@ -3469,36 +3785,36 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     PIL.forEach((x) => { s += sp("tama", x - 14, x + 14, 151) + `<div class="lamp-glow crystal-glow" style="${at(x - 40, 96, 80, 80)}"></div>`; });
     // 宙に浮かぶランタン（左右の本棚の上）
     [250, 1270].forEach((x, i) => { s += sp("lantern", x - 30, x + 30, 150, `animation-delay:${-i * 3}s;`, "float-y") + `<div class="lamp-glow candle-glow" style="${at(x - 80, 40, 160, 160)}"></div>`; });
-    // 床と、机のまわりの丸いじゅうたん
-    s += `<div class="annex-floor"></div><div class="annex-carpet"></div>`;
     // 読書机（まんなか）：目録の箱・今日の一冊・ランプ・ユリ
     s += sp("desk", 570, 950, 860);
     s += `<div class="lamp-glow" style="${at(753, 520, 200, 180)}"></div>`;
-    s += `<button class="cabinet" id="cabinetBtn" style="${at(600, 600, 130, 111)}" aria-label="目録の箱をひらく（蔵書目録）">${cabinetSVG()}</button>`;
+    s += `<button class="cabinet" id="cabinetBtn" style="${at(598, 597, 134, 119)}" aria-label="目録の箱をひらく（蔵書目録）">${annexPic("annex_cabinet")}${annexPic("annex_drawer", "", "drawer-open")}</button>`;
     s += `<span class="obj-label pulse" style="left:${f1(665 / STAGE_W * 100)}%;top:${f1(575 / 10)}%">蔵書目録</span>`;
     const pk = todaysPick();
     if (pk) s += bookBtn(pk, "pick-book", at(751, 644, 54) + "position:absolute;", `<span class="rb-cover">${coverHTML(pk)}</span>`) + `<span class="obj-label" style="left:${f1(778 / STAGE_W * 100)}%;top:${f1(712 / 10)}%">${esc(cfg.pickTitle || "今日の一冊")}</span>`;
     s += sp("flower_lily", 884, 930, 714);
+    // 左の本棚の2段目に立てかけた額：クレジット（中身は rooms.json の annex.credits）
+    if (cfg.credits) s += `<button class="credit-plate" id="creditBtn" type="button" style="${at(58, 400, 128, 69)}" aria-label="${esc(cfg.credits.title || "クレジット")}を見る"><span>${esc(cfg.credits.title || "クレジット")}</span></button>`;
     // 展示台：机の左右に、1段に2冊ずつ
-    const per = Math.ceil(books.length / 2), sides = [books.slice(0, per), books.slice(per)];
+    const sides = annexShelves();
     const signs = ["おすすめの棚", "新着の棚"];
     sides.forEach((list, si) => {
-      if (!list.length && si === 1 && !books.length) return;
       const tiers = Math.max(1, Math.min(4, Math.ceil(list.length / 2))), H = 100 + tiers * 150, x0 = si === 0 ? 320 : 960, y0 = 860 - H;
-      s += `<div class="stand" style="${at(x0, y0, 240, H)}">${standSVG(tiers)}</div>`;
+      s += `<div class="stand" style="${at(x0, y0, 240, H)}">${annexPic("annex_stand_" + tiers)}</div>`;
       s += `<div class="stand-sign" style="${at(x0 + 30, y0 - 18, 180)}">${signs[si]}</div>`;
       // 展示台の上に立てた、翠の火のろうそく（台の両はし）
       [x0 + 16, x0 + 224].forEach((cx, k) => { s += `<div class="lamp-glow candle-glow" style="${at(cx - 34, y0 - 36, 68, 68)}animation-delay:${-k * 1.3}s"></div>` + sp("candle", cx - 7, cx + 7, y0 + 31); });
+      if (!list.length) return;
       list.forEach((b, i) => {
-        const tier = Math.floor(i / 2), col = i % 2, shelfY = 860 - 18 - tier * 150, bw = 84, bh = bw * 4 / 3;
+        const tier = tiers - 1 - Math.floor(i / 2), col = i % 2, shelfY = 860 - 18 - tier * 150, bw = 84, bh = bw * 4 / 3;
         const x = x0 + 22 + col * 112 + (list.length % 2 && i === list.length - 1 && col === 0 ? 56 : 0);
-        s += bookBtn(b, "", at(x, shelfY - bh + 4, bw) + `animation-delay:${-i * .7}s`, `<span class="rb-cover">${coverHTML(b)}</span><span class="rb-tag">${tagOf(b)}</span>`);
+        s += bookBtn(b, "", at(x, shelfY - bh + 4, bw) + `animation-delay:${-i * .7}s`, `<span class="rb-cover">${coverHTML(b)}</span><span class="rb-tag">${si === 1 && i === 0 ? "NEW " : ""}${tagOf(b)}</span>`);
       });
     });
     // 床には鉢植えの木（本棚の前のはし）
     const hasDoor = (cfg.donateDoor || {}).enabled !== false;
     s += sp("tree_b", 120, 290, 866) + sp("tree_small_a", 1240, 1330, 866) + (hasDoor ? "" : sp("tree_a", 1400, 1560, 866));
-    s += part("front_plant", -120, 700, 380, "opacity:.95;") + (hasDoor ? "" : part("front_plant", 1340, 700, 380, flipX + "opacity:.95;"));
+    { const fp = SCENE.parts.front_plant_dark ? "front_plant_dark" : "front_plant"; s += sp(fp, -130, 250, 1080) + (hasDoor ? "" : sp(fp, 1350, 1730, 1080, flipX)); }
     s += motesHTML(22);
     // 右奥：寄贈の部屋への扉（本棚の右の柱の、さらに右のくぼみ）。その先は少し暗い壁で、右へ見わたしたとき扉がトルサに隠れないようにしている
     const ext = hasDoor ? donateAlcove(sp) : "";
@@ -3508,31 +3824,38 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
 
   const ROOM = { cur: null, whisperT: 0, from: null, built: {} };
   // 暗転して fn を動かす。fn が待つもの（絵の読み込み）を返したら、終わるまで暗転したまま「Now Loading…」を出す
-  function curtain(fn) {
-    const c = $("curtain");
-    c.classList.add("on");
+  $("curtainArt").innerHTML = (document.querySelector("#boot .ld-art") || { outerHTML: "" }).outerHTML.replace(/\bld(\d+)\b/g, "lc$1");
+  // 幕：すぐ終わるときは暗転だけ。少しでもかかるときは、行き先の名前と読みこみの目もりを出す（出したら、ちらつかないように少しのあいだは出しておく）
+  let curtainTo = "";
+  function curtain(fn, name = curtainTo) {
+    const c = $("curtain"), bar = $("curtainBar");
+    c.classList.add("on"); $("curtainName").textContent = name || "";
     setTimeout(() => {
-      const tm = setTimeout(() => c.classList.add("loading"), 250);
+      let shown = 0; const d0 = LOADS.done, n0 = LOADS.total; bar.style.transform = "scaleX(.04)";
+      LOADS.cb = () => { const n = LOADS.total - n0; if (n > 0) bar.style.transform = `scaleX(${Math.min(1, Math.max(.04, (LOADS.done - d0) / Math.max(n, 1))).toFixed(3)})`; };
+      const tm = setTimeout(() => { shown = performance.now(); c.classList.add("loading"); }, 200);
       Promise.resolve().then(fn).catch((e) => console.warn(e)).then(() => {
-        clearTimeout(tm); c.classList.remove("loading");
-        requestAnimationFrame(() => setTimeout(() => c.classList.remove("on"), 60));
+        clearTimeout(tm); LOADS.cb = null; bar.style.transform = "scaleX(1)";
+        setTimeout(() => { c.classList.remove("loading"); requestAnimationFrame(() => setTimeout(() => c.classList.remove("on"), 60)); }, shown ? Math.max(120, 620 - (performance.now() - shown)) : 0);
       });
     }, reduced ? 0 : 460);
   }
   // 絵の読み込み：同じ絵は一度だけ読む。いちばん長くても10秒で先へ進む
   const PRELOAD = new Map();
+  const LOADS = { done: 0, total: 0, cb: null }; // 読みこみ画面の目もり
   function preloadOne(src) {
     if (!src || PRELOAD.has(src)) return PRELOAD.get(src) || Promise.resolve();
-    const pr = new Promise((res) => { const im = new Image(); im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; im.onerror = () => res(); im.src = src; });
+    LOADS.total++;
+    const pr = new Promise((ok) => { const res = () => { LOADS.done++; if (LOADS.cb) LOADS.cb(); ok(); }, im = new Image(); im.onload = () => { (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; im.onerror = () => res(); im.src = src; });
     PRELOAD.set(src, pr); return pr;
   }
   const filesIn = (html) => [...String(html).matchAll(/(?:href|src)="([^"#][^"]*?\.(?:svg|png|jpe?g|webp))"/g)].map((m) => m[1]);
-  function waitFiles(list, ms = 10000) { return Promise.race([Promise.all([...new Set(list)].map(preloadOne)), new Promise((r) => setTimeout(r, ms))]); }
+  function waitFiles(list, ms = 10000) { return Promise.race([Promise.all([...new Set(list)].map(preloadOne).concat(STRIP.wait)), new Promise((r) => setTimeout(r, ms))]); }
   function enterRoom(id, fromEl) {
     HALL_MOVING = performance.now() + 3000;
     const cfg = roomCfg(id);
     ROOM.from = fromEl || null;
-    curtain(() => {
+    curtainTo = placeName(id); curtain(() => {
       ROOM.cur = id;
       const st = $("roomStage");
       const kn = KANERU && KANERU.owns(id), sh = SHEEP && SHEEP.owns(id);
@@ -3575,7 +3898,7 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     const back = force !== true && KANERU && KANERU.backTo(id);
     if (back) { enterRoom(back, ROOM.from); return; }
     if (EVENTS && EVENTS.onRoom) EVENTS.onRoom(null);
-    curtain(() => {
+    curtainTo = placeName(HALL_ID); curtain(() => {
       if (ROOM.kn) { KANERU.unmount(); ROOM.kn = false; }
       if (ROOM.sh) { SHEEP.unmount(); ROOM.sh = false; }
       if (document.body.classList.contains("gazing") && window.__gaze) window.__gaze(false);
@@ -3603,8 +3926,22 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     const bb = e.target.closest(".room-book");
     if (bb) { const b = DATA.books.books.find((x) => x.id === bb.dataset.id); if (!b) return; burstAt(bb, 22, 1.4); SFX.play("pickup"); openBook(b, "shelf"); return; }
     if (e.target.closest(".donate-door")) { openDonate(e.target.closest(".donate-door")); return; }
+    if (e.target.closest("#creditBtn")) { openCredits(true); return; }
     if (e.target.closest("#cabinetBtn")) { burstAt(e.target.closest("#cabinetBtn"), 16, 1); catReturn = $("cabinetBtn"); openCatalog({ place: "all" }); torsa("catalog"); }
   });
+  // クレジットの紙
+  function openCredits(open) {
+    const c = roomCfg("annex").credits || {}, box = $("credits");
+    if (open) {
+      $("creditTitle").textContent = c.title || "クレジット";
+      $("creditBody").innerHTML = (c.lead ? `<p>${esc(c.lead)}</p>` : "") + (c.sections || []).map((x) => `<section><h3>${esc(x.name)}</h3><b>${esc(x.by)}</b>${x.note ? `<p>${esc(x.note)}</p>` : ""}</section>`).join("");
+      SFX.play("pickup");
+    }
+    box.hidden = !open; if (open) $("creditClose").focus(); else if ($("creditBtn")) $("creditBtn").focus();
+  }
+  $("creditClose").addEventListener("click", () => openCredits(false));
+  $("credits").addEventListener("click", (e) => { if (e.target === $("credits")) openCredits(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("credits").hidden) { e.preventDefault(); openCredits(false); } });
   $("roomStage").addEventListener("pointerover", (e) => { const bb = e.target.closest(".room-book, .cabinet"); if (bb && !bb.contains(e.relatedTarget)) SFX.play("hover"); });
   // 部屋の中は、ドラッグでも横に見わたせる
   (() => {
@@ -3644,15 +3981,6 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
   // Tab が年齢確認の外へ出ないように
   $("ageGate").addEventListener("keydown", (e) => { if (e.key !== "Tab") return; const a = $("ageYes"), b = $("ageNo"); if (document.activeElement === b && !e.shiftKey) { e.preventDefault(); a.focus(); } else if (document.activeElement === a && e.shiftKey) { e.preventDefault(); b.focus(); } });
 
-  function motes() {
-    if (reduced) return; const box = $("motes");
-    for (let i = 0; i < 26; i++) {
-      const m = document.createElement("i"); if (i % 3 === 0) m.className = "m";
-      m.style.left = Math.random() * 100 + "%"; m.style.top = (25 + Math.random() * 70) + "%";
-      m.style.animationDuration = (10 + Math.random() * 12) + "s"; m.style.animationDelay = (-Math.random() * 20) + "s";
-      box.appendChild(m);
-    }
-  }
 
   /* ---------- 入館 ---------- */
   document.body.classList.add("at-door", "torsa-away");
@@ -3663,7 +3991,8 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     SFX.play("sparkle");
     const eb = $("enterBtn").getBoundingClientRect(); burst(eb.left + eb.width / 2, eb.top + eb.height / 2, 40, 2.2, 80);
     $("entrance").classList.add("leaving");
-    setTimeout(() => { $("entrance").hidden = true; }, 1200);
+    if (HALLUI) HALLUI.enter();
+    setTimeout(() => { $("entrance").hidden = true; }, HALLUI ? 1900 : 1200);
     seqTimers.forEach(clearTimeout);
     // 入館して少ししてから、トルサがきらめきと一緒に現れて、あいさつする
     const greet = DATA.torsa.lines[mem.visits === 1 ? "entranceFirst" : "entranceReturn"] || [];
@@ -3721,16 +4050,17 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     const TH = H.theme || {};
     const built = useParts ? buildFromParts(themedParts(scene.parts, TH), library, { ...(scene.decor || {}), ...(TH.decor || {}), window: H.window || "window" }) : { mid: m.svg, back: backSVG(), front: frontSVG() };
     useArt("sky", TH.sky || art.sky, "cover", skySVG()); useArt("back", art.back, "cover", built.back); useArt("front", art.front, "cover", built.front); useArt("mid", art.mid, "fill", built.mid);
+    if (IS_MOBILE && built.strip && !art.mid && !art.back) { stripBuild(built.strip); } else { STRIP.on = false; STRIP.gen++; STRIP.L = {}; STRIP.wait = Promise.resolve(); }
     $("midTop").innerHTML = built.midTop || "";
     $("backTop").querySelectorAll(".dyn").forEach((el) => el.remove()); BACKDYN.length = 0;
     (built.backDyn || []).forEach((d) => { const el = document.createElement("div"); el.className = "dyn " + d.cls; if (d.id) el.id = d.id; if (d.html) el.innerHTML = d.html; $("backTop").appendChild(el); BACKDYN.push({ el, ...d }); });
     if (useParts) { SHADE.opt = { ...((scene.decor && scene.decor.shade) || {}), ...(H.shade || {}) }; SHADE.holes = shadeHoles(); }
     placeBooks({ ...(useParts ? partSpots(library, shelfBooks, (TH.decor || {}).ladder !== false) : m.spots), ...floatSpots(hallBooks) });
     if (H.drips) $("midTop").insertAdjacentHTML("beforeend", hallDrips());
-    placeDoors(); setupSmoke(); FX.due = true; cam.lastPx = NaN;
+    placeDoors(); setupSmoke(); cullReset(); FX.due = true; cam.lastPx = NaN;
     scheduleWhisper(6000);
     // 窓から差す光の色
-    RAYS.forEach((r, i) => { r.c = (H.rayColors && H.rayColors[i]) || RAY_BASE[i]; });
+    applyDaylight();
     MOON.said = !!MOON.saidHalls[id]; MOON.shown = -1; lastZone = null; jumpWait = 0;
     $("ticks").innerHTML = "";
     ZONES().forEach((z) => { if (z.from != null && z.from > cam.L) { const t = document.createElement("div"); t.className = "tick"; t.style.left = ((z.from - cam.L) / cam.W) * 100 + "%"; $("ticks").appendChild(t); } });
@@ -3747,7 +4077,10 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
     list.forEach((f) => preloadOne(f));
   }
   const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
-  function prefetchNeighbors() { idle(() => Object.values(HALL().doors || {}).forEach((to) => { if (to && (DATA.library.halls || {})[to]) prefetchHall(to); })); }
+  // となりの棟の絵は、その扉のほうへ歩きだしたときに読みはじめる（入館しただけで全部の棟を読まない＝通信量が減る）
+  const NEAR_DOOR = 1900;
+  function prefetchNeighbors() { idle(() => (WORLD.plan.doors || []).forEach((d) => { if (d.to && Math.abs(cam.x - d.x) < NEAR_DOOR && (DATA.library.halls || {})[d.to]) prefetchHall(d.to); })); }
+  setInterval(() => { if (DATA && WORLD.plan && !document.hidden && !document.body.classList.contains("at-door")) prefetchNeighbors(); }, 700);
   // 別の棟へ：暗転して組み立て直し、来た扉の前に立つ（東の書館は右へ、西の書館は左へ進む）
   let VAULT_EVENT_SAID = false; // 禁書庫のできごとは、ページを開くたびに一度だけ
   // HALL_MOVING：棟や部屋を移っている最中（この時刻まで）。そのあいだはカネルのイベントを起こさない
@@ -3755,7 +4088,7 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
   function enterHall(id, atWindow) {
     HALL_MOVING = performance.now() + 3500;
     const from = HALL_ID;
-    curtain(() => {
+    curtainTo = placeName(id); curtain(() => {
       const files = buildHall(id);
       const d = WORLD.plan.doors.find((x) => x.to === from) || WORLD.plan.doors[0];
       // 来た扉が画面の中に見えるように（西の扉は画面の左寄り、東の扉はトルサに隠れないよう、まんなか寄り）
@@ -3782,7 +4115,7 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
   window.__hall = (id) => enterHall(id);
   window.__face = (f) => setFace(f, 0); // 確認用：表情を切りかえる
 
-  /* ---------- パレット（右上）：蔵書目録・設定・転送・思い出 ---------- */
+  /* ---------- メニュー（右上）：館内図・設定・思い出 ---------- */
   // 転送の行き先：library.json の halls と、rooms.json の部屋（図書館の間・羊の間）。並びは WARP_ORDER。色は点の色
   const WARP_ORDER = ["main", "sheep", "east", "annex", "donate", "west", "vault"];
   const WARP_DOT = { sheep: "#f0d9a8", main: "#8fb6ff", east: "#e0a26a", annex: "#7fd6a0", west: "#c7c9ff", vault: "#e0607a", redmoon: "#ff3a52", donate: "#f2c97a" };
@@ -3790,18 +4123,20 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
   const WARP_SUB = { annex: "東の書館の奥", sheep: "本館の東のはし", donate: "本をつくって寄贈する（別のタブで開きます）" };
   function openPalette(open) {
     $("palette").hidden = !open; $("paletteBtn").setAttribute("aria-expanded", String(open));
-    if (!open) { $("warpList").hidden = true; $("memList").hidden = true; $("warpBtn").setAttribute("aria-expanded", "false"); $("memBtn").setAttribute("aria-expanded", "false"); }
+    if (!open) { $("memList").hidden = true; $("memBtn").setAttribute("aria-expanded", "false"); }
   }
   const whereNow = () => (ROOM.cur ? ROOM.cur : HALL_ID);
-  function buildWarp() {
+  function warpPlaces() {
     const halls = DATA.library.halls || {}, rooms = (DATA.rooms && DATA.rooms.rooms) || {};
     const donateOn = !(rooms.annex && rooms.annex.donateDoor && rooms.annex.donateDoor.enabled === false);
     const ids = [...WARP_ORDER.filter((id) => halls[id] || rooms[id] || (id === "donate" && donateOn)), ...Object.keys(halls).filter((id) => !WARP_ORDER.includes(id)), ...(KANERU ? KANERU.warpIds() : [])];
-    $("warpItems").innerHTML = ids.map((id) => {
-      const h = halls[id], here = whereNow() === id;
-      const sub = h ? (h.vault ? (h.windowName || "") + "の前（地下・年齢確認あり）" : h.windowName ? h.windowName + "の前" : "") : (rooms[id] && rooms[id].warpSub) || WARP_SUB[id] || "";
-      return `<button class="warp-item" data-to="${esc(id)}" style="--dot:${WARP_DOT[id] || "#d6b062"}" ${here ? "disabled" : ""}><i></i><span>${esc(id === "donate" ? "寄贈の間" : placeName(id))}<br><small>${esc(sub)}</small></span>${here ? '<span class="here">いまここ</span>' : ""}</button>`;
-    }).join("");
+    return ids.map((id) => {
+      const h = halls[id], locked = !!(h && h.ageGate && !ageOK());
+      const sub = h ? (h.vault ? "地下・年齢確認あり" : h.windowName || "") : (rooms[id] && rooms[id].warpSub) || WARP_SUB[id] || "";
+      // まだ読んでいない本の数（禁書庫は、年齢確認がすむまで出さない）
+      const unread = locked || id === "donate" ? 0 : DATA.books.books.filter((b) => roomOf(b) === id && !((mem.books[b.id] || {}).read)).length;
+      return { id, name: id === "donate" ? "寄贈の間" : placeName(id), sub, dot: WARP_DOT[id] || "#d6b062", here: whereNow() === id, locked, unread };
+    });
   }
   function warp(to) {
     openPalette(false);
@@ -3835,27 +4170,26 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
   $("paletteBtn").addEventListener("click", (e) => { e.stopPropagation(); if (!DATA) return; openSettings(false); openPalette($("palette").hidden); });
   $("catalogBtn").addEventListener("click", () => openPalette(false));
   $("setBtn").addEventListener("click", () => openPalette(false));
-  $("warpBtn").addEventListener("click", () => {
-    const open = $("warpList").hidden; $("memList").hidden = true; $("memBtn").setAttribute("aria-expanded", "false");
-    if (open) buildWarp(); $("warpList").hidden = !open; $("warpBtn").setAttribute("aria-expanded", String(open));
-    if (open) { const f = $("warpItems").querySelector("button:not(:disabled)"); if (f) f.focus(); }
-  });
+  $("warpBtn").addEventListener("click", () => { openPalette(false); if (HALLUI) HALLUI.openMap($("paletteBtn")); });
   $("memBtn").addEventListener("click", () => {
-    const open = $("memList").hidden; $("warpList").hidden = true; $("warpBtn").setAttribute("aria-expanded", "false");
+    const open = $("memList").hidden;
     if (open) buildMem(); $("memList").hidden = !open; $("memBtn").setAttribute("aria-expanded", String(open));
   });
-  $("warpItems").addEventListener("click", (e) => { const b = e.target.closest(".warp-item"); if (b && !b.disabled) warp(b.dataset.to); });
   $("memItems").addEventListener("click", (e) => { const b = e.target.closest(".warp-item"); if (!b) return; if (b.hasAttribute("data-kn") && KANERU) { openPalette(false); cam.dir = 0; KANERU.play(b.dataset.ev, { replay: true }); return; } if (EVENTS) { openPalette(false); cam.dir = 0; EVENTS.play(b.dataset.ev, { replay: true }); } });
   addEventListener("pointerdown", (e) => { if (!$("palette").hidden && !e.target.closest("#palette, #paletteBtn")) openPalette(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("palette").hidden) { e.preventDefault(); openPalette(false); $("paletteBtn").focus(); } });
 
+  // 館内の画面まわり（js/hall-ui.js）：入口の扉・館内図・トルサが扉や本をよける動き
+  let HALLUI = null;
+  try { if (window.TorsaHallUI) HALLUI = window.TorsaHallUI({ $, esc, reduced, cam, places: warpPlaces, warp, uiBusy, overlayBusy, sfx: (n) => SFX.play(n), hall: () => ({ id: HALL_ID, name: HALL().name, zones: ZONES(), doors: WORLD.plan ? WORLD.plan.doors.map((d) => ({ x: d.x, name: d.to ? placeName(d.to) : "" })) : [], window: HALL().windowName, inRoom: !!ROOM.cur }), winX: () => WIN.cx, book: (id) => { const b = DATA.books.books.find((x) => x.id === id), w = b && workOf(b); return b && { title: LOOK && w ? LOOK.where(b, w) : b.title, read: !!((mem.books[id] || {}).read) }; } }); } catch (e) { console.warn("館内の画面まわり（js/hall-ui.js）を使えませんでした", e); }
   /* ---------- データ読み込み ---------- */
+  let bootN = 0;
   const optional = fetch("data/scene.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const roomsP = fetch("data/rooms.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
   fetch("data/sfx.json").then((r) => (r.ok ? r.json() : null)).then((c) => { SFX.config(c); setSfxButton(); }).catch(() => setSfxButton());
   // 寄贈された本（book_data フォルダ。js/book-gifts.js）。読めなくても図書館は開く
   const giftsP = window.TorsaGifts ? window.TorsaGifts.load(COVER_PARTS && COVER_PARTS.PARTS).catch((e) => { console.warn("寄贈本を読めませんでした", e); return []; }) : Promise.resolve([]);
-  Promise.all(["library", "books", "works", "torsa", "bgm"].map((n) => fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })).concat(optional, roomsP, (window.TorsaTouchSpecial && window.TorsaTouchSpecial.ready) || null, giftsP))
+  Promise.all(["library", "books", "works", "torsa", "bgm"].map((n) => fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); }).then((j) => { bootN++; TorsaBoot.set(.06 + bootN * .05); return j; })).concat(optional, roomsP, (window.TorsaTouchSpecial && window.TorsaTouchSpecial.ready) || null, giftsP))
     .then(([library, books, works, torsaD, bgm, scene, rooms, , gifts]) => {
       if (window.TorsaTouchSpecial && window.TorsaTouchSpecial.addLines) window.TorsaTouchSpecial.addLines(torsaD); // 胸・腰のセリフ（event/touch-specialness.json）
       DATA = { library, books, works, torsa: torsaD, rooms: rooms || { doors: {}, rooms: {} } };
@@ -3883,12 +4217,13 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
       mem.visits++; save(); like("visit");
       $("visitNo").textContent = mem.visits === 1 ? "はじめて" : `${mem.visits} 回目`;
       $("bookCount").textContent = `${books.books.filter((b) => !gatedPlace(roomOf(b))).length} 冊（ほか眠っている本）`;
-      Promise.all([waitFiles(firstFiles), Promise.race([rigReady, new Promise((r) => setTimeout(r, 8000))])]).then(() => { $("enterBtn").disabled = false; $("status").textContent = (window.__initErrors || []).length ? "入館はできますが、一部が動いていません。" + window.__initErrors.join(" / ") : ""; prefetchNeighbors(); });
+      LOADS.cb = () => TorsaBoot.set(.35 + .6 * LOADS.done / Math.max(1, LOADS.total)); LOADS.cb();
+      Promise.all([waitFiles(firstFiles), Promise.race([rigReady, new Promise((r) => setTimeout(r, 8000))])]).then(() => { LOADS.cb = null; TorsaBoot.done(); $("enterBtn").disabled = false; $("status").textContent = (window.__initErrors || []).length ? "入館はできますが、一部が動いていません。" + window.__initErrors.join(" / ") : ""; prefetchNeighbors(); });
 
       requestAnimationFrame(loop);
     })
     .catch((err) => {
-      console.error(err);
+      console.error(err); TorsaBoot.done(true);
       $("status").textContent = "data フォルダを読み込めませんでした。パソコンで直接開いた場合は、README の手順でローカルサーバーから開いてください。";
     });
 })();

@@ -8,8 +8,26 @@
       "vb": [
         0.0,
         0.0,
-        343.58,
-        522.81
+        480.0,
+        730.4
+      ]
+    },
+    "bookcase_c": {
+      "file": "assets/parts/bookcase_c.webp",
+      "vb": [
+        0.0,
+        0.0,
+        480.0,
+        730.4
+      ]
+    },
+    "bookcase_d": {
+      "file": "assets/parts/bookcase_d.webp",
+      "vb": [
+        0.0,
+        0.0,
+        480.0,
+        730.4
       ]
     },
     "pillar": {
@@ -94,6 +112,96 @@
         164.46
       ]
     },
+    "rug": {
+      "file": "assets/parts/rug.svg",
+      "vb": [
+        0.0,
+        0.0,
+        940.0,
+        106.0
+      ]
+    },
+    "telescope": {
+      "file": "assets/parts/telescope.svg",
+      "vb": [
+        0.0,
+        0.0,
+        230.0,
+        300.0
+      ]
+    },
+    "celestial_globe": {
+      "file": "assets/parts/celestial_globe.svg",
+      "vb": [
+        0.0,
+        0.0,
+        160.0,
+        220.0
+      ]
+    },
+    "chart_easel": {
+      "file": "assets/parts/chart_easel.svg",
+      "vb": [
+        0.0,
+        0.0,
+        170.0,
+        240.0
+      ]
+    },
+    "library_steps": {
+      "file": "assets/parts/library_steps.svg",
+      "vb": [
+        0.0,
+        0.0,
+        170.0,
+        220.0
+      ]
+    },
+    "armchair": {
+      "file": "assets/parts/armchair.svg",
+      "vb": [
+        0.0,
+        0.0,
+        220.0,
+        240.0
+      ]
+    },
+    "cushions": {
+      "file": "assets/parts/cushions.svg",
+      "vb": [
+        0.0,
+        0.0,
+        260.0,
+        100.0
+      ]
+    },
+    "moon_lamp": {
+      "file": "assets/parts/moon_lamp.svg",
+      "vb": [
+        0.0,
+        0.0,
+        130.0,
+        270.0
+      ]
+    },
+    "night_flower": {
+      "file": "assets/parts/night_flower.svg",
+      "vb": [
+        -14.0,
+        0.0,
+        200.0,
+        250.0
+      ]
+    },
+    "star_mobile": {
+      "file": "assets/parts/star_mobile.svg",
+      "vb": [
+        -20.0,
+        0.0,
+        190.0,
+        360.0
+      ]
+    },
     "desk": {
       "file": "assets/parts/desk.svg",
       "vb": [
@@ -154,7 +262,7 @@
       ]
     },
     "window": {
-      "file": "assets/parts/window.svg",
+      "file": "assets/parts/window.webp",
       "vb": [
         300.0,
         290.0,
@@ -177,7 +285,7 @@
       ]
     },
     "turu": {
-      "file": "assets/parts/turu.svg",
+      "file": "assets/parts/turu.webp",
       "vb": [
         0.0,
         0.0,
@@ -186,7 +294,7 @@
       ]
     },
     "end_door": {
-      "file": "assets/parts/end_door.svg",
+      "file": "assets/parts/end_door.webp",
       "vb": [
         -172,
         300,
@@ -195,7 +303,7 @@
       ]
     },
     "window_celestial": {
-      "file": "assets/parts/window_celestial.svg",
+      "file": "assets/parts/window_celestial.webp",
       "vb": [
         300.0,
         290.0,
@@ -209,7 +317,7 @@
       ]
     },
     "window_star": {
-      "file": "assets/parts/window_star.svg",
+      "file": "assets/parts/window_star.webp",
       "vb": [
         300.0,
         290.0,
@@ -222,8 +330,49 @@
         815
       ]
     },
+    "donate_door": {
+      "file": "assets/parts/donate_door.webp",
+      "vb": [-172, 300, 344, 550]
+    },
+    "far_gallery": {
+      "file": "assets/parts/far_gallery.webp",
+      "vb": [0, 0, 440, 790]
+    },
+    "far_pavilion": {
+      "file": "assets/parts/far_pavilion.webp",
+      "vb": [0, 0, 1170, 960]
+    },
+    "far_stairs": {
+      "file": "assets/parts/far_stairs.webp",
+      "vb": [0, 0, 180, 650]
+    },
+    "sheep_wall": {
+      "file": "assets/parts/sheep_wall.webp",
+      "vb": [0, 0, 500, 862]
+    },
+    "sheep_wall_fade": {
+      "file": "assets/parts/sheep_wall_fade.webp",
+      "vb": [0, 0, 500, 862]
+    },
+    "sheep_art_a": {
+      "file": "assets/parts/sheep_art_a.webp",
+      "vb": [0, 0, 160, 212]
+    },
+    "sheep_art_b": {
+      "file": "assets/parts/sheep_art_b.webp",
+      "vb": [0, 0, 160, 212]
+    },
+    "sheep_mat": {
+      "file": "assets/parts/sheep_mat.webp",
+      "vb": [0, 0, 300, 74]
+    },
+    "front_plant_dark": {
+      "file": "assets/parts/front_plant_dark.webp",
+      "vb": [-15, -15, 453.17, 446.92],
+      "fit": [0, 423.17, 416.92]
+    },
     "forbidden_door": {
-      "file": "assets/parts/forbidden_door.svg",
+      "file": "assets/parts/forbidden_door.webp",
       "vb": [
         -172,
         300,
@@ -277,7 +426,25 @@
       ]
     },
     "grim_shelf": {
-      "file": "assets/parts/grim_shelf.svg",
+      "file": "assets/parts/grim_shelf.webp",
+      "vb": [
+        0.0,
+        0.0,
+        343.58,
+        522.81
+      ]
+    },
+    "grim_shelf_b": {
+      "file": "assets/parts/grim_shelf_b.webp",
+      "vb": [
+        0.0,
+        0.0,
+        343.58,
+        522.81
+      ]
+    },
+    "grim_shelf_c": {
+      "file": "assets/parts/grim_shelf_c.webp",
       "vb": [
         0.0,
         0.0,
@@ -295,7 +462,7 @@
       ]
     },
     "vault_gate": {
-      "file": "assets/parts/vault_gate.svg",
+      "file": "assets/parts/vault_gate.webp",
       "vb": [
         300.0,
         290.0,
@@ -372,7 +539,7 @@
       ]
     },
     "aloe": {
-      "file": "assets/parts/aloe.svg",
+      "file": "assets/parts/aloe.webp",
       "vb": [
         1061.4,
         79.7,
@@ -381,7 +548,7 @@
       ]
     },
     "window_leaf": {
-      "file": "assets/parts/window_leaf.svg",
+      "file": "assets/parts/window_leaf.webp",
       "vb": [
         300.0,
         290.0,
@@ -439,8 +606,40 @@
         "w": 118
       },
       {
+        "part": "library_steps",
+        "w": 128
+      },
+      {
         "part": "tree_b",
         "w": 150
+      },
+      {
+        "part": "armchair",
+        "w": 152
+      },
+      {
+        "part": "tree_a",
+        "w": 118
+      },
+      {
+        "part": "tree_b",
+        "w": 150
+      },
+      {
+        "part": "tree_a",
+        "w": 118
+      },
+      {
+        "part": "tree_b",
+        "w": 150
+      }
+    ],
+    "extras": [
+      {
+        "part": "cushions",
+        "x": 1800,
+        "w": 224,
+        "bottom": 906
       }
     ]
   },
