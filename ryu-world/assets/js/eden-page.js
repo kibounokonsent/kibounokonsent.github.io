@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function fit() {
         const r = canvas.getBoundingClientRect();
-        player.resize(r.width, r.height, window.devicePixelRatio || 1);
+        player.resize(r.width, r.height, RyuPace.fit(2));
     }
 
     try {

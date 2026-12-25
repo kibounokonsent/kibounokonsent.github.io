@@ -1,0 +1,58 @@
+/* =========================================================
+   龍の世界 / 悠久の楽園 ― 天使たち・知恵の樹・生命の樹
+   （土台は eden-ascent.css。ここには、この三つの場所だけのもの）
+   ========================================================= */
+
+#tree { position: absolute; inset: 0; width: 100%; height: 100%; }
+.eden-spot.is-light, .eden-spot.is-light #scenes { background: #e9e9e7; }
+
+.eden-spot .pane h2 { margin: 0 0 1.8rem; font-size: clamp(1.35rem, 2.4vw, 1.9rem); letter-spacing: 0.24em; text-indent: 0; }
+.eden-spot .pane .from { font-size: 0.8rem; letter-spacing: 0.14em; opacity: 0.8; }
+.eden-spot .beat[data-at="c"] .pane { top: 78vh; max-width: none; text-align: center; }
+.eden-spot .beat[data-at="c"] { padding-left: 1.2rem; padding-right: 1.2rem; }
+
+/* 楽園のほかの場所：ダイヤを押す。文字は枠に入れない */
+.ways { display: flex; justify-content: center; gap: clamp(1.6rem, 4.6vw, 4.4rem); }
+.pane .ways a { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; margin: 0; padding: 0.7rem 0.3rem; border: 0; font-size: 0.98rem; letter-spacing: 0.2em; text-indent: 0.2em; white-space: nowrap; }
+.pane .ways a:hover, .pane .ways a:focus-visible { padding-bottom: 0.7rem; }
+.ways a::before { content: ""; width: 15px; height: 15px; border: 1px solid currentColor; transform: scaleY(1.5) rotate(45deg); transition: background 0.4s, box-shadow 0.4s; }
+.ways a:hover::before, .ways a:focus-visible::before { background: currentColor; box-shadow: 0 0 18px currentColor; }
+.ways a:focus-visible { outline: none; text-decoration: underline; text-underline-offset: 0.5em; }
+
+/* 天使たち：葉の下の空。町は見せない */
+.is-angels #scenes { background: linear-gradient(#0b0a10, #08080c 55%, #0d0b0e); }
+.canopy {
+    position: absolute;
+    inset: -6% -8% auto;
+    height: 118%;
+    background: url("../images/eden/four-wide.webp") 50% 0 / cover no-repeat;
+    -webkit-mask-image: linear-gradient(#000 0, #000 16%, rgba(0, 0, 0, 0.55) 29%, rgba(0, 0, 0, 0.12) 39%, transparent 45%);
+    mask-image: linear-gradient(#000 0, #000 16%, rgba(0, 0, 0, 0.55) 29%, rgba(0, 0, 0, 0.12) 39%, transparent 45%);
+    transform-origin: 50% 0;
+    filter: brightness(0.76);
+}
+/* 葉の色の上では、反転させずに白で読ませる */
+.is-angels #scenes::before { content: ""; position: absolute; inset: 0 0 auto; height: 24vh; z-index: 1; background: linear-gradient(rgba(5, 5, 7, 0.62), rgba(5, 5, 7, 0)); }
+.is-angels .title, .is-angels #back-to-map, .is-angels #music-toggle, .is-angels .ryu-tuning:not(.is-open) { mix-blend-mode: normal; }
+.is-angels .title, .is-angels #back-to-map, .is-angels .ryu-tuning { text-shadow: 0 0 10px rgba(5, 5, 7, 0.9), 0 0 3px rgba(5, 5, 7, 0.8); }
+.is-angels .haze { opacity: 0.16; filter: sepia(0.5) brightness(0.8); }
+#cast > div { position: absolute; top: 50%; width: min(42vw, 560px); height: min(66vh, 560px); transform: translateY(-50%); opacity: 0; }
+#cast > div[data-side="l"] { left: 8vw; }
+#cast > div[data-side="r"] { right: 8vw; }
+#cast > div { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+/* 背景のある者は、縁を絵のほうで溶かすので、広く取る */
+#cast > div[data-actor="ekamata"] { width: min(56vw, 860px); height: min(86vh, 760px); -webkit-mask-image: none; mask-image: none; }
+#cast > div[data-actor="ekamata"][data-side="l"] { left: 2vw; }
+#cast canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+@media (max-width: 720px) {
+    .eden-spot .beat[data-at="c"] .pane { top: max(90px, calc(96.6vh - var(--h, 24vh))); }
+    .eden-spot .pane h2 { margin-bottom: 1rem; }
+    .eden-spot .pane .voice { font-size: 0.96rem; line-height: 2.05; }
+    .beat.is-last .pane { width: 100%; }
+    .ways { flex-wrap: wrap; gap: 0.7rem 0; }
+    .pane .ways a { flex: 0 0 50%; box-sizing: border-box; font-size: 0.92rem; gap: 0.9rem; }
+    .canopy { background-image: url("../images/eden/four-tall.webp"); }
+    #cast > div, #cast > div[data-side] { left: 4vw; right: auto; top: 12vh; width: 92vw; height: 44vh; transform: none; }
+    #cast > div[data-actor="ekamata"][data-side] { left: 0; top: 9vh; width: 100vw; height: 50vh; }
+}

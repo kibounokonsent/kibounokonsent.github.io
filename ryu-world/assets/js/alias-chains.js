@@ -197,7 +197,7 @@
 
         W = window.innerWidth;
         H = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 1.75);
+        dpr = RyuPace.fit(lite ? 1.25 : 1.75);
 
         canvas.width = Math.round(W * dpr);
         canvas.height = Math.round(H * dpr);

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- 読み込みの最初の一瞬、白い画面が出ないように -->
-    <style>html{background:#000}</style>
+    <style>html{background:#050506}</style>
 
     <title>龍の書 ― 悠久の楽園 ― 龍の世界</title>
     <link rel="icon" href="../../../assets/images/favicon.svg" type="image/svg+xml">
@@ -38,16 +38,26 @@
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
     <link rel="stylesheet" href="../../../assets/css/eden-places.css">
-    <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music"></script>
-
+    <!-- 章ごとの景色（調律の「景色」で前の形にすると、この CSS が外れる） -->
+    <link rel="stylesheet" href="../../../assets/css/eden-book.css" data-scenery>
+    <!-- 調律（音・揺らぎ・景色）：全ページ共通 -->
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
 </head>
 
 <!--
     このページは docs/build-book.py が docs/ryu-no-sho.txt から作っている。
     本文を直すときは ryu-no-sho.txt を書き換えて、スクリプトを実行し直す。
 -->
-<body class="eden-place book-page" data-place="book">
+<body class="eden-place book-page" data-place="book" data-eden="../../../assets/eden/" data-images="../../../assets/images/">
+
+    <!-- 章ごとの景色（動きは eden-book-scenes.js） -->
+    <div id="scenes" aria-hidden="true" hidden>
+        <canvas id="paint"></canvas>
+        <canvas id="shade"></canvas>
+        <canvas id="dusk"></canvas>
+        <canvas id="lives"></canvas>
+        <div id="veil"><i class="l"></i><i class="r"></i><i class="f"></i><i class="l w"></i><i class="r w"></i><i class="f w"></i></div>
+    </div>
 
     <!-- 眠る龍の気配（ごく薄く） -->
     <div class="place-backdrop" aria-hidden="true"></div>
@@ -118,7 +128,7 @@
                 </div>
             </section>
 
-            <section class="book-chapter" id="ch2">
+            <section class="book-chapter is-light" id="ch2">
                 <header class="chapter-head">
                     <p class="chapter-num">第二章</p>
                     <h2>楽園</h2>
@@ -182,7 +192,7 @@
                 </div>
             </section>
 
-            <section class="book-chapter" id="ch5">
+            <section class="book-chapter is-light" id="ch5">
                 <header class="chapter-head">
                     <p class="chapter-num">第五章</p>
                     <h2>始まりの子ら</h2>
@@ -203,10 +213,10 @@
                     <p>リリスの愛より、<br>獣は生まれた。</p>
                     <p>またリリスは天使を生み、<br>世界の守護を命じた。</p>
                     <p>さらに四羽の神鳥を生んだ。</p>
-                    <p>不死鳥。</p>
-                    <p>朱雀。</p>
-                    <p>鳳凰。</p>
-                    <p>青の不死鳥。</p>
+                    <p>水と炎の不死鳥。</p>
+                    <p>虹色の不死鳥。</p>
+                    <p>青い不死鳥。</p>
+                    <p>深紅の不死鳥。</p>
                     <p>彼らは世界を巡り、<br>命あるものを見守る者となった。</p>
                 </div>
             </section>
@@ -290,7 +300,7 @@
                 </div>
             </section>
 
-            <section class="book-chapter" id="ch9">
+            <section class="book-chapter is-light" id="ch9">
                 <header class="chapter-head">
                     <p class="chapter-num">第九章</p>
                     <h2>龍の理</h2>
@@ -311,7 +321,7 @@
                 </div>
             </section>
 
-            <section class="book-chapter" id="ch10">
+            <section class="book-chapter is-light" id="ch10">
                 <header class="chapter-head">
                     <p class="chapter-num">終章</p>
                     <h2>帰郷</h2>
@@ -352,6 +362,10 @@
     <script src="../../../assets/js/eden-music.js"></script>
     <script src="../../../assets/js/eden-places.js"></script>
     <script src="../../../assets/js/eden-book.js"></script>
+    <script src="../../../assets/js/eden-shade.js"></script>
+    <script src="../../../assets/js/eden-lives.js"></script>
+    <script src="../../../assets/js/eden-book-scenes.js"></script>
+    <script src="../../../assets/js/eden-clear.js"></script>
 
 </body>
 

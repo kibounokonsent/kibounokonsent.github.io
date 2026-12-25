@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 読み込みの最初の一瞬、白い画面が出ないように -->
+    <style>html{background:#050506}</style>
+
+    <title>悠久の楽園 ― 龍の世界</title>
+    <link rel="icon" href="../../../assets/images/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="四つの層からなる、悠久の楽園。天使族の暮らす扉から、七つの天界、二本の樹、龍の眠る間へ。">
+
+    <!-- 楽園の枠（音楽を流し続ける外側のページ）の中で開く -->
+    <script src="../../../assets/js/eden-frame.js" data-place="tree"></script>
+    <!-- 調律で「前の形」を選んでいるときは、前のページ（gate）へ -->
+    <script src="../../../assets/js/eden-look.js" data-here="scene"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap">
+
+    <link rel="stylesheet" href="../../../assets/css/eden.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-ascent.css">
+    <!-- 調律（音・揺らぎ・景色）：全ページ共通 -->
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
+</head>
+
+<!--
+    悠久の楽園（一本の大樹を登っていくページ）。
+    ページの並びは、入口 → 第四層 → 第三層 → 大樹の扉 → 第二層 → 第一層。
+    文章はこのファイルに、景色の動きは eden-ascent.js にある。
+    一つの .beat が、画面にひとつずつ現れる文章のまとまり。
+      data-at … 文章を置く場所（l 左 / r 右 / c 中央）
+      is-light … 明るい景色の上の、黒い文字（無い時は、暗く沈めた景色の上の白い文字）
+-->
+<body class="eden-ascent" data-assets="../../../assets/images/eden/" data-dragon="../../../assets/eden/" data-scripts="../../../assets/">
+
+    <!-- ==================================================
+         景色
+         ================================================== -->
+    <div id="scenes" aria-hidden="true">
+
+        <!-- 光と闇の入れ替わる景色（入口・第二層） -->
+        <div id="duo-still"></div>
+        <canvas id="duo"></canvas>
+
+        <!-- 第四層 -->
+        <div class="sc" id="sc-four"><img alt=""></div>
+
+        <!-- 第三層：下から上へ、七つの天界 -->
+        <div class="sc" id="sc-heavens">
+            <div class="strip">
+                <img alt="">
+                <ol id="heaven-names"></ol>
+            </div>
+        </div>
+
+        <!-- 大樹の扉 -->
+        <div class="sc" id="sc-door">
+            <div class="cover">
+                <img class="shut" alt="">
+                <img class="open" alt="">
+                <div id="sephirot"></div>
+            </div>
+        </div>
+
+        <!-- 龍の間。世界の並ぶところから引いていくと、それが龍の胸の内だとわかる（龍は作者の Scratch 作品をそのまま再生する） -->
+        <div class="sc" id="sc-dragon">
+            <div class="void"></div>
+            <canvas id="stage"></canvas>
+            <canvas id="worlds"></canvas>
+            <i class="haze a"></i><i class="haze b"></i><i class="haze c"></i>
+        </div>
+
+        <!-- それぞれの場所で過ごしている者たち（eden-lives.js） -->
+        <canvas id="lives"></canvas>
+
+        <div id="flash"></div>
+
+        <!-- 文章のうしろだけ、景色を沈める（または明るくする） -->
+        <div id="veil"><i class="l"></i><i class="r"></i><i class="b"></i><i class="t"></i><i class="low"></i><i class="l w"></i><i class="r w"></i><i class="b w"></i><i class="low w"></i></div>
+    </div>
+
+    <!-- ==================================================
+         操作
+         ================================================== -->
+    <a id="back-to-map" href="../../index.html" target="_parent">世界地図へ戻る</a>
+
+    <button type="button" id="music-toggle" aria-pressed="false">
+        <span class="music-icon" aria-hidden="true"></span>
+        <span class="music-label">主よ、人の望みの喜びよ</span>
+    </button>
+    <audio id="music" src="../../../assets/eden/joy.mp3" loop preload="none"></audio>
+
+    <span id="lives-name" aria-hidden="true"></span>
+
+    <button type="button" id="people-open" data-people="">楽園の者たち</button>
+
+    <!-- いまいる層。押すとその層へ -->
+    <nav id="rail" aria-label="楽園の層"></nav>
+
+    <main>
+
+        <!-- 入口 -->
+        <section class="part" id="cross" data-scene="entry">
+            <header class="title">
+                <h1>悠久の楽園</h1>
+                <p>龍が眠り、天使たちが暮らし、<br>魂が最後に還る場所。</p>
+            </header>
+            <p class="go">登る</p>
+        </section>
+
+        <!-- 第四層 -->
+        <section class="part" id="layer-4" data-scene="four">
+            <div class="beat is-empty is-short"></div>
+            <div class="beat" data-at="l">
+                <header><p class="num">第四層</p><h2>扉</h2><p class="sub">天使族の居住区</p></header>
+            </div>
+            <div class="beat" data-at="l">
+                <p>楽園でいちばん広い層。<br>楽園の色は、ここから生まれ始める。</p>
+                <p>水辺の塔に、枝から下がる巣に、幹の窓に。<br>天使族は、ここに暮らしている。</p>
+                <p>楽園そのものから生まれた者たちで、<br>多くは鳥の姿をしている。</p>
+            </div>
+            <div class="beat" data-at="l">
+                <p>働く者もいれば、<br>働かずに暮らす者もいる。<br>天使たちにとっても、楽園は住まい。</p>
+                <p>かつてはアベル、カイン、セツ、<br>獣たちもここにいた。<br>今はみな、フロンズワールドにいる。</p>
+                <p class="to"><button type="button" data-people="layer-4">この層の者たち</button></p>
+            </div>
+        </section>
+
+        <!-- 第三層 -->
+        <section class="part" id="layer-3" data-scene="heavens">
+            <div class="beat" data-at="r">
+                <header><p class="num">第三層</p><h2>七つの天界</h2></header>
+            </div>
+            <div class="beat" data-at="r">
+                <p>大天使より上の天使たちが暮らす層。<br>セフィロトとリリンも、ここにいる。</p>
+                <p>層は七つの天界に分かれ、<br>それぞれを一人の主天使が治めている。<br>七人に上下はない。</p>
+                <p class="to"><button type="button" data-people="layer-3">この層の者たち</button></p>
+            </div>
+            <div class="beat" data-at="l">
+                <p class="small">七人の主天使</p>
+                <ul class="dominions">
+                    <li>フミリエル<small>謙遜</small></li>
+                    <li>カリエル<small>慈善</small></li>
+                    <li>ベニグニエル<small>慈愛</small></li>
+                    <li>パティエル<small>忍耐</small></li>
+                    <li>カスティエル<small>純潔</small></li>
+                    <li>テンペリエル<small>節制</small></li>
+                    <li>ディリジェル<small>勤勉</small></li>
+                </ul>
+            </div>
+            <div class="beat" data-at="r">
+                <p>龍が、見るべき世界を指す。<br>上の天使たちが、どの天界に任せるかを決める。<br>天界の天使たちが、その世界を見守り、記す。</p>
+                <p>世界に異変があれば、<br>大天使が降りていく。</p>
+                <p>世界はあまりに多く、<br>天使たちはいつも手が足りない。</p>
+            </div>
+            <div class="beat" id="ekamata" data-at="r">
+                <p class="small">エカマータ</p>
+                <p>リリンの仲間でありながら、<br>毎日生まれ、毎日死んでいく<br>ほかのリリンたちの世話をしている。</p>
+            </div>
+        </section>
+
+        <!-- 大樹の扉 -->
+        <section class="part" id="door" data-scene="door">
+            <div class="beat" data-at="l">
+                <header><p class="num">第三層と第二層のあいだ</p><h2>大樹の扉</h2></header>
+            </div>
+            <div class="beat" data-at="l">
+                <p>楽園は、巨大な一本の樹でもある。<br>その内に、樹の形をした扉がある。</p>
+                <p>扉を守るのは、十のセフィロト。<br>それぞれが自分の意思を持つ。<br>十人に上下はない。</p>
+                <p class="to"><button type="button" data-people="door">扉を守る者たち</button></p>
+            </div>
+            <div class="beat is-empty"></div>
+        </section>
+
+        <!-- 第二層 -->
+        <section class="part" id="layer-2" data-scene="two">
+            <div class="beat is-head" data-at="r">
+                <header><p class="num">第二層</p><h2>知恵の樹と生命の樹</h2></header>
+            </div>
+            <div class="beat" data-at="l">
+                <p class="small">知恵の樹</p>
+                <p>アダムはこの樹のそばにいる。<br>知恵の実を手にした者。</p>
+                <p class="to"><a href="../knowledge/index.html">知恵の樹へ</a></p>
+            </div>
+            <div class="beat is-light" data-at="r">
+                <p class="small">生命の樹</p>
+                <p>エバはこの樹のそばにいる。<br>生命の実を手にした者。</p>
+                <p class="to"><a href="../life/index.html">生命の樹へ</a></p>
+            </div>
+            <div class="beat" data-at="l">
+                <p>二人は龍の羽根一枚ずつから生まれた。<br>その力は、熾天使をも上回るかもしれない。</p>
+                <p>ふだんは別々に過ごし、<br>ときどき言葉を交わす。<br>楽園を離れた子らのことは、<br>気にしていない。</p>
+                <p class="to"><button type="button" data-people="layer-2">この層の者たち</button></p>
+            </div>
+            <div class="beat" data-at="r">
+                <p>熾天使もこの層にいる。<br>内に太陽と惑星のような者たちを抱き、<br>翼と無数の目をもって現れる。</p>
+                <p>かつて翼は九枚あった。<br>冥王星にあたる力が離れてルシファーとなり、<br>今は八枚になっている。</p>
+            </div>
+        </section>
+
+        <!-- 第一層 -->
+        <section class="part" id="layer-1" data-scene="core">
+            <!-- 世界の並ぶところから、ゆっくり引いていく -->
+            <div class="beat" data-at="l">
+                <header><p class="num">第一層</p><h2>龍の間</h2></header>
+            </div>
+            <div class="beat" data-at="l">
+                <p>白と黒だけでできた間。</p>
+                <p>光と闇のしるしとも、<br>色そのものが無い場所とも、<br>ほかの層とは違う理で在る場所とも言われる。<br>どれも、間違いではない。</p>
+            </div>
+            <div class="beat is-empty is-long"></div>
+            <div class="beat" data-at="r">
+                <p>龍はここで眠り続けている。</p>
+                <p class="voice">「案ずるな。<br>我は常に汝の傍に在り。<br>光と闇を抱く者よ。<br>共に還ろう、悠久の地へ。」</p>
+                <p class="to"><button type="button" data-people="layer-1">龍について</button></p>
+            </div>
+            <div class="beat is-empty"></div>
+            <div class="beat is-last" data-at="c">
+                <p class="to"><a href="../dragon/index.html">龍の間へ入る</a><a href="../book/index.html">龍の書</a><button type="button" data-people="">楽園の者たち</button></p>
+                <p class="to is-quiet"><a href="#cross" data-go="cross">樹のふもとへ戻る</a></p>
+                <p class="credit">音楽：J.S.バッハ「主よ、人の望みの喜びよ」<br>ベートーヴェン「交響曲第9番 第4楽章（歓喜の歌）」 フリーBGM</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================================================
+         楽園の者たち（中身は eden-people.js）
+         ================================================== -->
+    <dialog id="people" aria-labelledby="people-title">
+        <h2 id="people-title">楽園の者たち</h2>
+        <button type="button" id="people-close">閉じる</button>
+        <nav id="people-list" aria-label="名前"></nav>
+        <!-- 動く姿（eden-actors.js） -->
+        <div id="actor" aria-hidden="true"></div>
+        <article id="person" tabindex="-1"></article>
+    </dialog>
+
+    <script src="../../../assets/js/eden-music.js"></script>
+    <script src="../../../assets/js/eden-actors.js"></script>
+    <script src="../../../assets/js/eden-lives.js"></script>
+    <script src="../../../assets/js/eden-ascent.js"></script>
+    <script src="../../../assets/js/eden-people.js"></script>
+    <script src="../../../assets/js/eden-people-view.js"></script>
+    <script src="../../../assets/js/eden-clear.js"></script>
+
+</body>
+
+</html>

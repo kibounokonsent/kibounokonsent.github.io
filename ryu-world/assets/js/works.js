@@ -13,12 +13,21 @@
              段落を分けたいところは「\n\n」、改行は「\n」
    url     : 作品ページのURL。まだ無いときは空文字（「準備中」と表示）
    linkLabel : （任意）ボタンの言葉。省略すると「作品を見る」
+   scene   : （任意）ミスセオとその他の世界だけ。作品のところで見える景色の名前。
+             ミスセオ … "library" 魔法の図書館 / "town" 疫病の街（いまは未使用。いつでも使える）
+                        / "night" "spring" "ruin" "flood" "snow" "dusk" "crystal"
+             その他   … "garando" "tower" "yomi" "hakai" "consents"
+             魂界     … "wish"
+             奈落     … "restaurant"
+             省略すると、作品を選ばない景色になる
+   items   : （任意）シリーズとしてまとめるとき、中に入る作品の並び。
+             { title, note（元の作品など）, summary, url } を足していく
    ========================================================= */
 
 const WORKS = [
 
     // ---------- フロンズワールド ----------
-    { world: "fronz", era: 1, title: "古代世界", tentative: true, summary: "", url: "" },
+    { world: "fronz", era: 1, title: "天堕記", ruby: "てんらくき", sub: "古代文明", summary: "", url: "" },
     { world: "fronz", era: 2, title: "龍の里", summary: "霧深き山々に、竜の里あり。ジーング・レイズドは、婚約相手を探すため、里から里へと渡り歩く旅に出る", url: "https://kibounokonsent.github.io/ryu-no-sato/index.html" },
     {
         world: "fronz", era: 3, title: "エイコウ",
@@ -80,38 +89,50 @@ const WORKS = [
 
     // ---------- ミスセオワールド ----------
     {
-        world: "misseo", era: null, title: "vs ペスト医師", genre: "二次創作ゲーム",
-        summary: "アンダーテール風に、ペスト医師との戦いを描いた二次創作ゲーム。",
-        url: "https://kibounokonsent.github.io/plague_doctor/plague_doctor.html"
+        world: "misseo", era: null, title: "Lobotomy Corporationの二次創作シリーズ", label: "Lobotomy Corporationの\n二次創作シリーズ", scene: "forest",
+        summary: "Project Moon『Lobotomy Corporation』をもとにして作った、二次創作のゲームたち。",
+        url: "",
+        items: [
+            {
+                title: "vs ペスト医師",
+                summary: "アンダーテール風に、ペスト医師との戦いを描いたゲーム。",
+                url: "https://kibounokonsent.github.io/plague_doctor/plague_doctor.html"
+            },
+            {
+                title: "Apocalypse Bird",
+                summary: "「vs ペスト医師」の続編。黒い森の門の先で、終末鳥と戦うゲーム。",
+                url: "https://kibounokonsent.github.io/apocalypse_bird/index.html"
+            }
+        ]
     },
-    { world: "misseo", era: null, title: "トルサ図書館", summary: "ここは、不思議な本たちが暮らすトルサ図書館。そこには、話しかけてくる本や、読むことを拒む本、自ら本棚から飛び出してくる本など、個性豊かな本たちが並んでいる。\n\n" +
+    { world: "misseo", era: null, title: "トルサ図書館", scene: "library", summary: "ここは、不思議な本たちが暮らすトルサ図書館。そこには、話しかけてくる本や、読むことを拒む本、自ら本棚から飛び出してくる本など、個性豊かな本たちが並んでいる。\n\n" +
 "図書館を訪れたあなたは、図書館の管理人、トルサとともに、気になる本を探していく。気まぐれな本たちとの出会いを楽しみながら、そっとページを開いてみよう。\n\n" +
 "本の中に広がるのは、さまざまな物語。さて、今日はどんな本と出会い、どんな物語を読むことになるのだろう。", url: "https://kibounokonsent.github.io/torsa-library/index.html" },
 
     // ---------- その他の世界 ----------
-    { world: "other", era: null, title: "伽藍堂", summary: "人の世に現れた妖怪は、人々の暮らしに寄生し、静かにその身を蝕んでいた。妖怪の存在が当たり前となった世界で、妖怪を狩る一体の妖怪がいる。\n\n" +
+    { world: "other", era: null, title: "伽藍堂", scene: "garando", summary: "人の世に現れた妖怪は、人々の暮らしに寄生し、静かにその身を蝕んでいた。妖怪の存在が当たり前となった世界で、妖怪を狩る一体の妖怪がいる。\n\n" +
 "妖怪【怨念】は、各地を巡りながら妖怪たちと対峙していく。人と妖怪が交わるその先で、怨念は様々なものを目にすることになる。", 
 url: "https://kibounokonsent.github.io/garando/index.html" },
     {
-        world: "other", era: null, title: "魔天楼",
+        world: "other", era: null, title: "魔天楼", scene: "tower",
         summary: "天使は、人を喰らう。悪魔は、人と契約する。そして、その間で人は生きている。\n\n" +
 "人が天使に殺されれば、その魂は天使となり、天使が殺されれば、その魂は再び人へ還る。天使を裏切り人の側へ堕ちた悪魔は、人と契約し、その力を貸す。\n\n" +
 "人の世を中心に、上には天界、下には魔界が広がる巨大な塔【魔天楼】。神への扉を目指して昇る者、魔神への扉を求めて潜る者。その塔で、人間と天使と悪魔の戦いが繰り広げられる。",
         url: "https://kibounokonsent.github.io/matenrou/index.html"
     },
-    { world: "other", era: null, title: "黄泉に懺悔を", summary: "前世、自分はどう死んだのだろう。今世、自分はどう死ぬのだろう。そして、死んだらどうなってしまうのだろう。\n\n" +
+    { world: "other", era: null, title: "黄泉に懺悔を", scene: "yomi", summary: "前世、自分はどう死んだのだろう。今世、自分はどう死ぬのだろう。そして、死んだらどうなってしまうのだろう。\n\n" +
 "この世界では、前世の死因が能力として具現化し、その力を持つ者は「死神」と呼ばれる。また、前世の罪もまた能力として具現化する。罪が重いほど強大な力を得るが、その罪悪感もまた、使用者を苦しめ続ける。\n\n" +
-"死神は力を使うたび、死の直前の苦しみや痛み、絶望や後悔を思い出す。罪を背負う者は、自らの罪と向き合いながら生きていく。死と罪、その二つを背負った人々は、前世に縛られながらも、今世をどう生きる", url: "" },
+"死神は力を使うたび、死の直前の苦しみや痛み、絶望や後悔を思い出す。罪を背負う者は、自らの罪と向き合いながら生きていく。死と罪、その二つを背負った人々は、前世に縛られながらも、今世をどう生きる", url: "https://kibounokonsent.github.io/yomi_ni_zange_wo/index.html" },
 
     {
-        world: "other", era: null, title: "破壊之王の間",
+        world: "other", era: null, title: "破壊之王の間", scene: "hakai",
         summary: "数多の吸血鬼と悪魔を率いる王、エデン・カネル・ヴァンパイア。\n\n" +
             "仲間たちは彼を、破壊之王（デストルクティオ）と呼ぶ。",
         url: "../hakai/index.html",
         linkLabel: "世界へ入る"
     },
     {
-        world: "other", era: null, title: "コンセントズ",
+        world: "other", era: null, title: "コンセントズ", scene: "consents",
         summary: "希望のコンセント。\n空虚のコンセント。\n絶望のコンセント。",
         url: "../consents/index.html",
         linkLabel: "会いに行く"
@@ -119,13 +140,13 @@ url: "https://kibounokonsent.github.io/garando/index.html" },
 
     // ---------- 刹那の奈落 ----------
     {
-        world: "abyss", era: null, title: "人外レストラン", 
+        world: "abyss", era: null, title: "人外レストラン", scene: "restaurant", 
         summary: "このレストランは、サタンが作り出したものである。訪れるのは人外、すなわち怪物たち。彼らはここで食事をとる。",
         url: "https://kibounokonsent.github.io/jingai-restaurant/index.html"
     },
 
     // ---------- 魂界 ----------
-    { world: "soul", era: null, title: "死を生きる", summary: "人は死ぬと、どこへ行くのだろう。\n\n" +
+    { world: "soul", era: null, title: "死を生きる", scene: "wish", summary: "人は死ぬと、どこへ行くのだろう。\n\n" +
 "死者がたどり着くのは、望めばすべてが手に入る「望みの世界」。そこでは生前の記憶や名前さえ失い、生前なりたかった姿となって生きることになる。一見すべてが満たされた世界。しかし、その本質はあまりにも退屈だった。\n\n" +
 "この世界から出るためには、自分がなぜ死んだのかを思い出し、死後に残された人々の姿を知り、それらすべてを受け入れなければならない。待っているのは、転生か、永遠に続く望みの世界か、それとも退屈の果ての消滅か。死ぬことも、生きていることもできない世界で、死者たちは自らの生を見つめ直す。"
 , url: "https://kibounokonsent.github.io/shi-wo-ikiru/index.html" }
@@ -148,7 +169,7 @@ const REALMS = {
     fronz: {
         title: "FRONZ WORLD",
         name: "フロンズワールド",
-        lead: "四つの流れが生み出した無数の世界のうち、大いなる世界として語られる一つ。龍の世界における、主な物語の舞台。時は上から下へ、古き時代から終わりの時代へと流れていく。",
+        lead: "四つの流れが生み出した無数の世界のうち、大いなる世界として語られる一つ。龍の世界における、主な物語の舞台。川を下るように、時は古き時代から終わりの時代へと流れていく。",
         layout: "timeline",
         lore: [
             {
@@ -165,7 +186,7 @@ const REALMS = {
         title: "MISSEO WORLD",
         name: "ミスセオワールド",
         lead: "フロンズと並び、大いなる世界として語られるもう一つの世界。IFやクロスオーバー、二次創作など、別の物語が存在する。",
-        layout: "scatter",
+        layout: "stages",
         lore: [
             {
                 heading: "大いなる世界",
@@ -181,7 +202,7 @@ const REALMS = {
         title: "OTHER WORLDS",
         name: "その他の世界",
         lead: "流れはやがて無数の世界を生み出した。フロンズ・ミスセオとは異なる、独立した物語の数々。",
-        layout: "scatter",
+        layout: "stages",
         lore: []
     },
 
@@ -189,7 +210,9 @@ const REALMS = {
         title: "SOUL REALM",
         name: "魂界",
         lead: "死せる者の魂が行き着く、無数の魂の世界。迷える魂も、傷ついた魂も、やがてここから楽園へ還っていく。",
-        layout: "scatter",
+        layout: "stages",
+        rise: true,                 // 設定の言葉を、下へ送りながら読む形にする
+        cue: "還る道をたどる",
         lore: [
             {
                 heading: "魂の還る道",
@@ -213,7 +236,16 @@ const REALMS = {
         title: "ALIAS WORLD",
         name: "エイリアスワールド",
         lead: "四つの流れから零れ落ちた深淵。すべての世界の礎。",
-        layout: "none",
+        layout: "stages",
+        rise: true,                 // 作品は無いので、設定の言葉だけを下へ送りながら読む
+        cue: "底へ沈む",
+        // 十二使徒の名前。赤から色相環の順（赤・橙・黄・黄緑・緑・青緑・水色・青・藍・紫・赤紫・紅）。
+        // 名前はキリストの十二使徒と同じ（十二人目はユダではなく、代わりに選ばれたマティア）。どの名がどの色かは仮で、福音書の並び順のまま当ててある
+        apostles: [
+            "ペトロ", "アンデレ", ["ヤコブ", "ゼベダイの子"], "ヨハネ",
+            "フィリポ", "バルトロマイ", "トマス", "マタイ",
+            ["ヤコブ", "アルファイの子"], "タダイ", ["シモン", "熱心党"], "マティア"
+        ],
         lore: [
             {
                 heading: "世界の底",
@@ -247,8 +279,43 @@ const REALMS = {
         title: "ABYSS OF THE MOMENT",
         name: "刹那の奈落",
         lead: "エイリアスのさらに底。すべての下に口を開ける、深い奈落。",
-        layout: "scatter",
-        lore: []
+        layout: "stages",
+        rise: true,                 // 設定の言葉を、下へ送りながら読む形にする
+        cue: "底へ降りる",
+        // 世界地図（world.js）の奈落と同じ文。直すときは両方を直す
+        lore: [
+            {
+                heading: "刹那の奈落",
+                text: [
+                    "龍の世界の底の底。\nエイリアスのさらに下に、刹那の奈落は在る。",
+                    "かつてそこへ、二人の天使が落ちた。\nヘレル・ベン・シャハルエル。\nアマイエル。"
+                ]
+            },
+            {
+                heading: "",
+                text: [
+                    "彼らは悠久の楽園に在り。\nされど満たされず。\nされど足りず。",
+                    "一人は高きを望み。\n一人はすべてを望んだ。",
+                    "やがて二人は堕ち。\n神へ背き。\nそして敗れた。"
+                ]
+            },
+            {
+                heading: "",
+                text: [
+                    "ゆえに奈落へ落ちた。\nゆえに名を失った。",
+                    "ヘレル・ベン・シャハルエルはルシファーとなり。\nアマイエルはマモンとなった。",
+                    "それより後。\n刹那の奈落には悪魔たちが集う。",
+                    "堕ちた者。\n背いた者。\n欲した者。"
+                ]
+            },
+            {
+                heading: "",
+                text: [
+                    "されど奈落は彼らを拒まず。\nされど奈落は彼らを救わず。",
+                    "ただ底に在り。\nただ堕ちた者を受け入れ続ける。"
+                ]
+            }
+        ]
     }
 
 };

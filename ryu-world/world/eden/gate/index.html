@@ -10,60 +10,59 @@
     <title>悠久の楽園 ― 龍の世界</title>
     <link rel="icon" href="../../../assets/images/favicon.svg" type="image/svg+xml">
 
-    <!-- OGP / SNS共有用 -->
-    <meta name="description" content="龍の間、天使たち、生命の木、知恵の木、龍の書へと続く、悠久の楽園。">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="龍の世界">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:title" content="悠久の楽園 ― 龍の世界">
-    <meta property="og:description" content="龍の間、天使たち、生命の木、知恵の木、龍の書へと続く、悠久の楽園。">
-    <meta property="og:url" content="https://kibounokonsent.github.io/ryu-world/world/eden/gate/">
-    <meta property="og:image" content="https://kibounokonsent.github.io/ryu-world/assets/images/ogp/eden.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="悠久の楽園 ― 龍の世界のOGP画像">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="悠久の楽園 ― 龍の世界">
-    <meta name="twitter:description" content="龍の間、天使たち、生命の木、知恵の木、龍の書へと続く、悠久の楽園。">
-    <meta name="twitter:image" content="https://kibounokonsent.github.io/ryu-world/assets/images/ogp/eden.jpg">
+    <meta name="description" content="四つの層からなる、悠久の楽園。天使族の暮らす扉から、七つの天界、二本の樹、龍の眠る間へ。">
 
     <!-- 楽園の枠（音楽を流し続ける外側のページ）の中で開く -->
     <script src="../../../assets/js/eden-frame.js" data-place="gate"></script>
+    <!-- 調律で「前の形」を選んでいるときだけ、このページを見せる -->
+    <script src="../../../assets/js/eden-look.js" data-here="plain"></script>
 
-    <!-- 明朝体を端末に関係なく同じ見た目で表示する（Android など明朝体の無い端末向け） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap">
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
-    <link rel="stylesheet" href="../../../assets/css/eden-places.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-layers.css">
     <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music"></script>
-
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
 </head>
 
 <!--
-    悠久の楽園の「門」。
-    龍のいない楽園の景色を流し、ここから龍の間・天使たち・生命の木・知恵の木へ分かれていく。
-    （場所の一覧は assets/js/eden-places.js）
+    悠久の楽園。
+    入口は楽園の断面図（四つの層）。触った層へ降りるか、第四層から順に登っていく。
+      第一層　龍の間
+      （大樹の扉 ― セフィロトが守る、第一層と第二層のあいだ）
+      第二層　知恵の樹と生命の樹（アダムとエバ、熾天使）
+      第三層　七つの天界（大天使から上の天使たち、セフィロト、リリン）
+      第四層　扉 ― 天使族の居住区（ここから色が生まれ始める）
+    ページの並びは第四層が先、第一層が最後。スクロールで登っていく。
 -->
-<body class="eden-hub" data-assets="../../../assets/eden/" data-place="gate">
+<body class="eden-layers" data-assets="../../../assets/eden/">
 
     <!-- ==================================================
-         楽園の景色（Scratch作品を軽量プレイヤーで再生）
+         背景：層ごとに入れ替わる景色
          ================================================== -->
 
-    <canvas id="eden-canvas" aria-hidden="true"></canvas>
-
-    <div id="eden-veil" aria-hidden="true"></div>
+    <div id="scenes" aria-hidden="true">
+        <!-- 第四層：扉の景色（Scratch作品）。色の光を重ねる -->
+        <div class="scene" id="scene-gate">
+            <canvas id="gate-canvas"></canvas>
+            <div class="scene-hue"></div>
+        </div>
+        <!-- 第一層：龍の眠る間（Scratch作品） -->
+        <div class="scene" id="scene-dragon">
+            <canvas id="dragon-canvas"></canvas>
+        </div>
+        <!-- 全体：立ちのぼる魂の淡い光 -->
+        <canvas id="sky"></canvas>
+        <div id="veil"></div>
+    </div>
 
 
     <!-- ==================================================
          操作
          ================================================== -->
 
-    <!-- 楽園の外（世界地図）へは、外側の枠ごと移る -->
     <a id="back-to-map" href="../../index.html" target="_parent">世界地図へ戻る</a>
 
     <button type="button" id="music-toggle" aria-pressed="false">
@@ -71,79 +70,260 @@
         <span class="music-label">歓喜の歌</span>
     </button>
 
-    <!-- 歓喜の歌（フリーBGMとして無料配布されている音源）。楽園の全ページで続けて流れる -->
     <audio id="music" src="../../../assets/eden/joy.mp3" loop preload="none"></audio>
 
+    <!-- いまいる層（左端の小さな断面図） -->
+    <nav id="gauge" aria-label="楽園の層">
+        <svg viewBox="-30 -70 60 124" aria-hidden="true">
+            <polygon class="g-body" points="0,-66 26,0 0,50 -26,0"/>
+            <g class="g-bands"></g>
+            <polygon class="g-edge" points="0,-66 26,0 0,50 -26,0"/>
+            <circle class="g-mark" r="2.4" cx="0" cy="40"/>
+        </svg>
+        <ol class="g-list"></ol>
+    </nav>
 
-    <!-- ==================================================
-         門と資料
-         ================================================== -->
 
-    <main id="eden-page">
+    <main>
 
-        <section id="eden-hero">
-            <p class="hero-en">ETERNAL EDEN</p>
-            <h1>悠久の楽園</h1>
+        <!-- ==================================================
+             入口：楽園の断面図
+             ================================================== -->
 
-            <!-- 楽園の中の場所（eden-places.js から描く） -->
-            <nav class="eden-gates hero-gates" data-eden-gates aria-label="楽園の場所"></nav>
+        <section id="cross" aria-labelledby="eden-title">
 
-            <p class="hero-scroll" aria-hidden="true">読む</p>
+            <header class="cross-head">
+                <p class="en">ETERNAL EDEN</p>
+                <h1 id="eden-title">悠久の楽園</h1>
+                <p class="lead">龍が眠り、天使たちが暮らし、<br>魂が最後に還る場所。<br>楽園は四つの層に分かれている。</p>
+            </header>
+
+            <div class="cross-body">
+                <div class="cross-figure">
+                    <canvas id="cross-canvas" aria-hidden="true"></canvas>
+                </div>
+                <ol class="cross-list" aria-label="楽園の四つの層">
+                    <li><a href="#layer-1" data-layer="1"><span class="num">第一層</span><span class="name">龍の間</span></a></li>
+                    <li class="is-door"><a href="#door" data-layer="door"><span class="num">扉</span><span class="name">大樹の扉</span></a></li>
+                    <li><a href="#layer-2" data-layer="2"><span class="num">第二層</span><span class="name">知恵の樹と生命の樹</span></a></li>
+                    <li><a href="#layer-3" data-layer="3"><span class="num">第三層</span><span class="name">七つの天界</span></a></li>
+                    <li><a href="#layer-4" data-layer="4"><span class="num">第四層</span><span class="name">扉 ― 天使族の居住区</span></a></li>
+                </ol>
+            </div>
+
+            <a class="ascend" href="#layer-4" data-layer="4">第四層から登る</a>
+
         </section>
 
-        <article id="eden-lore">
 
-            <section class="lore-block">
-                <h2>楽園</h2>
-                <p>楽園はすべての中心なり。<br>楽園はすべての外側なり。</p>
-                <p>そこに時は流れず。</p>
-                <p>過去も未来もなく、<br>ただ在るのみ。</p>
-                <p>龍は楽園に眠る。</p>
-                <p>天使たちはその傍らを巡り、<br>静かに見守る。</p>
-            </section>
+        <!-- ==================================================
+             第四層：扉 ― 天使族の居住区
+             ================================================== -->
 
-            <section class="lore-block">
-                <h2>還る場所</h2>
-                <p>死せる者は楽園へ還る。</p>
-                <p>迷える魂も、<br>傷ついた魂も、<br>最後には楽園へ辿り着く。</p>
-                <p>ゆえに人は言う。</p>
-                <p>「死は終わりにあらず。」<br>「還る時なり。」</p>
-            </section>
+        <section class="layer" id="layer-4" data-layer="4">
 
-            <section class="lore-block">
-                <h2>失われし楽園</h2>
-                <p>はじめ、<br>人と竜は楽園に住んでいた。</p>
-                <p>彼らの命は長く。<br>その力は今より遥かに強かった。</p>
-                <p>されど、<br>死は訪れた。</p>
-                <p>……</p>
-                <p>楽園は静かに乱れた。</p>
-                <p>ゆえに神は、<br>人と竜を楽園より離した。</p>
-                <p>されど見捨てはしなかった。</p>
-                <p>魂はなお、<br>死の後に楽園へ還る。</p>
-            </section>
+            <header class="layer-head">
+                <p class="num">第四層</p>
+                <h2>扉</h2>
+                <p class="sub">天使族の居住区</p>
+                <p class="en">THE GATE ― DWELLING OF THE ANGELS</p>
+            </header>
 
-            <!-- 楽園の路：読み終えたところから、もう一度道を選べるように -->
-            <section class="lore-block eden-paths">
-                <h2>楽園の路</h2>
-                <p>門の先で、道は分かれる。</p>
-                <nav class="eden-gates path-gates" data-eden-gates aria-label="楽園の場所"></nav>
-            </section>
+            <div class="lines">
+                <p>楽園でいちばん広い層。<br>楽園の色は、ここから生まれ始める。</p>
+                <p>天使族はここに暮らしている。<br>楽園そのものから生まれた者たちで、<br>多くは鳥の姿をしている。</p>
+                <p>働く者もいれば、<br>働かずに暮らす者もいる。<br>天使たちにとっても、楽園は住まい。</p>
+                <p>かつてはアベル、カイン、セツ、<br>獣たちもここにいた。<br>今はみな、フロンズワールドにいる。</p>
+            </div>
 
-            <p class="lore-source">― 龍の書より（全文は「龍の書」に）</p>
+            <nav class="places" aria-label="第四層の場所">
+                <a href="../angels/index.html" class="place">
+                    <span class="place-name">天使たち</span>
+                    <span class="place-en">THE ANGELS</span>
+                </a>
+            </nav>
 
-            <!-- 音楽のクレジット（配布元の表記ルールに合わせて書き換える） -->
-            <p class="lore-credit">音楽：ベートーヴェン「交響曲第9番 第4楽章（歓喜の歌）」 フリーBGM</p>
+        </section>
 
-        </article>
+
+        <!-- ==================================================
+             第三層：七つの天界
+             ================================================== -->
+
+        <section class="layer" id="layer-3" data-layer="3">
+
+            <header class="layer-head">
+                <p class="num">第三層</p>
+                <h2>七つの天界</h2>
+                <p class="en">THE SEVEN HEAVENS</p>
+            </header>
+
+            <div class="lines">
+                <p>大天使より上の天使たちが暮らす層。<br>セフィロトとリリンも、ここにいる。</p>
+                <p>層は七つの天界に分かれ、<br>それぞれを一人の主天使が治めている。<br>七人に上下はない。</p>
+            </div>
+
+            <ol class="heavens" aria-label="七つの天界">
+                <li><span class="h-num">第七天</span><span class="h-name">アラボト</span></li>
+                <li><span class="h-num">第六天</span><span class="h-name">マコン</span></li>
+                <li><span class="h-num">第五天</span><span class="h-name">マオン</span></li>
+                <li><span class="h-num">第四天</span><span class="h-name">ゼブル</span></li>
+                <li><span class="h-num">第三天</span><span class="h-name">シェハキム</span></li>
+                <li><span class="h-num">第二天</span><span class="h-name">ラキア</span></li>
+                <li><span class="h-num">第一天</span><span class="h-name">ヴィロン</span></li>
+            </ol>
+
+            <div class="dominions">
+                <p class="dom-title">七人の主天使</p>
+                <ul>
+                    <li><span>フミリエル</span><small>謙遜</small></li>
+                    <li><span>カリエル</span><small>慈善</small></li>
+                    <li><span>ベニグニエル</span><small>慈愛</small></li>
+                    <li><span>パティエル</span><small>忍耐</small></li>
+                    <li><span>カスティエル</span><small>純潔</small></li>
+                    <li><span>テンペリエル</span><small>節制</small></li>
+                    <li><span>ディリジェル</span><small>勤勉</small></li>
+                </ul>
+            </div>
+
+            <div class="lines">
+                <p>龍が、見るべき世界を指す。<br>上の天使たちが、どの天界に任せるかを決める。<br>天界の天使たちが、その世界を見守り、記す。</p>
+                <p>世界に異変があれば、<br>大天使が降りていく。</p>
+                <p>世界はあまりに多く、<br>天使たちはいつも手が足りない。</p>
+            </div>
+
+            <figure class="ekamata">
+                <img src="../../../assets/eden/places/ekamata.webp" alt="エカマータ" loading="lazy">
+                <div class="lilin" aria-hidden="true">
+                    <img src="../../../assets/eden/places/lilin-1.webp" alt="" loading="lazy">
+                    <img src="../../../assets/eden/places/lilin-2.webp" alt="" loading="lazy">
+                    <img src="../../../assets/eden/places/lilin-3.webp" alt="" loading="lazy">
+                </div>
+                <figcaption>
+                    <span class="fig-en">EKAMATA</span>
+                    <span class="fig-name">エカマータ</span>
+                    <span class="fig-text">リリンの仲間でありながら、<br>毎日生まれ、毎日死んでいく<br>ほかのリリンたちの世話をしている。</span>
+                </figcaption>
+            </figure>
+
+        </section>
+
+
+        <!-- ==================================================
+             第二層：知恵の樹と生命の樹
+             ================================================== -->
+
+        <section class="layer" id="layer-2" data-layer="2">
+
+            <header class="layer-head">
+                <p class="num">第二層</p>
+                <h2>知恵の樹と生命の樹</h2>
+                <p class="en">THE TWO TREES</p>
+            </header>
+
+            <div class="lines">
+                <p>二本の樹が立つ層。<br>アダムとエバが暮らしている。</p>
+                <p>二人は龍の羽根一枚ずつから生まれた。<br>その力は、熾天使をも上回るかもしれない。</p>
+            </div>
+
+            <div class="trees">
+                <a class="tree" href="../knowledge/index.html">
+                    <img src="../../../assets/eden/places/tree-knowledge.webp" alt="知恵の樹" loading="lazy">
+                    <span class="tree-name">知恵の樹</span>
+                    <span class="tree-text">アダムはこの樹のそばにいる。<br>知恵の実を手にした者。</span>
+                </a>
+                <a class="tree" href="../life/index.html">
+                    <img src="../../../assets/eden/places/tree-life.webp" alt="生命の樹" loading="lazy">
+                    <span class="tree-name">生命の樹</span>
+                    <span class="tree-text">エバはこの樹のそばにいる。<br>生命の実を手にした者。</span>
+                </a>
+            </div>
+
+            <div class="lines">
+                <p>二人はふだん別々に過ごし、<br>ときどき言葉を交わす。<br>楽園を離れた子らのことは、<br>気にしていない。</p>
+                <p>熾天使もこの層にいる。<br>内に太陽と惑星のような者たちを抱き、<br>翼と無数の目をもって現れる。</p>
+                <p>かつて翼は九枚あった。<br>冥王星にあたる力が離れてルシファーとなり、<br>今は八枚になっている。</p>
+            </div>
+
+        </section>
+
+
+        <!-- ==================================================
+             大樹の扉
+             ================================================== -->
+
+        <section class="layer is-door" id="door" data-layer="door">
+
+            <header class="layer-head">
+                <p class="num">第二層と第一層のあいだ</p>
+                <h2>大樹の扉</h2>
+                <p class="en">THE GATE OF THE GREAT TREE</p>
+            </header>
+
+            <div class="lines">
+                <p>楽園は、巨大な一本の樹でもある。<br>その内に、大樹の形をした扉がある。</p>
+                <p>扉を守るのは、十のセフィロト。<br>それぞれが自分の意思を持つ。<br>十人に上下はない。</p>
+            </div>
+
+            <ol class="sephirot" aria-label="十のセフィロト">
+                <li>ケテル</li>
+                <li>コクマー</li>
+                <li>ビナー</li>
+                <li>ケセド</li>
+                <li>ゲブラー</li>
+                <li>ティファレト</li>
+                <li>ネツァク</li>
+                <li>ホド</li>
+                <li>イェソド</li>
+                <li>マルクト</li>
+            </ol>
+
+        </section>
+
+
+        <!-- ==================================================
+             第一層：龍の間
+             ================================================== -->
+
+        <section class="layer" id="layer-1" data-layer="1">
+
+            <header class="layer-head">
+                <p class="num">第一層</p>
+                <h2>龍の間</h2>
+                <p class="en">THE SLEEPING DRAGON</p>
+            </header>
+
+            <div class="lines">
+                <p>白と黒だけでできた間。</p>
+                <p>光と闇のしるしとも、<br>色そのものが無い場所とも、<br>ほかの層とは違う理で在る場所とも言われる。<br>どれも、間違いではない。</p>
+                <p>龍はここで眠り続けている。</p>
+                <p class="voice">「案ずるな。<br>我は常に汝の傍に在り。<br>光と闇を抱く者よ。<br>共に還ろう、悠久の地へ。」</p>
+            </div>
+
+            <nav class="places" aria-label="第一層の場所">
+                <a href="../dragon/index.html" class="place">
+                    <span class="place-name">龍の間へ入る</span>
+                    <span class="place-en">THE SLEEPING DRAGON</span>
+                </a>
+                <a href="../book/index.html" class="place">
+                    <span class="place-name">龍の書</span>
+                    <span class="place-en">THE BOOK OF RYŪ</span>
+                </a>
+            </nav>
+
+            <a class="to-top" href="#cross">断面図へ戻る</a>
+
+            <p class="credit">音楽：ベートーヴェン「交響曲第9番 第4楽章（歓喜の歌）」 フリーBGM</p>
+
+        </section>
 
     </main>
 
-
-    <script src="../../../assets/eden/hub-project.js"></script>
-    <script src="../../../assets/js/eden-player.js"></script>
     <script src="../../../assets/js/eden-music.js"></script>
-    <script src="../../../assets/js/eden-places.js"></script>
-    <script src="../../../assets/js/eden-hub.js"></script>
+    <script src="../../../assets/js/eden-player.js"></script>
+    <script src="../../../assets/eden/hub-project.js"></script>
+    <script src="../../../assets/eden/project.js"></script>
+    <script src="../../../assets/js/eden-layers.js"></script>
 
 </body>
 

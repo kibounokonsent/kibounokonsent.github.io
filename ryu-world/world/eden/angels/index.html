@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- 読み込みの最初の一瞬、白い画面が出ないように -->
-    <style>html{background:#000}</style>
+    <style>html{background:#050506}</style>
 
     <title>天使たち ― 悠久の楽園 ― 龍の世界</title>
     <link rel="icon" href="../../../assets/images/favicon.svg" type="image/svg+xml">
@@ -30,6 +30,8 @@
 
     <!-- 楽園の枠（音楽を流し続ける外側のページ）の中で開く -->
     <script src="../../../assets/js/eden-frame.js" data-place="angels"></script>
+    <!-- 調律の「景色」に合わせて、いまの形（index）と前の形（plain）を行き来する -->
+    <script src="../../../assets/js/eden-look.js" data-here="scene" data-scene="index.html" data-plain="plain.html"></script>
 
     <!-- 明朝体を端末に関係なく同じ見た目で表示する（Android など明朝体の無い端末向け） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,21 +39,29 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap">
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
-    <link rel="stylesheet" href="../../../assets/css/eden-places.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-ascent.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-place.css">
     <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music"></script>
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
 
 </head>
 
-<body class="eden-place angels-page">
+<!--
+    文章はこのファイルに、景色の動きは eden-place.js にある。
+      data-at … 文章を置く場所（l 左 / r 右 / c 中央の下）
+      is-light … 明るい景色の上の、黒い文字
+      data-actor … その文章のあいだ、向かいで動く者（eden-actors.js の名）
+-->
+<body class="eden-ascent eden-spot is-angels" data-place="angels" data-places="../../../assets/eden/places/" data-images="../../../assets/images/">
 
-    <!-- 楽園の光（背景）と、空を漂うリリン達 -->
-    <div class="place-backdrop" aria-hidden="true"></div>
-    <div id="lilin-sky" aria-hidden="true"></div>
-
-    <!-- ==================================================
-         操作
-         ================================================== -->
+    <div id="scenes" aria-hidden="true">
+        <!-- 頭上に広がる、色の生まれる葉 -->
+        <div class="canopy"></div>
+        <i class="haze a"></i><i class="haze b"></i>
+        <canvas id="lives"></canvas>
+        <div id="cast"></div>
+        <div id="veil"><i class="l"></i><i class="r"></i><i class="b"></i><i class="low"></i><i class="l w"></i><i class="r w"></i><i class="b w"></i><i class="low w"></i></div>
+    </div>
 
     <a id="back-to-map" href="../gate/index.html">悠久の楽園へ戻る</a>
 
@@ -59,43 +69,52 @@
         <span class="music-icon" aria-hidden="true"></span>
         <span class="music-label">歓喜の歌</span>
     </button>
-
-    <!-- 歓喜の歌（楽園の全ページで続けて流れる） -->
     <audio id="music" src="../../../assets/eden/joy.mp3" loop preload="none"></audio>
 
+    <main>
 
-    <main class="place-page">
-
-        <header class="place-hero">
-            <p class="hero-en">THE ANGELS</p>
-            <h1>天使たち</h1>
-            <p class="place-lead">龍の傍らを巡り、<br>静かに見守る者たち。</p>
-        </header>
-
-        <!-- 龍の書より -->
-        <blockquote class="place-scripture">
-            <p>またリリスは天使を生み、<br>世界の守護を命じた。</p>
-            <cite>― 龍の書　第五章「始まりの子ら」より</cite>
-        </blockquote>
-
-        <!-- 天使（angels-data.js から並べる） -->
-        <div id="angel-list"></div>
-
-        <p class="angels-yet">ほかの天使たちは、まだ記されていない。</p>
-
-        <!-- 楽園のほかの場所へ -->
-        <section class="place-paths">
-            <h2>楽園のほかの場所</h2>
-            <nav class="eden-gates" data-eden-gates aria-label="楽園の場所"></nav>
+        <section id="cross">
+            <header class="title">
+                <h1>天使たち</h1>
+                <p>龍の傍らを巡り、<br>静かに見守る者たち。</p>
+            </header>
+            <p class="go">進む</p>
         </section>
+
+        <div class="beat" data-at="c">
+            <p class="voice">またリリスは天使を生み、<br>世界の守護を命じた。</p>
+            <p class="from">― 龍の書　第五章「始まりの子ら」より</p>
+        </div>
+        <div class="beat" data-at="r" data-actor="ekamata">
+            <h2>エカマータ</h2>
+            <p>リリンの仲間でありながら、<br>ほかのリリンたちの世話をしている。</p>
+        </div>
+        <div class="beat" data-at="l" data-actor="lilin">
+            <h2>リリン</h2>
+            <p>エカマータの兄弟たち。</p>
+            <p>毎日生まれてきては、<br>毎日死んでいく。</p>
+        </div>
+        <div class="beat" data-at="r" data-actor="angels">
+            <h2>天使族</h2>
+            <p>楽園そのものから生まれた住民。<br>多くは鳥の姿をしていて、<br>ほかの世界にも鳥の姿で現れる。</p>
+            <p>仕事は自分で選べる。<br>働かずに、自由に暮らしてもいい。</p>
+            <p class="to"><a href="../tree/index.html#people">楽園の者たち</a></p>
+        </div>
+
+        <!-- 楽園のほかの場所（一覧は eden-places.js） -->
+        <div class="beat is-last" data-at="c">
+            <p class="small">楽園のほかの場所</p>
+            <nav class="ways" aria-label="楽園のほかの場所"></nav>
+        </div>
 
     </main>
 
-
     <script src="../../../assets/js/eden-music.js"></script>
     <script src="../../../assets/js/eden-places.js"></script>
-    <script src="../../../assets/js/angels-data.js"></script>
-    <script src="../../../assets/js/eden-angels.js"></script>
+    <script src="../../../assets/js/eden-lives.js"></script>
+    <script src="../../../assets/js/eden-actors.js"></script>
+    <script src="../../../assets/js/eden-place.js"></script>
+    <script src="../../../assets/js/eden-clear.js"></script>
 
 </body>
 

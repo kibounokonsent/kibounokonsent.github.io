@@ -1,0 +1,200 @@
+/* =========================================================
+   龍の世界 / 押すと世界が開くページ
+   （ミスセオワールド、その他の世界、魂界、刹那の奈落、エイリアスで使用。layout: "stages"）
+   背景の絵は #realm-canvas に、世界ごとのスクリプトが描く。
+   ========================================================= */
+
+#realm-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+body.layout-stages {
+    background: transparent;   /* 黒は html が持つ */
+    --soft: 0 0 3px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 0, 0, 0.75), 0 0 34px rgba(0, 0, 0, 0.6);
+}
+
+.layout-stages #realm-page::before { display: none; }
+.layout-stages #realm-page { isolation: auto; padding: 0; }
+
+
+/* ---------- 最初の画面 ---------- */
+
+.layout-stages #realm-header {
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding: clamp(5rem, 13vh, 8rem) clamp(1rem, 4vw, 3rem) 2rem;
+
+    text-shadow: var(--soft);
+
+    transition: opacity 0.6s ease, visibility 0.6s;
+}
+
+.layout-stages.has-selection #realm-header { opacity: 0; visibility: hidden; }
+
+.layout-stages #realm-lead { max-width: 36rem; margin: 0 auto; opacity: 0.94; }
+
+/* 設定の一節は、導入文の下に小さく */
+.layout-stages #realm-lore { max-width: 32rem; margin: 1.6rem auto 0; }
+.layout-stages #realm-lore .lore-block { margin: 0; }
+.layout-stages #realm-lore h2 { margin: 0 0 0.6rem; }
+.layout-stages #realm-lore p { margin: 0; font-size: 0.86rem; line-height: 2; letter-spacing: 0.08em; color: rgba(248, 246, 240, 0.9); }
+.layout-stages #realm-lore p br { display: none; }
+
+
+/* ---------- 世界の名前：それぞれのダイヤのすぐ下に添える ---------- */
+
+#stage-gates {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+#stage-gates button {
+    position: absolute;
+    left: 0;
+    top: 0;
+
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 0.7rem;
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+
+    color: #f8f6f1;
+    font: inherit;
+    font-size: clamp(0.88rem, 1.2vw, 1.02rem);
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+
+    text-shadow: 0 0 3px #000, 0 0 9px #000, 0 0 18px rgba(0, 0, 0, 0.9);
+
+    background: none;
+    border: 0;
+
+    cursor: pointer;
+    pointer-events: auto;
+
+    transition: color 0.4s ease, text-shadow 0.4s ease;
+}
+
+#stage-gates button:hover,
+#stage-gates button:focus-visible { color: #fff; text-shadow: 0 0 3px #000, 0 0 9px #000, 0 0 16px rgb(var(--accent)); }
+#stage-gates button:focus-visible { outline: 1px solid rgb(var(--accent)); outline-offset: -2px; }
+
+.has-selection #stage-gates { opacity: 0; visibility: hidden; }
+
+/* ミスセオの窓は縦に細いので、名前も縦に */
+.realm-misseo #stage-gates button { writing-mode: vertical-rl; align-items: center; justify-content: flex-start; padding: 0.7rem 0.3rem; font-size: clamp(0.95rem, 1.4vw, 1.12rem); letter-spacing: 0.24em; }
+.realm-misseo #stage-gates button.is-long { text-shadow: 0 0 3px #000, 0 0 5px #000, 0 0 9px #000, 0 0 14px #000, 0 0 22px #000; white-space: pre; text-align: left; line-height: 1.9; font-size: clamp(0.86rem, 1.2vw, 1rem); letter-spacing: 0.1em; }
+
+
+/* ---------- 説明 ---------- */
+
+.layout-stages #work-summary { opacity: 0.95; }
+
+#work-steps { display: flex; gap: 0.6rem; margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid rgba(var(--accent), 0.22); }
+
+#work-steps button {
+    flex: 1;
+
+    min-height: 2.75rem;
+
+    color: rgba(244, 242, 236, 0.85);
+    font: inherit;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+
+    background: none;
+    border: 0;
+
+    cursor: pointer;
+}
+
+#work-steps button:first-child::before { content: "← "; }
+#work-steps button:last-child::after { content: " →"; }
+#work-steps button:hover { color: #fff; background: rgba(var(--accent), 0.12); }
+#work-steps button:focus-visible { outline: 1px solid rgba(var(--accent), 0.8); }
+
+/* シリーズ（works.js の items）は realm.css */
+
+@media (max-width: 700px) {
+    .layout-stages #realm-header { padding-top: 4.6rem; }
+    .layout-stages #realm-lead { font-size: 0.88rem; line-height: 2; }
+
+    #stage-gates button { font-size: 0.84rem; letter-spacing: 0.06em; padding: 0.15rem 0.4rem; }
+
+    /* 上に景色、下に説明 */
+    .layout-stages #work-panel { max-height: 50vh; }
+}
+
+
+/* ---------- 魂界：下へ送ると、川から楽園へ昇る（works.js の rise） ---------- */
+
+.is-rise #realm-lore { position: relative; max-width: none; margin: 0; text-align: center; text-shadow: var(--soft); transition: opacity 0.6s ease, visibility 0.6s; }
+.is-rise #realm-lore .lore-block { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 135vh; padding: 0 1.4rem; }
+.is-rise #realm-lore .lore-block:last-child { min-height: 150vh; justify-content: flex-end; padding-bottom: 7vh; }
+.is-rise #realm-lore .lore-block:last-child p { margin-bottom: 1.1rem; line-height: 2.1; }
+.is-rise #realm-lore h2 { margin: 0 0 2.2rem; }
+.is-rise #realm-lore p { margin: 0 0 1.8rem; font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 2.4; letter-spacing: 0.14em; color: #f8fbfa; }
+.is-rise #realm-lore p br { display: inline; }
+.is-rise.has-selection #realm-lore { opacity: 0; visibility: hidden; }
+html:has(.is-rise.has-selection) { overflow: hidden; }
+
+.rise-cue { position: absolute; left: 0; right: 0; bottom: 1.1rem; margin: 0; font-size: 0.8rem; letter-spacing: 0.3em; text-align: center; color: rgba(236, 252, 247, 0.85); pointer-events: none; }
+.rise-cue::after { content: "↓"; display: block; margin-top: 0.1rem; letter-spacing: 0; }
+.is-rise #realm-header { position: relative; }
+.is-rise #realm-lore h2 { color: rgba(196, 246, 234, 0.95); }
+
+/* 刹那の奈落：言葉は四つに分かれて落ちてくる。最後は穴の上で止まる */
+.realm-abyss.is-rise #realm-lore .lore-block { min-height: 120vh; }
+.realm-abyss.is-rise #realm-lore .lore-block:last-child { min-height: 150vh; padding-bottom: 52vh; }
+.realm-abyss.is-rise #realm-lore h2 { color: rgba(226, 150, 144, 0.95); }
+.realm-abyss .rise-cue { color: rgba(240, 226, 222, 0.85); }
+.layout-stages.realm-abyss #realm-title-en { color: rgba(226, 150, 144, 0.9); }
+
+.av-3 .av-name { transition: opacity 0.4s; }
+/* エイリアス：絵を敷き、下へ送って沈んでいく（alias-floor.js） */
+#alias-view { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #06080d; pointer-events: none; }
+.av-scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.av-box { position: absolute; will-change: transform; }
+.av-box > img { display: block; width: 100%; height: 100%; }
+.av-hero { position: absolute; top: 0; height: auto; will-change: transform; }
+.av-veil { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#0a0d14, #0d121b 45%, #06080d); }
+.av-name { position: absolute; opacity: 0; font-size: clamp(0.86rem, 1.25vw, 1.15rem); font-weight: 500; line-height: 1.35; letter-spacing: 0.12em; white-space: nowrap; text-align: center; color: hsl(var(--hue), 70%, 88%); text-shadow: 0 0 4px #000, 0 0 12px #000, 0 0 22px hsl(var(--hue), 60%, 40%); transform: translate(-50%, -50%); }
+.av-name small { display: block; font-size: 0.62em; font-weight: 400; letter-spacing: 0.06em; opacity: 0.85; }
+.av-3 .av-name { writing-mode: vertical-rl; font-size: clamp(1.3rem, 2.4vw, 2.1rem); letter-spacing: 0.3em; }
+
+.realm-alias.is-rise #realm-lore .lore-block { min-height: 170vh; }
+.realm-alias.is-rise #realm-lore .lore-block:last-child { min-height: 0; padding: 45vh 1.4rem 38vh; }
+.realm-alias.is-rise #realm-lore .lore-block:last-child p { margin: 0 0 66vh; font-size: clamp(1.02rem, 1.5vw, 1.2rem); line-height: 2.4; }
+.realm-alias.is-rise #realm-lore .lore-block:last-child p:last-child { margin: 0; }
+.realm-alias.is-rise #realm-lore h2 { color: rgba(226, 226, 236, 0.95); }
+.realm-alias .rise-cue { color: rgba(236, 236, 242, 0.9); }
+.realm-alias #realm-lore p, .realm-alias #realm-lore h2, .realm-alias #realm-header { text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 0, 0, 0.8), 0 0 54px rgba(0, 0, 0, 0.6); }
+
+/* 光の柱と重なっても読めるように、文字の後ろだけ静かに暗くする */
+.realm-alias.is-rise #realm-lore p { padding: 2.6rem 5rem; margin-top: -2.6rem; background: radial-gradient(closest-side, rgba(8, 11, 18, 0.42), rgba(8, 11, 18, 0.34) 35%, rgba(8, 11, 18, 0.14) 70%, rgba(8, 11, 18, 0)); }
+.realm-alias.is-rise #realm-lore .lore-block:not(:last-child) p { margin-bottom: -1.2rem; }
+@media (max-width: 700px) { .realm-alias.is-rise #realm-lore p { padding: 2.6rem 0.2rem; } }
+
+/* 沈んでいくあいだは、右に杭が立つので、文字は左へ寄せる */
+@media (min-width: 701px) {
+    .realm-alias.is-rise #realm-lore .lore-block:not(:last-child) { width: 60%; padding-left: 3vw; box-sizing: border-box; }
+    /* 杭の足もとでは、光の柱の右へ */
+    .realm-alias.is-rise #realm-lore .lore-block:last-child h2, .realm-alias.is-rise #realm-lore .lore-block:last-child p:nth-of-type(-n+2) { transform: translateX(13vw); }
+}

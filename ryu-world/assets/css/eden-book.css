@@ -1,0 +1,138 @@
+/* =========================================================
+   龍の世界 / 龍の書 ― 章ごとに景色の変わる書
+   （前の形は eden-places.css。この CSS を外すと前の形に戻る）
+   本文は docs/ryu-no-sho.txt、景色の動きは eden-book-scenes.js
+   ========================================================= */
+
+.book-page { background: #050506; overflow-x: hidden; }
+.book-page .place-backdrop { display: none; }
+/* 題字や目次を背景と反転させるので、main に重なりの段（z-index）を作らない */
+.book-page main.place-page { position: static; z-index: auto; width: auto; max-width: none; padding: 0; margin: 0; }
+.book-layout, .book-text { z-index: auto; }
+
+#scenes { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#scenes canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#shade { mix-blend-mode: difference; }
+#lives.is-mono { mix-blend-mode: difference; }
+
+#veil i { position: absolute; inset: 0; opacity: 0; --c: 5, 5, 7; }
+#veil .w { --c: 246, 246, 244; }
+#veil .l { background: linear-gradient(90deg, rgba(var(--c), 0.90) 0, rgba(var(--c), 0.86) 32%, rgba(var(--c), 0.70) 43%, rgba(var(--c), 0.34) 54%, rgba(var(--c), 0.09) 64%, rgba(var(--c), 0) 73%); }
+#veil .r { background: linear-gradient(270deg, rgba(var(--c), 0.90) 0, rgba(var(--c), 0.86) 34%, rgba(var(--c), 0.72) 45%, rgba(var(--c), 0.35) 56%, rgba(var(--c), 0.09) 66%, rgba(var(--c), 0) 75%); }
+#veil .f { background: rgba(var(--c), 0.76); }
+
+/* 操作は、景色の明るさと反転して見せる */
+.book-page #back-to-map { background: none; border-color: transparent; color: #fff; opacity: 1; mix-blend-mode: difference; }
+.book-page .ryu-tuning:not(.is-open) { mix-blend-mode: difference; }
+.book-page .ryu-tuning .ryu-tuning-toggle { opacity: 1; }
+
+
+/* ---------- 表紙：題と目次を、縦書きで ---------- */
+
+.book-page .place-hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    text-align: left;
+    transform: none;
+    color: #fff;
+    text-shadow: none;
+    mix-blend-mode: difference;
+}
+
+.book-page .hero-en { display: none; }
+
+.book-page .place-hero h1,
+.book-page .place-lead {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    writing-mode: vertical-rl;
+    font-weight: 400;
+}
+
+.book-page .place-hero h1 { right: clamp(6rem, 15vw, 15rem); top: 17vh; font-size: clamp(1.9rem, 3.6vw, 3.1rem); letter-spacing: 0.42em; }
+.book-page .place-lead { right: clamp(3.4rem, 11.4vw, 11.6rem); top: 18vh; font-size: 0.92rem; letter-spacing: 0.26em; line-height: 1.6; }
+
+.book-layout { display: block; margin: 0; }
+
+.book-toc {
+    position: absolute;
+    top: auto;
+    left: clamp(2.4rem, 5vw, 6rem);
+    margin-top: -46vh;
+    font-size: 0.86rem;
+    mix-blend-mode: difference;
+    color: #fff;
+}
+
+.book-toc .toc-title { display: none; }
+.book-toc ol { display: flex; flex-direction: row-reverse; gap: 0.4rem; border: 0; }
+.book-toc a { writing-mode: vertical-rl; margin: 0; padding: 0.4rem 0.35rem; border: 0; opacity: 0.86; letter-spacing: 0.2em; white-space: nowrap; }
+.book-toc a span { display: inline; margin: 0 0 0.9em; font-size: 0.86em; letter-spacing: 0.12em; }
+.book-toc a:hover, .book-toc a:focus-visible, .book-toc a.is-current { opacity: 1; border: 0; }
+.book-toc a:hover, .book-toc a:focus-visible { box-shadow: 1px 0 0 #fff; outline: none; }
+
+
+/* ---------- 本文：章ごとに、左と右へ ---------- */
+
+.book-text { position: relative; text-shadow: none; }
+
+.book-opening { height: 120vh; margin: 0; display: flex; flex-direction: column; justify-content: center; }
+.book-opening p, .book-opening cite { text-shadow: 0 0 14px #050506, 0 0 5px #050506, 0 0 26px #050506; }
+.book-opening p { font-size: 1.16rem; }
+.book-opening cite { opacity: 0.85; }
+
+.book-chapter {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 62vh 15.5vw 48vh;
+    color: #f6f4ee;
+    text-shadow: 0 0 12px rgba(5, 5, 7, 0.75), 0 0 3px rgba(5, 5, 7, 0.65);
+}
+.book-chapter.is-light { color: #111113; text-shadow: 0 0 12px rgba(246, 246, 244, 0.95), 0 0 4px rgba(246, 246, 244, 0.85); }
+.book-chapter > * { width: 23.5rem; max-width: 100%; }
+.book-chapter:nth-of-type(even) > * { margin-left: auto; }
+
+.book-page .chapter-num { font-size: 0.82rem; opacity: 0.9; }
+.book-page .chapter-head h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); }
+.book-page .chapter-head h2::after { display: none; }
+.book-page .chapter-body p { margin-bottom: 2.1rem; }
+.book-page .chapter-body .book-voice { color: inherit; font-size: 1.08rem; text-shadow: inherit; }
+
+
+/* ---------- 読み終えたあと ---------- */
+
+.book-page .place-paths { position: relative; z-index: 2; margin: 0; padding: 0 1.4rem 40vh; color: #111113; text-shadow: none; }
+.book-page .place-paths h2 { opacity: 1; }
+.book-page .eden-gates { gap: 0.4rem 2.2rem; }
+.book-page .eden-gate { min-width: 0; padding: 0.6rem 0; background: none; border: 0; border-bottom: 1px solid currentColor; letter-spacing: 0.18em; }
+.book-page .eden-gate:hover, .book-page .eden-gate:focus-visible { background: none; transform: none; box-shadow: 0 1px 0 currentColor; outline: none; }
+.book-page .gate-glyph, .book-page .gate-en { display: none; }
+
+
+/* ---------- いまの章 ---------- */
+
+#chapters { position: fixed; right: clamp(0.9rem, 2.4vw, 2rem); top: 50%; z-index: 4; transform: translateY(-50%); display: flex; flex-direction: column; mix-blend-mode: difference; opacity: 0; transition: opacity 0.6s; visibility: hidden; }
+#chapters.is-on { opacity: 1; visibility: visible; }
+#chapters button { display: flex; align-items: center; justify-content: flex-end; gap: 0.8rem; min-height: 32px; padding: 0 0.2rem 0 1rem; border: 0; background: none; color: #fff; font: inherit; font-size: 0.74rem; letter-spacing: 0.18em; cursor: pointer; }
+#chapters button::after { content: ""; width: 7px; height: 7px; border: 1px solid #fff; transform: rotate(45deg); transition: background 0.4s; }
+#chapters button span { opacity: 0; transition: opacity 0.3s; }
+#chapters button:hover span, #chapters button:focus-visible span, #chapters .is-now span { opacity: 1; }
+#chapters .is-now::after { background: #fff; }
+
+@media (max-width: 860px) {
+    .book-page .place-hero h1 { right: 5.2rem; top: max(14vh, 6.6rem); }
+    .book-page .place-lead { right: 2.4rem; top: max(14.6vh, 6.8rem); }
+    .book-toc { left: 0; right: 0; margin: -39vh 0 0; font-size: 0.8rem; }
+    .book-toc ol { gap: 0; justify-content: space-evenly; display: flex; padding: 0 0.8rem; }
+    .book-toc a { padding: 0.4rem 0.2rem; letter-spacing: 0.1em; }
+    .book-chapter { padding: 74vh 2.9rem 46vh 1.6rem; }
+    .book-chapter > *, .book-chapter:nth-of-type(even) > * { width: auto; margin-left: 0; }
+    .book-page .chapter-body p { font-size: 0.96rem; }
+    .book-page .place-paths { padding-right: 3rem; }
+    #chapters { right: 0.3rem; }
+    #chapters button span { display: none; }
+    #chapters button { min-width: 32px; padding: 0; justify-content: center; }
+}

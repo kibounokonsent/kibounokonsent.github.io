@@ -53,6 +53,10 @@ document.addEventListener("DOMContentLoaded", () => {
         figure.className = "angel-figure";
         figure.innerHTML = `<img src="${IMG}${angel.image}" alt="${angel.name}" loading="lazy">`;
 
+        // 絵を部品に分けてある者は、動かす
+        const actor = { "ekamata.webp": "ekamata" }[angel.image];
+        if (actor && window.EdenActors) { figure.replaceChildren(); figure.classList.add("is-acting"); EdenActors.mount(figure, actor, { places: IMG }); }
+
         const text = document.createElement("div");
         text.className = "angel-text";
 
@@ -95,6 +99,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 (angel.kin.sub ? `<span>${angel.kin.sub}</span>` : "") +
                 "</h3>";
             paragraphs(angel.kin.lines).forEach((p) => kt.appendChild(p));
+
+            if (window.EdenActors) { row.replaceChildren(); row.classList.add("is-acting"); EdenActors.mount(row, "lilin", { places: IMG }); }
 
             kin.append(row, kt);
             sec.appendChild(kin);

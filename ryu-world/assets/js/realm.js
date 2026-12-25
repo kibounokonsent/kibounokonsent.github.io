@@ -15,6 +15,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const works = WORKS.filter((w) => w.world === realmKey);
 
+    // 調律の「景色」を前の形にしているときは、文字と結晶だけの形で組み立てる
+    const plain = document.documentElement.dataset.look === "plain";
+    const layout = !plain ? realm.layout :
+        realm.layout === "stages" ? (works.length ? "scatter" : "none") :
+        realm.layout === "timeline" ? "timeline-classic" : realm.layout;
+
+    if (plain) document.querySelectorAll("#realm-canvas, #fronz-river").forEach((el) => el.remove());
+
     const KANJI = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 
     const eraName = (n) => `第${KANJI[n] || n}の時代`;
@@ -26,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("realm-name").textContent = realm.name;
     document.getElementById("realm-lead").textContent = realm.lead;
 
-    document.body.classList.add(`realm-${realmKey}`, `layout-${realm.layout}`);
+    document.body.classList.add(`realm-${realmKey}`, `layout-${layout.replace("-classic", "")}`);
 
 
     /* ---------- 設定（works.js の lore から） ---------- */
@@ -45,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const h = document.createElement("h2");
         h.className = "reveal";
         h.textContent = block.heading;
-        sec.appendChild(h);
+        if (block.heading) sec.appendChild(h);
 
         (block.text || []).forEach((para) => {
             const p = document.createElement("p");
@@ -61,25 +69,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     });
 
-    if (!lore.length && realm.layout === "none") {
+    if (!lore.length && layout === "none") {
         const p = document.createElement("p");
         p.className = "lore-empty reveal";
-        p.textContent = "この世界の設定は準備中です。";
+        p.textContent = "この世界の設定は準備中。";
         loreBox.appendChild(p);
     }
 
     const worksSection = document.getElementById("realm-works");
     worksSection.parentNode.insertBefore(loreBox, worksSection);
 
-    // 設定と作品の両方がある世界は、作品の前に小さな見出しを置く
-    if (realm.layout !== "none" && lore.length) {
+    // 設定と作品の両方がある世界は、作品の前に小さな見出しを置く（フロンズは時代の区画が見出しになる）
+    if (layout === "scatter" && lore.length) {
         const h = document.createElement("h2");
         h.className = "works-heading reveal";
         h.textContent = "作品";
         worksSection.parentNode.insertBefore(h, worksSection);
     }
 
-    if (realm.layout === "none") {
+    if (layout === "none") {
         worksSection.hidden = true;
     }
 
@@ -117,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         btn.innerHTML =
             `<span class="work-mark">${markSVG()}</span>` +
-            `<span class="work-title">${work.title}` +
+            `<span class="work-title">${work.ruby ? `<ruby>${work.title}<rt>${work.ruby}</rt></ruby>` : work.title}${work.sub ? `<span class="work-sub">　-${work.sub}-</span>` : ""}` +
             `${work.tentative ? '<span class="work-tentative">仮</span>' : ""}` +
             `</span>`;
 
@@ -132,7 +140,96 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const container = document.getElementById("realm-works");
 
-    if (realm.layout === "timeline") {
+    if (layout === "timeline") {
+
+        /*
+         * 時の川：四つの大河を下りながら、時代ごとの景色を旅する。
+         * 背景の景色は fronz-river.js が描く。ここでは時代ごとの区画と、時代への入口を作る。
+         */
+        const eras = [...new Set(works.map((w) => w.era))].sort((a, b) => a - b);
+
+        // 最初の画面から、どの時代にどの作品があるか見えるように
+        const gates = document.createElement("nav");
+        gates.id = "era-gates";
+        gates.setAttribute("aria-label", "時代");
+
+        const rail = document.createElement("nav");
+        rail.id = "era-rail";
+        rail.setAttribute("aria-label", "いまいる時代");
+
+        eras.forEach((era) => {
+
+            const names = works.filter((w) => w.era === era).map((w) => w.title), subs = works.filter((w) => w.era === era && w.sub).map((w) => w.sub);
+
+            const gate = document.createElement("a");
+            gate.href = `#era-${era}`;
+            gate.innerHTML =
+                `<span class="gate-num">${KANJI[era] || era}</span>` +
+                `<span class="gate-names">${names.map((n) => `<span>${n}</span>`).join("")}${subs.map((n) => `<span class="gate-sub">-${n}-</span>`).join("")}</span>`;
+            gates.appendChild(gate);
+
+            const dot = document.createElement("a");
+            dot.href = `#era-${era}`;
+            dot.setAttribute("aria-label", `${eraName(era)}　${names.join("・")}`);
+            dot.innerHTML = `<span>${KANJI[era] || era}</span>`;
+            rail.appendChild(dot);
+
+        });
+
+        document.getElementById("realm-header").appendChild(gates);
+        document.body.appendChild(rail);
+
+        eras.forEach((era) => {
+
+            const row = document.createElement("section");
+            row.className = "era";
+            row.id = `era-${era}`;
+
+            const inEra = works
+                .map((w, i) => ({ w, i }))
+                .filter(({ w }) => w.era === era);
+
+            const stage = document.createElement("div");
+            stage.className = "era-stage";
+
+            const h = document.createElement("h2");
+            h.className = "era-mark";
+            h.innerHTML =
+                `<span class="era-num">${KANJI[era] || era}</span>` +
+                `<span class="era-name">${eraName(era)}</span>`;
+            stage.appendChild(h);
+
+            const list = document.createElement("div");
+            list.className = "era-works";
+            inEra.forEach(({ w, i }) => list.appendChild(workButton(w, i)));
+            stage.appendChild(list);
+
+            row.appendChild(stage);
+            container.appendChild(row);
+
+        });
+
+        // 時代へ：区画の真ん中（景色がいちばんよく見えるところ）へ下っていく
+        const goEra = (e) => {
+            const a = e.target.closest("a");
+            if (!a) return;
+            e.preventDefault();
+            const el = document.querySelector(a.getAttribute("href"));
+            const y = el.getBoundingClientRect().top + window.scrollY + (el.offsetHeight - window.innerHeight) / 2
+                - (Number(el.style.getPropertyValue("--stops")) || 0) * (Number(el.style.getPropertyValue("--step")) || 0) * window.innerHeight / 2;   // 景色がいくつもある時代は、最初の景色へ
+            const calm = document.documentElement.dataset.motion === "off" ||
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
+        };
+        gates.addEventListener("click", goEra);
+        rail.addEventListener("click", goEra);
+
+        const end = document.createElement("p");
+        end.className = "time-end reveal";
+        end.textContent = "そして、時は流れ続ける。";
+        container.appendChild(end);
+
+    } else if (layout === "timeline-classic") {
 
         /*
          * 時の流れ：上から下へ一本の流れが通り、
@@ -174,6 +271,41 @@ document.addEventListener("DOMContentLoaded", () => {
         end.className = "time-end reveal";
         end.textContent = "そして、時は流れ続ける。";
         container.appendChild(end);
+
+    } else if (layout === "stages") {
+
+        /*
+         * 押すと世界が開くページ。ダイヤを押すと、
+         * その世界の景色が広がり、説明がパネルに出る。順に回らなくてよい。
+         * 背景は世界ごとのスクリプトが #realm-canvas に描く
+         * （ミスセオは misseo-mirror.js、その他の世界は other-crystals.js、魂界は soul-river.js、
+         *   刹那の奈落は abyss-fall.js、エイリアスは alias-floor.js）。
+         */
+        const header = document.getElementById("realm-header");
+        // rise の世界（魂界、刹那の奈落、エイリアス）は、設定の言葉を下へ送りながら読む。ほかは導入文の下に小さく置く
+        if (realm.rise && lore.length) {
+            document.body.classList.add("is-rise");
+            const cue = document.createElement("p");
+            cue.className = "rise-cue";
+            cue.textContent = realm.cue || "下へ";
+            header.appendChild(cue);
+        } else if (lore.length) header.appendChild(loreBox);
+        else loreBox.remove();
+
+        const gates = document.createElement("nav");
+        gates.id = "stage-gates";
+        gates.setAttribute("aria-label", "作品");
+
+        works.forEach((w, i) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.dataset.index = String(i);
+            b.textContent = w.label || w.title; if (w.label) b.classList.add("is-long");   // ダイヤの下に添える名前。位置は背景のスクリプトが決める
+            b.addEventListener("click", () => toggleWork(i, b));
+            gates.appendChild(b);
+        });
+
+        header.after(gates);
 
     } else {
 
@@ -225,6 +357,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let openIndex = null;
     let openButton = null;
 
+    // 背景の絵に、どの作品が開いたかを知らせる
+    function tellWork(index) {
+        window.RyuOpenWork = index;
+        window.dispatchEvent(new CustomEvent("ryu-work", { detail: { index } }));
+    }
+
     function closeWork() {
 
         openIndex = null;
@@ -232,6 +370,7 @@ document.addEventListener("DOMContentLoaded", () => {
         openButton = null;
 
         document.body.classList.remove("has-selection");
+        tellWork(-1);
         panel.classList.remove("is-open");
         panel.setAttribute("aria-hidden", "true");
 
@@ -252,14 +391,15 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.classList.add("is-selected");
 
         document.body.classList.add("has-selection");
+        tellWork(index);
 
         eyebrow.textContent =
             [realm.name, w.era ? eraName(w.era) : null, w.genre || null]
                 .filter(Boolean).join("・");
-        nameEl.textContent = w.title + (w.tentative ? "（仮）" : "");
+        nameEl.textContent = w.title + (w.sub ? `　-${w.sub}-` : "") + (w.tentative ? "（仮）" : "");
         // 段落（\n\n）と改行（\n）を反映して表示する
         summaryEl.textContent = "";
-        (w.summary || "あらすじは準備中です。").split("\n\n").forEach((para) => {
+        (w.summary || "あらすじは準備中。").split("\n\n").forEach((para) => {
             const p = document.createElement("p");
             para.split("\n").forEach((line, i) => {
                 if (i > 0) p.appendChild(document.createElement("br"));
@@ -269,7 +409,34 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         summaryEl.classList.toggle("is-empty", !w.summary);
 
-        if (w.url) {
+        // シリーズ：中の作品をひとつずつ並べる
+        (w.items || []).forEach((it) => {
+            const box = document.createElement("div");
+            box.className = "work-item";
+            const add = (tag, cls, text) => {
+                const el = document.createElement(tag);
+                el.className = cls;
+                el.textContent = text;
+                box.appendChild(el);
+                return el;
+            };
+            add("h3", "work-item-title", it.title);
+            if (it.note) add("p", "work-item-note", it.note);
+            if (it.summary) add("p", "work-item-text", it.summary);
+            if (it.url) {
+                const a = add("a", "work-item-link", it.linkLabel || "作品を見る");
+                a.href = it.url;
+                if (/^https?:/.test(it.url)) { a.target = "_blank"; a.rel = "noopener"; }
+            } else {
+                add("p", "work-item-note", "準備中");
+            }
+            summaryEl.appendChild(box);
+        });
+
+        if (w.items) {
+            link.hidden = true;
+            soon.hidden = true;
+        } else if (w.url) {
             link.href = w.url;
             // 作品ではなく「世界」へ入るものは、ボタンの言葉を変えられる
             link.textContent = w.linkLabel || "作品を見る";
@@ -285,6 +452,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         panel.classList.add("is-open");
+        panel.scrollTop = 0;
+        requestAnimationFrame(() => { panel.scrollTop = 0; });
         panel.setAttribute("aria-hidden", "false");
 
     }
@@ -296,5 +465,29 @@ document.addEventListener("DOMContentLoaded", () => {
             closeWork();
         }
     });
+
+    // 開いたまま、隣の世界へ移れるように
+    if (layout === "stages" && works.length > 1) {
+        const buttons = [...document.querySelectorAll("#stage-gates button")];
+        const step = (d) => {
+            if (openIndex === null) return;
+            const n = (openIndex + d + works.length) % works.length;
+            toggleWork(n, buttons[n]);
+        };
+        const nav = document.createElement("div");
+        nav.id = "work-steps";
+        [["前の世界", -1], ["閉じる", 0], ["次の世界", 1]].forEach(([label, d]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = label;
+            b.addEventListener("click", () => d ? step(d) : closeWork());
+            nav.appendChild(b);
+        });
+        document.getElementById("work-panel-inner").appendChild(nav);
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowRight") step(1);
+            if (e.key === "ArrowLeft") step(-1);
+        });
+    }
 
 });

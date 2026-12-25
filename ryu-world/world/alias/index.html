@@ -34,17 +34,21 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap">
 
     <link rel="stylesheet" href="../../assets/css/realm.css">
+    <link rel="stylesheet" href="../../assets/css/stages.css" data-scenery>
     <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../assets/js/ryu-tuning.js" data-ambient="realm"></script>
+    <script src="../../assets/js/ryu-tuning.js" data-ambient="realm" data-look="true"></script>
 
 </head>
 
 <!-- data-realm で、どの世界のページかを指定する（中身は works.js から組み立てる） -->
 <body data-realm="alias">
 
+    <!-- 世界の底（alias-floor.js） -->
+    <canvas id="realm-canvas" aria-hidden="true"></canvas>
+
     <main id="realm-page">
 
-        <!-- 十二使徒の鎖（背景。alias-chains.js が描く） -->
+        <!-- 十二使徒の鎖（調律で「前の形」にしたときの背景。alias-chains.js が描く） -->
         <canvas id="alias-chains" aria-hidden="true"></canvas>
 
         <a id="back-to-map" href="../index.html">世界地図へ戻る</a>
@@ -65,7 +69,7 @@
                 <h2 id="work-name"></h2>
                 <div id="work-summary"></div>
                 <a id="work-link" href="#">作品を見る</a>
-                <p id="work-soon">作品ページは準備中です</p>
+                <p id="work-soon">作品ページは準備中</p>
             </div>
         </aside>
 
@@ -73,7 +77,17 @@
 
     <script src="../../assets/js/works.js"></script>
     <script src="../../assets/js/realm.js"></script>
-    <script src="../../assets/js/alias-chains.js"></script>
+    <script>
+        // 設定の文章ができてから、背景を動かす（調律で「前の形」を選んでいるときは、鎖だけの背景）
+        document.addEventListener("DOMContentLoaded", () => {
+            const plain = document.documentElement.dataset.look === "plain";
+            if (!plain) document.getElementById("alias-chains").remove();
+            const s = document.createElement("script");
+            s.src = plain ? "../../assets/js/alias-chains.js" : "../../assets/js/alias-floor.js";
+            document.body.appendChild(s);
+        });
+    </script>
+    <script src="../../assets/js/eden-clear.js"></script>
 
 </body>
 

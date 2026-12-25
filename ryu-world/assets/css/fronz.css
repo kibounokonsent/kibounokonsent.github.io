@@ -1,0 +1,364 @@
+/* =========================================================
+   龍の世界 / フロンズワールド ― 時の川
+   背景（fronz-river.js）の上に、見出しと時代ごとの作品を置く。
+   共通の見た目は realm.css、ここはフロンズだけの上書き。
+   ========================================================= */
+
+#fronz-river {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+
+    width: 100%;
+    height: 100%;
+
+    pointer-events: none;
+}
+
+/* 共通の黒い背景は、川の景色に場所をゆずる */
+body.realm-fronz { background: transparent; }   /* 黒は html が持つ */
+.realm-fronz #realm-page::before { display: none; }
+.realm-fronz #realm-page { isolation: auto; padding: 0; }
+.realm-fronz.layout-timeline #realm-works { max-width: none; }
+
+.realm-fronz { --soft: 0 0 3px rgba(0, 0, 0, 0.85), 0 0 14px rgba(0, 0, 0, 0.75), 0 0 34px rgba(0, 0, 0, 0.6); }
+
+
+/* ---------- 最初の画面：見出しと、八つの時代への入口 ---------- */
+
+.realm-fronz #realm-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    padding: clamp(5.5rem, 15vh, 9rem) clamp(1rem, 4vw, 3rem) clamp(1.6rem, 5vh, 3rem);
+
+    text-shadow: var(--soft);
+}
+
+.realm-fronz #realm-lead { max-width: 38rem; opacity: 0.92; }
+
+#era-gates {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+
+    width: 100%;
+    max-width: 76rem;
+    margin-top: auto;
+}
+
+#era-gates a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+
+    padding: 0.9rem 0.3rem;
+
+    color: rgba(244, 242, 236, 0.9);
+    text-decoration: none;
+
+    transition: transform 0.5s ease, color 0.4s ease;
+}
+
+.gate-num {
+    display: grid;
+    place-items: center;
+
+    width: 2.5rem;
+    height: 2.5rem;
+
+    font-size: 0.95rem;
+    color: rgb(var(--accent));
+
+    background: rgba(3, 9, 9, 0.6);
+    border: 1px solid rgba(var(--accent), 0.55);
+    border-radius: 50%;
+
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+
+.gate-names {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+    text-align: center;
+    white-space: nowrap;
+}
+
+#era-gates a:hover,
+#era-gates a:focus-visible { transform: translateY(-4px); color: #fff; }
+
+#era-gates a:hover .gate-num,
+#era-gates a:focus-visible .gate-num { background: rgba(var(--accent), 0.22); box-shadow: 0 0 18px rgba(var(--accent), 0.4); }
+
+#era-gates a:focus-visible,
+#era-rail a:focus-visible { outline: 1px solid rgba(var(--accent), 0.8); outline-offset: 3px; }
+
+
+/* ---------- 設定の一節：光の柱をくぐるところ ---------- */
+
+.realm-fronz #realm-lore {
+    display: grid;
+    place-items: center;
+
+    max-width: none;
+    min-height: 110vh;
+    margin: 0;
+    padding: 0 6vw;
+
+    text-shadow: var(--soft);
+}
+
+.realm-fronz #realm-lore .lore-block { max-width: 30rem; margin: 0; }
+.realm-fronz #realm-lore p { color: rgba(248, 246, 240, 0.95); }
+
+
+/* ---------- 時代 ---------- */
+
+.realm-fronz .era { display: block; height: calc(280vh + var(--stops, 0) * var(--step, 1) * 100vh); padding: 0; overflow-x: clip; }   /* --stops：次の景色へ下る回数（fronz-river.js が入れる） */
+
+.era-stage {
+    position: sticky;
+    top: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    height: 100vh;
+    height: 100svh;
+    padding: 0 clamp(1rem, 4vw, 4rem);
+
+    opacity: var(--seen, 0);
+    visibility: hidden;
+    transition: visibility 0.2s;
+}
+
+.is-here .era-stage { visibility: visible; }
+
+.realm-fronz .era-mark {
+    flex-direction: column;
+    gap: 0.7rem;
+
+    width: auto;
+    height: auto;
+    margin: 17vh 0 0;
+    padding: 0;
+
+    font-weight: 400;
+
+    background: none;
+    border: 0;
+    box-shadow: none;
+
+    text-shadow: var(--soft);
+}
+
+.realm-fronz .era-num {
+    font-size: clamp(2.4rem, 7vh, 3.8rem);
+    line-height: 1.1;
+
+    color: #f4f2ec;
+}
+
+.realm-fronz .era-name {
+    position: static;
+
+    font-size: 0.86rem;
+    letter-spacing: 0.36em;
+    padding-left: 0.36em;
+
+    color: rgba(240, 240, 234, 0.88);
+}
+
+/* 景色の明るいところでも読めるよう、見出しのうしろだけ淡く沈める（四角い縁は出さない） */
+.realm-fronz .is-long .era-mark { position: relative; }
+.realm-fronz .is-long .era-mark::before {
+    content: "";
+    position: absolute;
+    inset: -4rem -9rem;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(3, 6, 12, 0.62), rgba(3, 6, 12, 0.4) 45%, transparent);
+}
+
+/* いま川が抜けている国の名 */
+.era-place {
+    margin: 0.3rem 0 0;
+
+    font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+    letter-spacing: 0.28em;
+    text-indent: 0.28em;
+
+    color: #fbfaf6;
+    text-shadow: 0 0 3px #000, 0 0 12px rgba(0, 0, 0, 0.95), 0 0 28px rgba(0, 0, 0, 0.8);
+
+    animation: placeIn 0.9s ease both;
+}
+@keyframes placeIn { from { opacity: 0; transform: translateY(0.5rem); } }
+
+/* 作品は、川の両岸に浮かぶ。真ん中は川のために開けておく */
+.realm-fronz .era-works {
+    display: grid;
+    grid-template-columns: repeat(2, auto) minmax(26vw, 30rem) repeat(2, auto);
+    justify-content: center;
+    align-items: start;
+    gap: 1rem clamp(0.6rem, 2vw, 2rem);
+
+    margin: auto 0 clamp(3rem, 9vh, 6rem);
+}
+.realm-fronz .era-works .work:nth-child(1) { grid-column: 2; }
+.realm-fronz .era-works .work:nth-child(2) { grid-column: 4; }
+.realm-fronz .era-works:not(:has(.work:nth-child(2)))::after { content: ""; grid-column: 4; width: 8rem; }
+.realm-fronz .era-works:has(.work:nth-child(3)) .work { grid-row: 1; }
+.realm-fronz .era-works:has(.work:nth-child(3)) .work:nth-child(1) { grid-column: 1; }
+.realm-fronz .era-works:has(.work:nth-child(3)) .work:nth-child(2) { grid-column: 2; }
+.realm-fronz .era-works .work:nth-child(3) { grid-column: 4; }
+.realm-fronz .era-works .work:nth-child(4) { grid-column: 5; }
+
+/* 景色がいくつもある時代：いま着いている作品のダイヤを灯す */
+.realm-fronz .is-long .work .work-mark,
+.realm-fronz .is-long .work .work-title { transition: opacity 0.6s ease, filter 0.6s ease, scale 0.6s ease; }
+.realm-fronz .is-long:has(.work.is-now) .work:not(.is-now):not(:hover):not(:focus-visible) :is(.work-mark, .work-title) { opacity: 0.62; }
+.realm-fronz .is-long .work.is-now .work-mark { scale: 1.22; filter: drop-shadow(0 0 10px rgba(214, 255, 238, 0.95)) drop-shadow(0 0 26px rgba(var(--accent), 0.9)); }
+
+.realm-fronz .work { min-width: 8rem; padding: 0.8rem 0.6rem; }
+.realm-fronz .mark-crystal { width: 42px; height: 60px; }
+.realm-fronz .mark-crystal .f1 { fill: rgba(196, 238, 220, 0.95); }
+.realm-fronz .mark-crystal .f2 { fill: rgba(120, 184, 160, 0.92); }
+.realm-fronz .mark-crystal .f3 { fill: rgba(74, 132, 112, 0.92); }
+.realm-fronz .mark-crystal .f4 { fill: rgba(40, 84, 70, 0.92); }
+.realm-fronz .era .work-mark { filter: drop-shadow(0 0 14px rgba(var(--accent), 0.45)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); animation: floatY 7s ease-in-out infinite; }
+.realm-fronz .work:nth-child(2n) .work-mark { animation-delay: -3s; }
+.realm-fronz .work:nth-child(3n) .work-mark { animation-delay: -5s; }
+
+.realm-fronz .era .work-title {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    letter-spacing: 0.14em;
+
+    color: #fbfaf6;
+    text-shadow: 0 0 3px #000, 0 0 10px rgba(0, 0, 0, 0.95), 0 0 24px rgba(0, 0, 0, 0.85);
+}
+
+/* 古代の街の尖塔に重ならないよう、第一の時代だけ上へ */
+.realm-fronz #era-1 .era-mark { margin-top: 20vh; translate: -25vw 0; }
+
+/* 雪の時代だけは地面が明るいので、文字の後ろの闇を濃く */
+#era-5 .era-works { position: relative; }
+#era-5 .era-works::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem -9rem;
+    z-index: 0;
+    background: radial-gradient(closest-side, rgba(10, 16, 22, 0.62), transparent);
+}
+
+.realm-fronz .time-end {
+    margin: 0;
+    padding: 0 1rem 16vh;
+    width: auto;
+
+    text-align: center;
+
+    color: rgba(255, 226, 210, 0.92);
+    background: none;
+    text-shadow: var(--soft);
+}
+
+
+/* ---------- いまいる時代 ---------- */
+
+#era-rail {
+    position: fixed;
+    left: clamp(0.8rem, 2vw, 1.8rem);
+    top: 50%;
+    z-index: 5;
+
+    display: flex;
+    flex-direction: column;
+
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+.in-eras #era-rail { opacity: 1; visibility: visible; }
+
+#era-rail::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 1.2rem;
+    bottom: 1.2rem;
+    width: 1px;
+    background: rgba(240, 240, 234, 0.25);
+}
+
+#era-rail a {
+    position: relative;
+
+    display: grid;
+    place-items: center;
+
+    width: 2.75rem;
+    height: 2.75rem;
+
+    color: rgba(244, 242, 236, 0.75);
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+#era-rail span {
+    display: grid;
+    place-items: center;
+
+    width: 1.7rem;
+    height: 1.7rem;
+
+    background: rgba(4, 7, 8, 0.72);
+    border: 1px solid rgba(240, 240, 234, 0.22);
+    border-radius: 50%;
+
+    transition: background 0.5s, color 0.5s, border-color 0.5s;
+}
+
+#era-rail a:hover span { border-color: rgba(var(--accent), 0.9); color: #fff; }
+#era-rail a[aria-current] span { background: rgb(var(--accent)); border-color: rgb(var(--accent)); color: #04110d; }
+
+
+@media (max-width: 900px) {
+    #era-gates { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 40rem; row-gap: 0.4rem; }
+    .gate-names { font-size: 0.8rem; }
+}
+
+@media (max-width: 700px) {
+    .realm-fronz #realm-header { padding-top: 5rem; }
+    .realm-fronz #realm-lead { font-size: 0.88rem; line-height: 2; }
+    #era-gates a { gap: 0.45rem; padding: 0.55rem 0.1rem; }
+    .gate-num { width: 2.1rem; height: 2.1rem; font-size: 0.85rem; }
+    .gate-names { font-size: 0.75rem; letter-spacing: 0; gap: 0.1rem; }
+    .realm-fronz .era { height: calc(240vh + var(--stops, 0) * var(--step, 1) * 100vh); }
+    .realm-fronz .era-mark { margin-top: 15vh; }
+    .realm-fronz #era-1 .era-mark { margin-top: 46.5vh; translate: none; gap: 0.1rem; }
+    .realm-fronz #era-1 .era-num { font-size: 1.7rem; }
+    .realm-fronz .era-works, .realm-fronz .era-works:has(.work:nth-child(3)) { grid-template-columns: auto minmax(18vw, 1fr) auto; width: 100%; gap: 0.8rem 0; margin-bottom: 9vh; }
+    .realm-fronz .era-works .work:nth-child(odd) { grid-column: 1 !important; }
+    .realm-fronz .era-works .work:nth-child(even) { grid-column: 3 !important; }
+    .realm-fronz .era-works:has(.work:nth-child(3)) .work:nth-child(n + 3) { grid-row: 2; }
+    .realm-fronz .era-works:not(:has(.work:nth-child(2)))::after { content: none; }
+    .realm-fronz .work { min-width: 7.4rem; }
+    .realm-fronz .mark-crystal { width: 34px; height: 48px; }
+    #era-rail { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .realm-fronz .era .work-mark { animation: none; } }
+:root[data-motion="off"] .realm-fronz .era .work-mark { animation: none; }

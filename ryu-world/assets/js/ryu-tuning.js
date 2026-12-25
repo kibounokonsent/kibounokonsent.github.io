@@ -3,7 +3,11 @@
    =========================================================
    ・響き … サイト全体の音（環境音と、触れたときの音）
    ・揺らぎ … 演出の動き（止めると、動きはすべて静止する）
+   ・景色 … 世界のページを、景色で見るか、前の形（文字と結晶だけ）で見るか
+              （フロンズ・ミスセオ・その他の世界・魂界・刹那の奈落・エイリアスのページのみ。切り替えると開き直す）
    ・眺め … 世界地図を立体で見るか、真上から平面で見るか（地図のページのみ）
+
+   ・クレジット … 絵・音楽などの一覧を開く（中身は credits.js）
 
    音はすべてその場で合成する（音声ファイルは使わない）。
    ブラウザの決まりで、最初に画面に触れるまでは鳴らない。
@@ -12,6 +16,7 @@
      <script src=".../ryu-tuning.js"
              data-ambient="deep"      … 環境音の種類（deep / genesis / realm / none）
              data-view="true"         … 「眺め」の項目を出す（世界地図のみ）
+             data-look="true"         … 「景色」の項目を出す（data-scenery の付いた CSS を切り替える）
              data-pos="map"></script> … ボタンの位置の調整（map / below-music）
 
    他のスクリプトからは window.RyuTuning を使う：
@@ -23,6 +28,40 @@
      window.addEventListener("ryu-tuning", e => e.detail.settings)
    ========================================================= */
 
+/*
+ * 描く細かさ。ふだんは画面に合わせ、描くのが追いつかない端末でだけ、少しずつ粗くする（2段まで）。
+ *   RyuPace.fit(上限) … canvas を画面の何倍の細かさで描くか。大きさを決めるところ（resize）で呼ぶ
+ * 粗くしたら resize を知らせるので、それぞれのページが描き直す。閉じるまでは、次のページでも同じ細かさを使う
+ */
+window.RyuPace = (function () {
+
+    "use strict";
+
+    const STEPS = [1, 0.8, 0.62];
+    let step = 0, used = false, gaps = [], last = 0, from = performance.now();
+    try { step = Math.min(2, Number(sessionStorage.getItem("ryu-pace")) || 0); } catch (e) { /* 覚えられなくてもよい */ }
+
+    function look(now) {
+        const d = now - last; last = now;
+        // 読み込み直後と、裏へ回って戻った直後は数えない
+        if (d > 600 || now - from < 3000) gaps = []; else gaps.push(d);
+        if (gaps.length >= 70) {
+            const mid = gaps.sort((a, b) => a - b)[35]; gaps = [];
+            if (used && mid > 42) {
+                step++; from = now;
+                try { sessionStorage.setItem("ryu-pace", step); } catch (e) { /* 同上 */ }
+                window.dispatchEvent(new Event("resize"));
+            }
+        }
+        if (step < 2) requestAnimationFrame(look);
+    }
+    requestAnimationFrame(look);
+    document.addEventListener("visibilitychange", () => { from = performance.now(); gaps = []; });
+
+    return { fit(max) { used = true; return Math.min(window.devicePixelRatio || 1, max) * STEPS[step]; }, get rate() { return STEPS[step]; } };
+
+})();
+
 (function () {
 
     "use strict";
@@ -31,6 +70,7 @@
     const OPT = {
         ambient: script?.dataset.ambient || "none",
         view: script?.dataset.view === "true",
+        look: script?.dataset.look === "true",
         pos: script?.dataset.pos || "",
         ui: script?.dataset.ui !== "none"
     };
@@ -38,7 +78,7 @@
     const KEY = "ryu-tuning";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const settings = { sound: "on", motion: reduce ? "off" : "on", view: "3d" };
+    const settings = { sound: "on", motion: reduce ? "off" : "on", view: "3d", look: "scene" };
 
     try {
         Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || "{}"));
@@ -52,23 +92,37 @@
 
     applyMotion();
 
+    // 前の形で見るときは、景色のための CSS を外す（ページが描かれる前に決める）
+    if (OPT.look) {
+        root.dataset.look = settings.look;
+        if (settings.look === "plain") {
+            document.querySelectorAll("link[data-scenery]").forEach((l) => l.remove());
+        }
+    }
+
+    // 景色の絵を待つあいだの「読み込み中」。各ページの描画から RyuLoading(true / false) で呼ぶ
+    let loadingEl = null, loadingOn = false;
+    window.RyuLoading = (on) => {
+        on = !!on; if (on === loadingOn || !document.body) return; loadingOn = on;
+        if (!loadingEl) { loadingEl = document.createElement("p"); loadingEl.id = "ryu-loading"; loadingEl.setAttribute("role", "status"); loadingEl.style.margin = "0"; document.body.appendChild(loadingEl); void loadingEl.offsetWidth; }
+        loadingEl.textContent = on ? "読み込み中" : loadingEl.textContent;
+        loadingEl.classList.toggle("is-on", on); loadingEl.setAttribute("aria-hidden", String(!on));
+    };
+
     /*
-     * 前のページから闇を通ってきたときは、読み込みが済むまで闇のまま待ち、
-     * 済んでから闇の中から現れる（ページの移り変わり）。
+     * ページを開いたら、読み込みが済むまで闇のまま待ち、済んでから闇の中から現れる。
      *   ・画像・フォント（・場面の再生の準備）が揃うまで待つ
-     *   ・待ちが長いときだけ、中央に小さな灯りがともる
+     *   ・少し待たせるときは、中央に小さな灯りと「読み込み中」がともる
      *   ・どんなに遅くても5秒で現れる
      * 楽園の中の場所は、楽園自身の「読み込み中」の闇があるので待たない。
+     * 創世のページは、直に開いたときは自分の幕開けがあるので待たない。
      */
     (function arriveFromDark() {
 
         let arrived = 0;
-        try {
-            arrived = Number(sessionStorage.getItem("ryu-arrive") || 0);
-            sessionStorage.removeItem("ryu-arrive");
-        } catch (e) { return; }
+        try { arrived = Number(sessionStorage.getItem("ryu-arrive") || 0); sessionStorage.removeItem("ryu-arrive"); } catch (e) { /* 使えなくても困らない */ }
+        if (OPT.ambient === "genesis" && (!arrived || Date.now() - arrived > 8000)) return;
 
-        if (!arrived || Date.now() - arrived > 8000) return;
         if (root.classList.contains("in-eden-shell")) return;
 
         root.classList.add("ryu-waiting");
@@ -187,7 +241,52 @@ html.ryu-waiting::before {
     background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.5px, rgba(255, 255, 255, 0.28) 3px, rgba(255, 255, 255, 0.07) 0.55rem, transparent 1.1rem);
     opacity: 0;
     pointer-events: none;
-    animation: ryuWaitMark 2.8s ease-in-out 0.9s infinite;
+    animation: ryuWaitMark 2.8s ease-in-out 0.35s infinite;
+}
+
+/* 読み込み中の言葉。ページが来るまでは真ん中に、来たあと景色の絵を待つあいだは下に小さく */
+html.ryu-waiting::after,
+#ryu-loading {
+    position: fixed;
+    left: 50%;
+    z-index: 2147483000;
+    font: 400 0.82rem/1.6 "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+    white-space: nowrap;
+    color: rgba(240, 240, 236, 0.86);
+    text-shadow: 0 0 4px #000, 0 0 14px rgba(0, 0, 0, 0.9);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+html.ryu-waiting::after {
+    content: "読み込み中";
+    top: calc(50% + 1.9rem);
+    opacity: 0;
+    animation: ryuTuningIn2 0.6s ease 0.35s forwards;
+}
+
+@keyframes ryuTuningIn2 { to { opacity: 1; } }
+
+#ryu-loading {
+    bottom: max(1.2rem, env(safe-area-inset-bottom));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+#ryu-loading.is-on { opacity: 1; }
+
+#ryu-loading::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-left: -0.8rem;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0 1.5px, rgba(255, 255, 255, 0.28) 3px, transparent 0.75rem);
+    animation: ryuWaitMark 1.8s ease-in-out infinite;
 }
 
 @keyframes ryuWaitMark {
@@ -423,6 +522,88 @@ html.ryu-revealing body {
 .rt-sep {
     opacity: 0.25;
 }
+
+.rt-credits {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0;
+
+    text-align: left;
+
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: none;
+    color: inherit;
+
+    font: inherit;
+    font-size: 0.86rem;
+    letter-spacing: 0.24em;
+
+    opacity: 0.8;
+
+    cursor: pointer;
+}
+
+.rt-credits::after { content: "→"; float: right; letter-spacing: 0; opacity: 0.6; }
+.rt-credits:hover { opacity: 1; }
+
+.ryu-credits {
+    box-sizing: border-box;
+    width: min(44rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: min(84vh, 52rem);
+    margin: auto;
+    padding: 0;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    color: #ece9e2;
+    font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    text-align: left;
+
+    background: #08080b;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 80px #000;
+}
+
+.ryu-credits::backdrop { background: rgba(0, 0, 0, 0.72); }
+
+.rc-inner { padding: clamp(1.6rem, 5vw, 3rem) clamp(1.3rem, 5vw, 3rem) 1rem; }
+.rc-title { margin: 0 0 2rem; font-size: 1.5rem; font-weight: 400; letter-spacing: 0.24em; }
+.rc-group { margin: 0 0 2.2rem; }
+.rc-group h3 { margin: 0 0 0.4rem; font-size: 0.88rem; font-weight: 500; letter-spacing: 0.18em; color: rgba(236, 233, 226, 0.7); }
+.rc-group dl { margin: 0; }
+.rc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.2rem 1.6rem; padding: 0.8rem 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.rc-row dt, .rc-row dd { margin: 0; font-size: 0.95rem; line-height: 1.8; letter-spacing: 0.06em; }
+.rc-row small { display: block; font-size: 0.82rem; color: rgba(236, 233, 226, 0.7); }
+.rc-row a { color: inherit; text-underline-offset: 0.3em; }
+
+.rc-close {
+    position: sticky;
+    bottom: 0;
+
+    display: block;
+    width: 100%;
+    min-height: 3.2rem;
+
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    background: #08080b;
+    color: inherit;
+
+    font: inherit;
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+
+    cursor: pointer;
+}
+
+.rc-close:hover { background: #17171d; }
+.rc-close:focus-visible, .rc-row a:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.7); outline-offset: -3px; }
+
+@media (max-width: 600px) { .rc-row { grid-template-columns: 1fr; } }
 
 .rt-note {
     margin: 0.8rem 0 0;
@@ -926,6 +1107,12 @@ html.ryu-revealing body {
 
         window.dispatchEvent(new CustomEvent("ryu-tuning", { detail: { key, value, settings: { ...settings } } }));
 
+        // 景色の切り替えは、ページを組み立て直す
+        if (key === "look" && OPT.look) {
+            scrollTo(0, 0);
+            setTimeout(() => location.reload(), 260);
+        }
+
     }
 
     // 別のページ（楽園の枠など）で変えられたとき
@@ -957,7 +1144,8 @@ html.ryu-revealing body {
     const ROWS = [
         { key: "sound", name: "響き", en: "RESONANCE", opts: [["on", "鳴らす"], ["off", "静める"]] },
         { key: "motion", name: "揺らぎ", en: "MOTION", opts: [["on", "動かす"], ["off", "止める"]] },
-        { key: "view", name: "眺め", en: "VIEW", opts: [["3d", "立体"], ["flat", "平面"]], only: "view" }
+        { key: "view", name: "眺め", en: "VIEW", opts: [["3d", "立体"], ["flat", "平面"]], only: "view" },
+        { key: "look", name: "景色", en: "SCENERY", opts: [["scene", "見せる"], ["plain", "前の形"]], only: "look" }
     ];
 
     function buildUI() {
@@ -986,6 +1174,7 @@ html.ryu-revealing body {
             "<span>調律</span></button>" +
             '<div class="ryu-tuning-panel" id="ryu-tuning-panel" role="group" aria-label="調律">' +
             '<p class="rt-eyebrow">TUNING</p>' + rows +
+            '<button type="button" class="rt-credits" aria-haspopup="dialog">クレジット</button>' +
             '<p class="rt-note">選んだ調律は、龍の世界のどこへ行っても続く。</p>' +
             "</div>";
 
@@ -1013,6 +1202,12 @@ html.ryu-revealing body {
             });
         });
 
+        wrap.querySelector(".rt-credits").addEventListener("click", (e) => {
+            e.stopPropagation();
+            setOpen(false);
+            openCredits(toggle);
+        });
+
         // 板の中の操作が、後ろの地図などに伝わらないように
         ["pointerdown", "pointerup", "wheel"].forEach((type) => {
             wrap.addEventListener(type, (e) => e.stopPropagation());
@@ -1030,6 +1225,85 @@ html.ryu-revealing body {
         });
 
         updateUI();
+
+    }
+
+    /* ---------- クレジット一覧 ---------- */
+
+    const CREDITS_SRC = script ? new URL("credits.js", script.src).href : "";
+    let creditsBox = null;
+
+    function openCredits(back) {
+
+        if (!window.RYU_CREDITS) {
+            const s = document.createElement("script");
+            s.src = CREDITS_SRC;
+            s.onload = () => window.RYU_CREDITS && openCredits(back);
+            document.head.appendChild(s);
+            return;
+        }
+
+        if (!creditsBox) {
+
+            const el = (tag, cls, text) => {
+                const n = document.createElement(tag);
+                if (cls) n.className = cls;
+                if (text) n.textContent = text;
+                return n;
+            };
+
+            creditsBox = el("dialog", "ryu-credits");
+            creditsBox.setAttribute("aria-label", "クレジット");
+
+            const inner = el("div", "rc-inner");
+            inner.append(el("p", "rt-eyebrow", "CREDITS"), el("h2", "rc-title", "クレジット"));
+
+            window.RYU_CREDITS.forEach((group) => {
+                const sec = el("section", "rc-group");
+                const list = el("dl");
+                sec.append(el("h3", "", group.title), list);
+                group.items.forEach((it) => {
+                    const row = el("div", "rc-row");
+                    const dd = el("dd");
+                    if (it.url) {
+                        const a = el("a", "", it.who);
+                        a.href = it.url;
+                        a.target = "_blank";
+                        a.rel = "noopener";
+                        dd.append(a);
+                    } else {
+                        dd.append(el("span", "", it.who));
+                    }
+                    if (it.note) dd.append(el("small", "", it.note));
+                    row.append(el("dt", "", it.what), dd);
+                    list.append(row);
+                });
+                inner.append(sec);
+            });
+
+            const close = el("button", "rc-close", "閉じる");
+            close.type = "button";
+            close.addEventListener("click", () => creditsBox.close());
+            creditsBox.append(inner, close);
+
+            // 一覧の中の操作が、後ろのページに伝わらないように
+            ["click", "pointerdown", "pointerup", "wheel", "keydown"].forEach((type) => {
+                creditsBox.addEventListener(type, (e) => {
+                    if (type === "click" && e.target === creditsBox) creditsBox.close();
+                    e.stopPropagation();
+                });
+            });
+
+            creditsBox.addEventListener("close", () => { CUES.close(); creditsBox.back?.focus(); });
+
+            document.body.appendChild(creditsBox);
+
+        }
+
+        creditsBox.back = back;
+        creditsBox.showModal();
+        creditsBox.scrollTop = 0;
+        CUES.open();
 
     }
 

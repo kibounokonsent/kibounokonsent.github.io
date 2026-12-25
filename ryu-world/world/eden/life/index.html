@@ -5,31 +5,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- 読み込みの最初の一瞬、白い画面が出ないように -->
-    <style>html{background:#000}</style>
+    <style>html{background:#e9e9e7}</style>
 
-    <title>生命の木 ― 悠久の楽園 ― 龍の世界</title>
+    <title>生命の樹 ― 悠久の楽園 ― 龍の世界</title>
     <link rel="icon" href="../../../assets/images/favicon.svg" type="image/svg+xml">
 
     <!-- OGP / SNS共有用 -->
-    <meta name="description" content="悠久の楽園に立つ生命の木。球の上に、光が順に灯っていく。">
+    <meta name="description" content="悠久の楽園に立つ生命の樹。根もとから梢へ、黒い光が登っていく。">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="龍の世界">
     <meta property="og:locale" content="ja_JP">
-    <meta property="og:title" content="生命の木 ― 悠久の楽園 ― 龍の世界">
-    <meta property="og:description" content="悠久の楽園に立つ生命の木。球の上に、光が順に灯っていく。">
+    <meta property="og:title" content="生命の樹 ― 悠久の楽園 ― 龍の世界">
+    <meta property="og:description" content="悠久の楽園に立つ生命の樹。根もとから梢へ、黒い光が登っていく。">
     <meta property="og:url" content="https://kibounokonsent.github.io/ryu-world/world/eden/life/">
     <meta property="og:image" content="https://kibounokonsent.github.io/ryu-world/assets/images/ogp/eden-life.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="生命の木 ― 悠久の楽園 ― 龍の世界のOGP画像">
+    <meta property="og:image:alt" content="生命の樹 ― 悠久の楽園 ― 龍の世界のOGP画像">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="生命の木 ― 悠久の楽園 ― 龍の世界">
-    <meta name="twitter:description" content="悠久の楽園に立つ生命の木。球の上に、光が順に灯っていく。">
+    <meta name="twitter:title" content="生命の樹 ― 悠久の楽園 ― 龍の世界">
+    <meta name="twitter:description" content="悠久の楽園に立つ生命の樹。根もとから梢へ、黒い光が登っていく。">
     <meta name="twitter:image" content="https://kibounokonsent.github.io/ryu-world/assets/images/ogp/eden-life.jpg">
 
     <!-- 楽園の枠（音楽を流し続ける外側のページ）の中で開く -->
     <script src="../../../assets/js/eden-frame.js" data-place="life"></script>
+    <!-- 調律の「景色」に合わせて、いまの形（index）と前の形（plain）を行き来する -->
+    <script src="../../../assets/js/eden-look.js" data-here="scene" data-scene="index.html" data-plain="plain.html"></script>
 
     <!-- 明朝体を端末に関係なく同じ見た目で表示する（Android など明朝体の無い端末向け） -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,20 +39,24 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap">
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
-    <link rel="stylesheet" href="../../../assets/css/eden-places.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-ascent.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-place.css">
     <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music"></script>
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
 
 </head>
 
-<!-- 木の種類は data-tree、球の色（白／黒）は data-tone で決まる（球の位置や光の向きは eden-tree.js） -->
-<body class="eden-place tree-page" data-tree="life" data-tone="dark">
+<!--
+    文章はこのファイルに、景色の動きは eden-place.js にある。
+      data-at … 文章を置く場所（l 左 / r 右 / c 中央の下）
+      is-light … 明るい景色の上の、黒い文字
+-->
+<body class="eden-ascent eden-spot is-tree is-light" data-place="life" data-places="../../../assets/eden/places/" data-images="../../../assets/images/">
 
-    <div class="place-backdrop" aria-hidden="true"></div>
-
-    <!-- ==================================================
-         操作
-         ================================================== -->
+    <div id="scenes" aria-hidden="true">
+        <canvas id="tree"></canvas>
+        <div id="veil"><i class="l"></i><i class="r"></i><i class="b"></i><i class="low"></i><i class="l w"></i><i class="r w"></i><i class="b w"></i><i class="low w"></i></div>
+    </div>
 
     <a id="back-to-map" href="../gate/index.html">悠久の楽園へ戻る</a>
 
@@ -58,47 +64,51 @@
         <span class="music-icon" aria-hidden="true"></span>
         <span class="music-label">歓喜の歌</span>
     </button>
-
-    <!-- 歓喜の歌（楽園の全ページで続けて流れる） -->
     <audio id="music" src="../../../assets/eden/joy.mp3" loop preload="none"></audio>
 
+    <main>
 
-    <main class="place-page">
-
-        <header class="place-hero">
-            <p class="hero-en">TREE OF LIFE</p>
-            <h1>生命の木</h1>
-        </header>
-
-        <!-- 木の絵。球の上に光が順に灯る -->
-        <figure id="tree-figure" class="tree-figure">
-            <img src="../../../assets/eden/places/tree-life.webp" alt="生命の木">
-        </figure>
-
-        <article class="place-lore">
-            <!-- この場所の資料（<section class="lore-block"> を増やせば書き足せる） -->
-            <section class="lore-block">
-                <h2>生命の実</h2>
-                <p>エバは生命の実を得た。</p>
-                <p>エバの命より、<br>最初の竜セツは生まれた。</p>
-                <p>白き身に黒き紋を宿す竜であった。</p>
-                <p>すべての竜はその血を継ぐ。</p>
-                <p class="lore-cite">― 龍の書　第五章「始まりの子ら」より</p>
-            </section>
-        </article>
-
-        <!-- 楽園のほかの場所へ -->
-        <section class="place-paths">
-            <h2>楽園のほかの場所</h2>
-            <nav class="eden-gates" data-eden-gates aria-label="楽園の場所"></nav>
+        <section id="cross">
+            <header class="title">
+                <h1>生命の樹</h1>
+                <p>エバのそばに立つ、<br>黒い球の樹。</p>
+            </header>
+            <p class="go">登っていく</p>
         </section>
+
+        <div class="beat is-light" data-at="r">
+            <h2>生命の実</h2>
+            <p class="voice">エバは生命の実を得た。</p>
+            <p class="from">― 龍の書　第五章「始まりの子ら」より</p>
+        </div>
+        <div class="beat is-light" data-at="l">
+            <p class="voice">エバの命より、<br>最初の竜セツは生まれた。</p>
+            <p class="voice">白き身に黒き紋を宿す竜であった。</p>
+            <p class="from">― 龍の書　第五章「始まりの子ら」より</p>
+        </div>
+        <div class="beat is-light" data-at="r">
+            <p class="voice">すべての竜はその血を継ぐ。</p>
+            <p class="from">― 龍の書　第五章「始まりの子ら」より</p>
+        </div>
+        <div class="beat is-light" data-at="l">
+            <h2>エバ</h2>
+            <p>龍の羽根の一枚から生まれた者。<br>この樹のそばにいる。</p>
+            <p>ふだんはアダムと別々に過ごし、<br>ときどき言葉を交わす。</p>
+            <p class="to"><a href="../knowledge/index.html">知恵の樹へ</a></p>
+        </div>
+
+        <!-- 楽園のほかの場所（一覧は eden-places.js） -->
+        <div class="beat is-last is-light" data-at="c">
+            <p class="small">楽園のほかの場所</p>
+            <nav class="ways" aria-label="楽園のほかの場所"></nav>
+        </div>
 
     </main>
 
-
     <script src="../../../assets/js/eden-music.js"></script>
     <script src="../../../assets/js/eden-places.js"></script>
-    <script src="../../../assets/js/eden-tree.js"></script>
+    <script src="../../../assets/js/eden-place.js"></script>
+    <script src="../../../assets/js/eden-clear.js"></script>
 
 </body>
 

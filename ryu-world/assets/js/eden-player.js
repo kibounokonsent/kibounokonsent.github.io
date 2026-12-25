@@ -438,7 +438,7 @@
 
         start() {
 
-            this.timerStart = performance.now();
+            this.timerStart = this.now();
             this.running = true;
             this.frameTime = 1000 / FPS;
             this.lastStep = performance.now();
@@ -536,6 +536,30 @@
             [...this.targets].forEach((t) =>
                 this.startHats(t, "event_whenbroadcastreceived", name)
             );
+
+        }
+
+        /* 作品の中の時刻（skipAhead で先へ進めた分を足す） */
+        now() {
+            return performance.now() + (this.skipped || 0);
+        }
+
+        /* 描かずに、作品を先へ進める（秒）。始まりの演出を飛ばして、落ち着いた姿から見せるとき */
+        async skipAhead(seconds) {
+
+            this.timerStart = this.now();
+            this.targets.forEach((t) => this.startHats(t, "event_whenflagclicked"));
+
+            const n = Math.round(seconds * FPS);
+
+            for (let i = 0; i < n; i++) {
+                this.skipped = (this.skipped || 0) + 1000 / FPS;
+                this.step();
+                // ページの動きを止めないよう、少しずつ
+                if (i % 20 === 19) await new Promise((r) => setTimeout(r, 0));
+            }
+
+            this.frameTime = 1000 / FPS;
 
         }
 
@@ -662,7 +686,7 @@
 
                 case "sensing_mousex": return this.mouse.x;
                 case "sensing_mousey": return this.mouse.y;
-                case "sensing_timer": return (performance.now() - this.timerStart) / 1000;
+                case "sensing_timer": return (this.now() - this.timerStart) / 1000;
 
                 case "looks_costume": return this.field(b, "COSTUME");
 
@@ -857,9 +881,9 @@
 
                 case "control_wait": {
                     const ms = Math.max(0, num(this.input(b, "DURATION", t))) * 1000;
-                    const start = performance.now();
+                    const start = this.now();
                     yield;
-                    while (performance.now() - start < ms) yield;
+                    while (this.now() - start < ms) yield;
                     return;
                 }
 
@@ -1065,7 +1089,7 @@
              * 絵は柔らかい筆致なので、内部の解像度に上限を設けても見た目は
              * ほとんど変わらない（表示はCSSで画面いっぱいに引き伸ばす）。
              */
-            const MAX_PIXELS = 1280 * 900;
+            const slow = window.RyuPace ? RyuPace.rate : 1, MAX_PIXELS = 1280 * 900 * slow * slow;
             let k = Math.min(dpr, 1.5);
             if (cssW * cssH * k * k > MAX_PIXELS) {
                 k = Math.sqrt(MAX_PIXELS / (cssW * cssH));
@@ -1082,6 +1106,9 @@
 
             this.view = { w: w / scale, h: h / scale };
             this.gl.viewport(0, 0, w, h);
+
+            // 止めてあるあいだに大きさが変わったら、消えたままにならないよう、いまの姿を描き直す
+            if (!this.running && this.targets) this.render();
 
         }
 

@@ -76,6 +76,8 @@ body {
    龍の眼
    ========================================================= */
 
+#dragon-eyes { display: none; }   /* 龍の眼は光らせない */
+
 #dragon-eyes {
     position: fixed;
     inset: 0;
@@ -156,6 +158,10 @@ body {
 #back-to-map:focus-visible {
     opacity: 1;
 }
+
+/* 枠の中では、枠のボタンだけを見せる */
+#music-toggle[hidden],
+.is-quiet #music-toggle { display: none; }
 
 #music-toggle {
     position: fixed;
@@ -446,7 +452,7 @@ body.is-ready::before {
  * （楽園には色が無いので、白と灰だけで）
  */
 body::after {
-    content: "楽園へ";
+    content: "読み込み中";
 
     position: fixed;
     left: 50%;
@@ -663,4 +669,12 @@ body {
         background: rgba(0, 0, 0, 0.76);
     }
 
+}
+
+
+/* 曲の名が長いので、スマホでは小さく */
+@media (max-width: 720px) {
+    #music-toggle { padding-left: 0.6rem; padding-right: 0.6rem; }
+    #music-toggle .music-label { font-size: 0.64rem; letter-spacing: 0.04em; }
+    #music-toggle[aria-pressed="false"] .music-label::after { content: ""; }
 }

@@ -116,20 +116,20 @@ const MIRROR_Z = LAYOUT.aliasZ - LAYOUT.aliasThickness - 22;
 const MIRROR_DEPTH = 0.7;
 const mz = (z) => MIRROR_Z - (z - MIRROR_Z) * MIRROR_DEPTH;
 
-/* 四つの川（色は創世ページと同じ）。角度は画面上の方向 */
+/* 四つの川（色は創世ページと同じ）。角度は画面上の方向。side は名前を川のどちら側に添えるか */
 const RIVERS = [
     // ラプラタ（生命）は生命の樹の側、ナイル（知識）は知恵の樹の側（楽園の第二層と同じ並び）
-    { key: "life", name: "ラプラタ", color: "#c9a24a", angle: -45 },
-    { key: "creation", name: "ドナウ", color: "#9a6fc9", angle: -135 },
-    { key: "knowledge", name: "ナイル", color: "#5f8fc9", angle: 135 },
-    { key: "soul", name: "ガンジス", color: "#4fae9d", angle: 45 }
+    { key: "life", name: "ラプラタ", color: "#c9a24a", angle: -45, side: 1 },
+    { key: "creation", name: "ドナウ", color: "#9a6fc9", angle: -135, side: -1 },
+    { key: "knowledge", name: "ナイル", color: "#5f8fc9", angle: 135, side: 1 },
+    { key: "soul", name: "ガンジス", color: "#4fae9d", angle: 45, side: -1 }
 ];
 
 /* その他の世界（角度°・中心からの距離・高さ） */
 const OTHER_WORLDS = [
-    { a: 200, r: 250, z: 150 },
+    { a: 212, r: 262, z: 196 },   // フロンズの名前の線にかからない高さへ
     { a: 335, r: 265, z: 132 },
-    { a: 20, r: 230, z: 75 },
+    { a: 20, r: 230, z: 112 },   // ミスセオの名前にかからない高さへ
     { a: 110, r: 285, z: 95 },
     { a: 160, r: 215, z: 30 },
     { a: 250, r: 300, z: 20 },
@@ -294,21 +294,30 @@ document.addEventListener("DOMContentLoaded", () => {
         im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.ABYSS_EYE_SVG);
     }
 
-    const WISP = (() => {
-        const c = radialSprite([
-            [0, "#f2ffff"],
-            [0.22, "rgba(170,232,245,0.75)"],
-            [0.5, "rgba(110,200,225,0.22)"],
-            [0.72, "rgba(110,200,225,0)"]
-        ], 64);
-        // 丸く切り抜く
+    // 魂の靄：縁のほどけた丸い光（魂界のページの、もやもやした丸と同じ姿）。形の違うものを三つ
+    const WISPS = [11, 29, 53].map((seed) => {
+        const rnd = seeded(seed);
+        const c = document.createElement("canvas");
+        c.width = c.height = 160;
         const g = c.getContext("2d");
-        g.globalCompositeOperation = "destination-in";
-        g.beginPath();
-        g.arc(32, 32, 32, 0, TAU);
-        g.fill();
+        const puff = (x, y, r, col, a) => {
+            const m = g.createRadialGradient(x, y, 0, x, y, r);
+            m.addColorStop(0, `rgba(${col},${a})`);
+            m.addColorStop(0.5, `rgba(${col},${a * 0.42})`);
+            m.addColorStop(1, `rgba(${col},0)`);
+            g.fillStyle = m;
+            g.fillRect(x - r, y - r, r * 2, r * 2);
+        };
+        puff(80, 80, 72, "96,196,206", 0.5);
+        for (let k = 0; k < 22; k++) {
+            const a = rnd() * TAU;
+            const d = 14 + 26 * rnd();
+            puff(80 + Math.cos(a) * d, 80 + Math.sin(a) * d, 20 + 20 * rnd(),
+                rnd() < 0.7 ? "120,220,214" : "204,244,242", 0.15);
+        }
+        puff(80, 80, 36, "230,255,252", 0.8);
         return c;
-    })();
+    });
 
     /* 星の小さな光（外の世界の瞬きに使う） */
     const STAR_GLOW = radialSprite([
@@ -541,7 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 世界ごとの宇宙（色味は地図上の結晶の色・創世の四色から）
     const UNIVERSE = {
         fronz: makeDeepUniverse(11, [[80, 200, 165], [70, 130, 205], [170, 230, 205], [40, 150, 140]]),
-        misseo: makeDeepUniverse(23, [[201, 162, 74], [95, 143, 201], [154, 111, 201], [79, 174, 157]]),
+        misseo: makeDeepUniverse(23, [[150, 104, 214], [196, 128, 214], [110, 112, 214], [172, 96, 190]]),
         // 楽園：色の無い宇宙。白と灰の星雲、黒い暗黒星雲
         eden: makeDeepUniverse(77, [[210, 210, 214], [150, 150, 156], [240, 240, 238], [90, 90, 96]]),
         // その他の世界：十二の色相から、いくつかの宇宙を用意して使い回す
@@ -647,16 +656,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     {
-        // 創世の四色を、ごく淡く面ごとに映す
+        // フロンズ（緑）と見分けられるよう、ミスセオのページの湖と同じ紫にまとめる。面ごとに少しずつ違う
         const tints = [
-            [120, 150, 190], [150, 130, 185], [185, 165, 120], [110, 165, 155]
+            [150, 124, 214], [178, 138, 220], [204, 150, 206], [128, 132, 216]
         ];
         makeCrystal(
             "misseo", [0, 0, L.misseoZ], rhombus(150, 88), 46, 64,
             {
                 color: (i, isTop) => (isTop ? tints[i] : tints[(i + 2) % 4]),
                 alpha: 0.5, edge: 0.6, ambient: 0.4,
-                universe: UNIVERSE.misseo, stars: 24, starTint: [255, 226, 170]
+                universe: UNIVERSE.misseo, stars: 24, starTint: [236, 206, 255],
+                tintBack: 0.3, tintFront: 0.17, edgeRgb: [226, 212, 255]
             }
         );
     }
@@ -665,7 +675,8 @@ document.addEventListener("DOMContentLoaded", () => {
         "fronz", [0, 0, L.fronzZ], rhombus(140, 82), 44, 56,
         {
             color: [150, 212, 186], alpha: 0.46, edge: 0.7, ambient: 0.45,
-            universe: UNIVERSE.fronz, stars: 24, starTint: [190, 255, 230]
+            universe: UNIVERSE.fronz, stars: 24, starTint: [190, 255, 230],
+            tintBack: 0.17, tintFront: 0.12, edgeRgb: [214, 255, 238]
         }
     );
 
@@ -1405,7 +1416,7 @@ document.addEventListener("DOMContentLoaded", () => {
     otherPos.forEach((p, i) => {
         sprites.push({
             world: "other", pos: p, w: 28, h: 40,
-            rgb: [176, 196, 230], alpha: 0.55, edge: 0.8,
+            rgb: [176, 196, 230], alpha: 0.45, edge: 0.6,
             universe: UNIVERSE.other[i % UNIVERSE.other.length],
             spinPhase: i * 1.3
         });
@@ -1443,7 +1454,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const tint = hslToRgb(group / 12, 0.45, 0.72);
             sprites.push({
                 world: "other", pos: p, w: size, h: size * 1.45,
-                rgb: tint, alpha: 0.5, edge: 0.5, edgeRgb: hslToRgb(group / 12, 0.5, 0.85),
+                rgb: tint, alpha: 0.3, edge: 0.32, edgeRgb: hslToRgb(group / 12, 0.5, 0.85),
                 universe: APOSTLE_UNIVERSE[group],
                 spinPhase: rnd() * TAU
             });
@@ -1473,13 +1484,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    /* 魂界：大地の輪をゆっくり巡る、青白い魂の灯 */
+    /* 魂界：大地の輪をゆっくり巡る、もやもやした丸い魂の光 */
     const SOUL_R = 400;
     const SOUL_Z = L.aliasZ + 30;
-    const wisps = Array.from({ length: 18 }, (_, i) => ({
-        a: (TAU * i) / 18 + (i % 3) * 0.06,
-        z: (i * 7) % 16,
-        size: 26 + ((i * 5) % 12),
+    const wisps = Array.from({ length: 14 }, (_, i) => ({
+        a: (TAU * i) / 14 + (i % 3) * 0.07,
+        z: (i * 7) % 16 + 6,
+        size: 32 + ((i * 17) % 18),
+        img: i % 3,
         delay: (i * 0.37) % 3
     }));
 
@@ -1603,6 +1615,68 @@ document.addEventListener("DOMContentLoaded", () => {
                 white: k % 3 === 0
             }))
         };
+    });
+
+    /*
+     * フロンズの大河：光の柱から垂れたしずくが、フロンズの地で小さく四つに分かれたもの。
+     * エイリアスの川と同じ向き・同じ色で、細く蛇行しながら結晶の縁の手前で消える。
+     */
+    const fronzRivers = rivers.map((rv, i) => {
+        const pts = [];
+        for (let s = 8; s <= 60; s += 1.5) {
+            const w = Math.sin(s * 0.13 + i * 1.7) * 2.2 + Math.sin(s * 0.06 + i * 2.9) * 1.8;
+            pts.push([
+                rv.d[0] * s + rv.p[0] * w,
+                rv.d[1] * s + rv.p[1] * w,
+                L.fronzZ + 0.5
+            ]);
+        }
+        return { rgb: rv.rgb, pts };
+    });
+
+    /*
+     * 楽園の四つの流れ（第二層）：
+     * 樹の根元から色の無い四本が×の形に流れ、楽園の縁から落ちるときに色に染まる。
+     * 落ちた四本は柱の芯へ寄り集まり、ねじれ合いながら一本の光の柱になっていく。
+     * 座標は楽園の結晶の中心（腰＝大樹の地面）からの相対。
+     */
+    const EDEN_EDGE = 32 / Math.SQRT2;   // 腰の菱形の、川の向きでの縁までの距離
+    const edenFlows = rivers.map((rv) => {
+        const at = (r, z, turn = 0) => {
+            const t = rad(rv.angle) + turn;
+            return [Math.cos(t) * r, Math.sin(t) * r, z];
+        };
+        // ×の流れ（色を持たない）
+        const cross = [];
+        for (let r = 3; r <= EDEN_EDGE; r += 1) cross.push(at(r, 4));
+        // 縁からこぼれ、外へ少し張り出して落ち、芯へ寄って、ねじれながら柱に溶ける
+        const fall = [];
+        const N = 70;
+        for (let k = 0; k <= N; k++) {
+            const u = k / N;
+            let r, z, turn = 0;
+            if (u < 0.12) {
+                const v = u / 0.12;
+                r = EDEN_EDGE + 5 * Math.sin(v * Math.PI / 2);
+                z = 4 - 8 * v * v;
+            } else if (u < 0.55) {
+                const v = (u - 0.12) / 0.43;
+                r = EDEN_EDGE + 5 - (EDEN_EDGE + 1) * (v * v * (3 - 2 * v));
+                z = -4 - 76 * v;
+            } else {
+                const v = (u - 0.55) / 0.45;
+                r = 4 - 1 * v;
+                z = -80 - 62 * v;
+                turn = v * TAU * 1.4;
+            }
+            fall.push(at(r, z, turn));
+        }
+        return { rgb: rv.rgb, cross, fall };
+    });
+    // 二本の樹の灯り：生命の樹（ラプラタの側）と知恵の樹（ナイルの側）
+    const EDEN_TREE_LIGHTS = ["life", "knowledge"].map((key) => {
+        const rv = rivers.find((r) => r.key === key);
+        return { rgb: rv.rgb, pos: [rv.d[0] * 9, rv.d[1] * 9, 6] };
     });
 
     /* 螺旋：世界同士・外の世界をつなぐもの */
@@ -2123,9 +2197,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 const [r, g, b] = ap.rgb;
                 const k = face.lit;
                 pathPoly(pp);
-                ctx.fillStyle = rgba(r * k * 0.3 + 10, g * k * 0.3 + 10, b * k * 0.3 + 12, 0.97, br);
+                // エイリアスのページと同じ姿：暗い鉄の杭に、頂の灯りが上から色を落とす
+                let y0 = Infinity;
+                let y1 = -Infinity;
+                pp.forEach((q) => { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+                const up = above ? 0.95 : 0.3;
+                const g2 = ctx.createLinearGradient(0, y0, 0, y1 + 0.1);
+                g2.addColorStop(0, rgba(r * k * up + 12, g * k * up + 12, b * k * up + 14, 0.98, br));
+                g2.addColorStop(0.45, rgba(r * k * 0.34 + 10, g * k * 0.34 + 10, b * k * 0.34 + 13, 0.98, br));
+                g2.addColorStop(1, rgba(r * k * 0.1 + 8, g * k * 0.1 + 8, b * k * 0.1 + 12, 0.98, br));
+                ctx.fillStyle = g2;
                 ctx.fill();
-                ctx.strokeStyle = rgba(r, g, b, 0.75, br);
+                ctx.strokeStyle = rgba(r, g, b, 0.42, br);
                 ctx.lineWidth = lw(0.9, f);
                 ctx.stroke();
             });
@@ -2137,7 +2220,7 @@ document.addEventListener("DOMContentLoaded", () => {
             push(q[2] + 0.5, () => {
                 const br = brOf("alias");
                 const breathe = reduceMotion ? 0.8 : 0.65 + 0.35 * Math.sin(time * 0.9 + ap.x * 0.01);
-                const size = 46 * cam.S * q[3];
+                const size = 74 * cam.S * q[3];
                 ctx.globalAlpha = clamp(breathe * Math.min(br, 1.3), 0, 1);
                 ctx.drawImage(ap.glow, q[0] - size / 2, q[1] - size / 2, size, size);
                 ctx.globalAlpha = 1;
@@ -2615,7 +2698,7 @@ document.addEventListener("DOMContentLoaded", () => {
         strokeRing(168, 0.14, 1.4);
 
         // 紋様：十二の花弁のバラ窓と、唐草の帯（下地として淡く）
-        drawOnDisk(ROSE_EDEN, z0, 0.7 * Math.min(br, 1.3));
+        drawOnDisk(ROSE_EDEN, z0, 0.5 * Math.min(br, 1.3));
 
         // 紋様：重なり合う正方形の幾何学模様（細部まで作り込まれた、龍の世界の骨組み）
         for (let i = 0; i < 12; i++) {
@@ -2628,8 +2711,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 P(x * cs - y * sn, x * sn + y * cs, z0)
             );
             pathPoly(corners);
-            ctx.strokeStyle = rgba(255, 255, 255, i % 3 === 0 ? 0.34 : 0.16, br);
-            ctx.lineWidth = lw(i % 3 === 0 ? 1.6 : 1.2, f);
+            ctx.strokeStyle = rgba(255, 255, 255, i % 3 === 0 ? 0.16 : 0.07, br);
+            ctx.lineWidth = lw(i % 3 === 0 ? 1.2 : 1, f);
             ctx.stroke();
         }
         }
@@ -2669,7 +2752,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.globalAlpha = 0.32;
             pathPoly(quadAt(0, R - 2, -6, 6));
             ctx.fill();
-            ctx.globalAlpha = 0.78;
+            ctx.globalAlpha = 0.92;
             pathPoly(quadAt(0, R - 2, -2.2, 2.2));
             ctx.fill();
 
@@ -2781,13 +2864,21 @@ document.addEventListener("DOMContentLoaded", () => {
             const fl = reduceMotion ? 0.35 : 0.5 - 0.5 * Math.cos((TAU * (time + w.delay)) / 3.2);
             push(q[2], () => {
                 const br = brOf("soul");
-                ctx.globalAlpha = clamp(br, 0, 1);
-                ctx.drawImage(WISP, q[0] - size / 2, q[1] - size / 2, size, size);
-                ctx.globalAlpha = clamp(fl * 0.7 * br, 0, 1);
-                ctx.drawImage(WISP, q[0] - size / 2, q[1] - size / 2, size, size);
+                // 二枚を逆向きにゆっくり回し、輪郭が決まらないようにする
+                const turn = reduceMotion ? w.delay : time * 0.12 + w.delay * 3;
+                const big = size * (1 + 0.08 * fl);
+                ctx.save();
+                ctx.translate(q[0], q[1]);
+                ctx.rotate(turn);
+                ctx.globalAlpha = clamp(0.8 * br, 0, 1);
+                ctx.drawImage(WISPS[w.img], -big / 2, -big / 2, big, big);
+                ctx.rotate(-turn * 1.8);
+                ctx.globalAlpha = clamp((0.3 + 0.4 * fl) * br, 0, 1);
+                ctx.drawImage(WISPS[(w.img + 1) % 3], -big * 0.56, -big * 0.5, big * 1.12, big);
+                ctx.restore();
                 ctx.globalAlpha = 1;
             });
-            hits.push({ world: "soul", kind: "circle", x: q[0], y: q[1], r: Math.max(10, size * 0.45), d: q[2] });
+            hits.push({ world: "soul", kind: "circle", x: q[0], y: q[1], r: Math.max(12, size * 0.34), d: q[2] });
         });
 
         // 龍の世界のすぐ外に漂う、外の世界（瞬く星）
@@ -2853,7 +2944,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     const grow = Math.min(1, u / 0.35);
                     const fade = u < 0.08 ? u / 0.08 : u > 0.75 ? (1 - u) / 0.25 : 1;
                     const s = (1.5 + grow * 5) * cam.S * q[3];
-                    ctx.globalAlpha = clamp(0.8 * fade * bb, 0, 1);
+                    ctx.globalAlpha = clamp(0.6 * fade * bb, 0, 1);
                     const gs = s * 5;
                     ctx.drawImage(STAR_GLOW, q[0] - gs / 2, q[1] - gs / 2, gs, gs);
                     // 種 → 小さな菱形の結晶へ
@@ -2895,7 +2986,7 @@ document.addEventListener("DOMContentLoaded", () => {
             0, 0, L_.aliasZ, L_.edenZ - 20, 30,
             (k) => (k > 0.45 ? 1 : k / 0.45),
             [255, 255, 255],
-            [{ w: 14, a: 0.06 }, { w: 6, a: 0.14 }, { w: 1.6, a: 0.5 }],
+            [{ w: 14, a: 0.08 }, { w: 6, a: 0.18 }, { w: 1.6, a: 0.62 }],
             null
         );
 
@@ -2915,7 +3006,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // 端はなめらかに消えていく（途中でぷつりと切れないように）
                 const e = Math.min(mid, 1 - mid) / 0.3;
                 const fade = e >= 1 ? 1 : e * e * (3 - 2 * e);
-                ctx.strokeStyle = rgba(h.rgb[0], h.rgb[1], h.rgb[2], 0.55 * fade, brOf("_"));
+                ctx.strokeStyle = rgba(h.rgb[0], h.rgb[1], h.rgb[2], 0.38 * fade, brOf("_"));
                 ctx.lineWidth = lw(1.3, f);
             });
         });
@@ -2923,10 +3014,29 @@ document.addEventListener("DOMContentLoaded", () => {
         // 螺旋：縦（フロンズとミスセオをつなぐ）
         helixV.forEach((h) => {
             pushPolyline(h.pts, false, 4, (f) => {
-                ctx.strokeStyle = rgba(h.rgb[0], h.rgb[1], h.rgb[2], 0.55, brOf("_"));
+                ctx.strokeStyle = rgba(h.rgb[0], h.rgb[1], h.rgb[2], 0.38, brOf("_"));
                 ctx.lineWidth = lw(1.3, f);
             });
         });
+
+        // フロンズの大河：柱の根元から四つに分かれ、縁へ向かって細くなる
+        {
+            const fl = liftOf("fronz");
+            const fs = spreadOf("fronz");
+            const ease = (mid) => (mid < 0.2 ? mid / 0.2 : mid > 0.75 ? Math.max(0, (1 - mid) / 0.25) : 1);
+            fronzRivers.forEach((fr) => {
+                const pts = fr.pts.map((p) => [p[0], p[1] + fs, p[2] + fl]);
+                const [r, g, b] = fr.rgb;
+                pushPolyline(pts, false, 3, (f, mid) => {
+                    ctx.strokeStyle = rgba(r, g, b, 0.16 * ease(mid), brOf("fronz"));
+                    ctx.lineWidth = lw(3 * (1 - 0.45 * mid), f);
+                });
+                pushPolyline(pts, false, 3, (f, mid) => {
+                    ctx.strokeStyle = rgba(r, g, b, 0.62 * ease(mid), brOf("fronz"));
+                    ctx.lineWidth = lw(1.1 * (1 - 0.5 * mid), f);
+                });
+            });
+        }
 
         // 悠久の楽園の光輪
         const ez = L_.edenZ + edenLift;
@@ -2965,6 +3075,46 @@ document.addEventListener("DOMContentLoaded", () => {
             ],
             tip: "#ffffff"
         });
+
+        // 楽園の四つの流れ：×に流れ、縁から色づいて落ち、柱へねじれ込む
+        {
+            const el = liftOf("eden");
+            const ebr = () => brOf("eden");
+            const shift = (pts) => pts.map((p) => [p[0], p[1], L_.edenZ + p[2] + el]);
+            edenFlows.forEach((fl) => {
+                const [r, g, b] = fl.rgb;
+                pushPolyline(shift(fl.cross), false, 4, (f, mid) => {
+                    ctx.strokeStyle = rgba(255, 255, 255, 0.5 * Math.min(1, mid * 4), ebr());
+                    ctx.lineWidth = lw(0.9, f);
+                });
+                pushPolyline(shift(fl.fall), false, 3, (f, mid) => {
+                    // 縁を越えたところから色に染まり、柱の中で薄れて溶ける
+                    const c = Math.min(1, mid / 0.2);
+                    const cr = Math.round(255 + (r - 255) * c);
+                    const cg = Math.round(255 + (g - 255) * c);
+                    const cb = Math.round(255 + (b - 255) * c);
+                    const a = mid < 0.6 ? 0.7 : 0.7 * Math.max(0, 1 - (mid - 0.6) / 0.4);
+                    ctx.strokeStyle = rgba(cr, cg, cb, a, ebr());
+                    ctx.lineWidth = lw(1.1 - 0.4 * mid, f);
+                });
+            });
+            EDEN_TREE_LIGHTS.forEach((lt) => {
+                const q = P(lt.pos[0], lt.pos[1], L_.edenZ + lt.pos[2] + el);
+                push(q[2], () => {
+                    const s = 7 * cam.S * q[3];
+                    const [r, g, b] = lt.rgb;
+                    const grd = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], s);
+                    grd.addColorStop(0, rgba(255, 255, 255, 0.9, ebr()));
+                    grd.addColorStop(0.25, rgba(r, g, b, 0.75, ebr()));
+                    grd.addColorStop(1, rgba(r, g, b, 0, ebr()));
+                    ctx.fillStyle = grd;
+                    ctx.beginPath();
+                    ctx.arc(q[0], q[1], s, 0, TAU);
+                    ctx.fill();
+                });
+            });
+        }
+
         sprites.filter((sp) => !sp.below).forEach(drawSprite);
 
         // 楽園は、光の中心にも当たり判定を置く（触れやすく）
@@ -3002,6 +3152,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.stroke();
             ctx.globalAlpha = clamp(alpha, 0, 1);
             ctx.font = it.font;
+            // 光の筋の上でも読めるよう、黒い影を敷く
+            ctx.save();
+            ctx.shadowColor = "rgba(0,0,0,0.95)";
+            ctx.shadowBlur = 6;
+            ctx.fillStyle = "rgba(0,0,0,0.9)";
+            ctx.fillText(it.text, colX, it.ly);
+            ctx.restore();
             ctx.fillStyle = it.fill;
             ctx.fillText(it.text, colX, it.ly);
         });
@@ -3011,6 +3168,14 @@ document.addEventListener("DOMContentLoaded", () => {
     /* 菱形（ダイヤ）の高さ h での断面のおおよその半径 */
     function diamondRadius(R0, up, down, h) {
         return h >= 0 ? R0 * Math.max(0, 1 - h / up) : R0 * Math.max(0, 1 + h / down);
+    }
+
+    /* 層と天界の名前：光の筋や結晶より手前に出すため、場面を描き終えてから描く */
+    const heavenLabels = [];
+    function flushHeavenLabels() {
+        heavenLabels.forEach((fn) => fn());
+        heavenLabels.length = 0;
+        ctx.globalAlpha = 1;
     }
 
     function drawEdenWings() {
@@ -3027,7 +3192,8 @@ document.addEventListener("DOMContentLoaded", () => {
          * 上半分の樹冠側が第1・第2層、赤道（大樹の地面）から下が第3・第4層。
          * 七つの天界は第3層だけに重なり、第七天（アラボト）が上端＝龍にいちばん近い。
          */
-        if (heavens.k > 0.01) {
+        const drawHeavens = () => {
+            if (heavens.k <= 0.01) return;
             const base = L.edenZ + lift;
             const ringPts = (h, pad) => {
                 const r = pad + diamondRadius(34, 82, 56, h) * 1.15;
@@ -3059,7 +3225,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     font: `400 ${narrow ? 10 : 11}px ${FONT_FAMILY}`,
                     fill: i === 2 ? "rgba(240,238,232,1)" : "rgba(196,194,190,1)" };
             });
-            drawLabelColumn(layerLabels, fade * 0.75, "rgba(220,218,214,1)", true);
+            heavenLabels.push(() => drawLabelColumn(layerLabels, fade * 0.75, "rgba(220,218,214,1)", true));
 
             // 七つの天界：第3層の中に、下（第一天）から上（第七天）へ
             const labels = [];
@@ -3078,9 +3244,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 labels.push({ x: b[0], y: b[1], text: `${i + 1}  ${name}`,
                     font: `400 ${narrow ? 10 : 11}px ${FONT_FAMILY}`, fill: "rgba(240,238,232,1)" });
             });
-            drawLabelColumn(labels, fade * 0.9, "rgba(240,238,232,1)");
+            heavenLabels.push(() => drawLabelColumn(labels, fade * 0.9, "rgba(240,238,232,1)"));
             ctx.globalAlpha = 1;
-        }
+        };
 
         // 天使：数回羽ばたいては、翼を広げて長く滑空する。うっすらと光の軌跡を残して
         angels.forEach((an) => {
@@ -3166,6 +3332,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         ctx.globalAlpha = 1;
 
+        // 層と天界の名前は、天使や光の筋に隠れないよう最後に描く
+        drawHeavens();
+
     }
 
     /* ---------- 楽園の光（最後に「足す」ように重ねる） ---------- */
@@ -3223,7 +3392,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const LABEL_STYLE = {
         base: { size: 13, ls: 0.26, color: "rgba(244,242,236,0.9)" },
         small: { size: 12, ls: 0.2, color: "rgba(244,242,236,0.9)" },
-        river: { size: 11, ls: 0.35, color: "rgba(240,238,232,0.55)", narrow: { size: 10, ls: 0.2, alpha: 0.7 } },
+        river: { size: 14, ls: 0.3, weight: 500, color: "rgba(240,238,232,0.9)", plate: true, narrow: { size: 13, ls: 0.16 } },
         eden: { size: 15, ls: 0.4, color: "#fdfdfb", glow: true, narrow: { size: 13, ls: 0.3 } },
         alias: { size: 13, ls: 0.4, color: "rgba(228,228,234,0.8)" },
         soul: { size: 12, ls: 0.2, color: "rgba(196,238,248,0.9)" },
@@ -3251,6 +3420,7 @@ document.addEventListener("DOMContentLoaded", () => {
         labels.push({
             world, text, styleKey, pos,
             dx: opts.dx || 0, dy: opts.dy || 0,
+            color: opts.color || null,
             side: opts.side || "c",
             alpha: 1,
             prio: world ? LABEL_PRIORITY[world] ?? 5 : styleKey === "river" ? 6 : 7,
@@ -3264,10 +3434,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     rivers.forEach((rv) => {
         addLabel(null, rv.name, "river", [
-            rv.d[0] * 300 + rv.p[0] * 22,
-            rv.d[1] * 300 + rv.p[1] * 22,
+            rv.d[0] * 345 + rv.p[0] * rv.side * 44,
+            rv.d[1] * 345 + rv.p[1] * rv.side * 44,
             L.aliasZ + 7
-        ]);
+        ], { color: (() => {
+            // 川の色を白に寄せて、暗い大地の上でも読める明るさに
+            const [r, g, b] = rv.rgb.map((c) => Math.round(c + (255 - c) * 0.6));
+            return `rgba(${r},${g},${b},1)`;
+        })() });
     });
 
     addLabel("soul", "魂界", "soul", [
@@ -3280,8 +3454,9 @@ document.addEventListener("DOMContentLoaded", () => {
     addLabel("misseo", "ミスセオワールド", "base", [0, 0, L.misseoZ + 30], { side: "r", dx: 170 });
     addLabel("fronz", "フロンズワールド", "base", [0, 0, L.fronzZ + 30], { side: "l", dx: -170 });
 
+    // フロンズの名前と並ばないよう、右手前の結晶に添える
     addLabel("other", "その他の世界", "small", [
-        otherPos[0][0], otherPos[0][1], otherPos[0][2] + 22
+        otherPos[1][0], otherPos[1][1], otherPos[1][2] + 22
     ], { dy: -12 });
 
     addLabel("eden", "悠久の楽園", "eden", [0, 0, L.edenZ + 96], { dy: -18 });
@@ -3299,8 +3474,8 @@ document.addEventListener("DOMContentLoaded", () => {
             st = { ...st, size: Math.min(st.size, 12), ls: Math.min(st.ls, 0.14), ...(st.narrow || {}) };
         }
 
-        const color = lit ? "#ffffff" : st.color;
-        const font = `400 ${st.size}px ${FONT_FAMILY}`;
+        const color = lit ? "#ffffff" : lb.color || st.color;
+        const font = `${st.weight || 400} ${st.size}px ${FONT_FAMILY}`;
         const measure = document.createElement("canvas").getContext("2d");
         measure.font = font;
 
@@ -3338,6 +3513,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 x += widths[i] + spacing;
             });
         };
+
+        // 川の名：川の光や杭の線と重なっても読めるように、後ろをうすく暗くする
+        if (st.plate) {
+            g.save();
+            g.translate(w / 2, h / 2);
+            g.scale(w / 2, h / 2);
+            const m = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+            m.addColorStop(0, "rgba(4,4,8,0.72)");
+            m.addColorStop(0.55, "rgba(4,4,8,0.5)");
+            m.addColorStop(1, "rgba(4,4,8,0)");
+            g.fillStyle = m;
+            g.fillRect(-1, -1, 2, 2);
+            g.restore();
+        }
 
         // 影（画面外に描いた文字の影だけを、ずらして持ってくる）
         const OFF = 4000;
@@ -3591,6 +3780,7 @@ document.addEventListener("DOMContentLoaded", () => {
             prims.length = 0;
             ctx.setLineDash([]);
             drawEdenLight();
+            flushHeavenLabels();
         };
 
         if (fromBelow) {
@@ -3801,7 +3991,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // 高解像度の画面でも、描く量は控えめに（見た目はほぼ変わらない）
         const maxDpr = lite ? 1.25 : 1.75;
-        const nextDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+        const nextDpr = RyuPace.fit(maxDpr);
         const dprChanged = nextDpr !== dpr;
         dpr = nextDpr;
 

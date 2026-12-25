@@ -104,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
 
     function sizeCross() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = RyuPace.fit(2);
         const r = figure.getBoundingClientRect();
         CW = r.width;
         CH = r.height;
@@ -412,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 scene.player = player;
                 const fit = () => {
                     const r = canvas.getBoundingClientRect();
-                    player.resize(r.width, r.height, Math.min(window.devicePixelRatio || 1, 1.5));
+                    player.resize(r.width, r.height, RyuPace.fit(1.5));
                 };
                 fit();
                 window.addEventListener("resize", fit);
@@ -469,7 +469,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }));
 
     function sizeSky() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const dpr = RyuPace.fit(1.5);
         SW = window.innerWidth;
         SH = window.innerHeight;
         sky.width = Math.round(SW * dpr);

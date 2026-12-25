@@ -638,6 +638,7 @@ body.has-selection .work:not(.is-selected) {
 
 /* あらすじが長いときは、パネルの中だけをスクロールさせる */
 #work-panel {
+    overflow-anchor: none;
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -1022,3 +1023,35 @@ body.has-selection .work:not(.is-selected) {
 
     pointer-events: none;
 }
+
+
+/* =========================================================
+   シリーズ（works.js の items）：パネルの中に作品を並べる
+   ========================================================= */
+
+.work-item { margin-top: 1.6rem; padding-top: 1.4rem; border-top: 1px solid rgba(var(--accent), 0.3); }
+.work-item-title { margin: 0; font-size: 1.1rem; font-weight: 500; letter-spacing: 0.12em; }
+.work-item .work-item-note { margin: 0.3rem 0 0; font-size: 0.78rem; letter-spacing: 0.08em; color: rgba(var(--accent), 1); }
+.work-item .work-item-text { margin: 0.8rem 0 0; }
+.work-item-link { display: inline-block; margin-top: 1.1rem; padding: 0.7rem 1.6rem; font-size: 0.85rem; letter-spacing: 0.16em; color: #f6f4ef; text-decoration: none; border: 1px solid rgba(var(--accent), 0.6); transition: background 0.4s ease; }
+.work-item-link:hover, .work-item-link:focus-visible { background: rgba(var(--accent), 0.22); }
+
+/* 説明が長いときも、閉じるボタンが右上の「調律」に重ならないように */
+@media (min-width: 701px) {
+    #work-panel { padding-top: 6.4rem; }
+}
+
+/* 作品名に添える、もとの世界の名（天堕記　-古代文明- など） */
+.work-sub { font-size: 0.8em; opacity: 0.78; letter-spacing: 0.08em; }
+.gate-names .gate-sub { font-size: 0.86em; opacity: 0.66; }
+.work-title ruby { ruby-position: over; }
+.work-title rt { font-size: 0.5em; letter-spacing: 0.12em; opacity: 0.82; }
+
+/* 白い景色（ペスト医師の空、望みの世界）が開いているときも、戻る道が読めるように */
+body.has-selection #back-to-map {
+    opacity: 1;
+    color: #fff;
+    text-shadow: 0 0 1px #000, 0 0 6px rgba(0, 0, 0, 0.75);
+}
+/* 上の端の暗がりを、戻るリンクのうしろへ下げる */
+body.has-selection:has(#stage-gates)::before { z-index: 0; }

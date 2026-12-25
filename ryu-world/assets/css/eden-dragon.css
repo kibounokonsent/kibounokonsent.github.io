@@ -1,0 +1,47 @@
+/* =========================================================
+   龍の世界 / 龍の間 ― 眠る龍へ近づいていく
+   （土台は eden-ascent.css。ここには、この間だけのもの）
+   ========================================================= */
+
+/* 龍の絵の白が立つように、まわりの霧は深く沈める */
+.eden-dragon #scenes { background: #1b1b1e; }
+
+
+.eden-dragon .void {
+    position: absolute;
+    inset: -4%;
+    background: linear-gradient(rgba(14, 14, 17, 0.84), rgba(14, 14, 17, 0.84)), url("../images/eden/void.webp") center / cover;
+}
+
+#husks,
+#feathers {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.eden-dragon #stage {
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    opacity: 0;
+    -webkit-mask-image: radial-gradient(closest-side, #000 34%, rgba(0, 0, 0, 0.72) 52%, rgba(0, 0, 0, 0.32) 70%, rgba(0, 0, 0, 0.08) 86%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 34%, rgba(0, 0, 0, 0.72) 52%, rgba(0, 0, 0, 0.32) 70%, rgba(0, 0, 0, 0.08) 86%, transparent 100%);
+}
+
+
+.eden-dragon .pane h2 { margin: 0 0 2rem; font-size: clamp(1.35rem, 2.4vw, 1.9rem); }
+.eden-dragon .pane .from { font-size: 0.8rem; letter-spacing: 0.18em; opacity: 0.8; }
+
+/* 龍の顔を、文字で隠さない */
+.eden-dragon .beat[data-at="c"] .pane { top: 82vh; max-width: 34rem; text-align: center; }
+.eden-dragon #home .pane { top: 56vh; }
+.eden-dragon #gaze { height: 150vh; }
+
+@media (max-width: 720px) {
+    .eden-dragon .beat[data-at="c"] .pane { top: 82vh; }
+    
+.eden-dragon .pane h2 { margin-bottom: 1.1rem; }
+    .eden-dragon .pane .voice { font-size: 0.92rem; line-height: 2; }
+}

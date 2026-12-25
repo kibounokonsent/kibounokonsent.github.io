@@ -109,7 +109,7 @@ body {
 
     /*
      * 以前ここにあった filter: brightness(1.2) contrast(0.8) は
-     * 画像(dragon-soft.png)に焼き込み済み。巨大な画像にfilterを
+     * 画像(dragon-soft.webp)に焼き込み済み。巨大な画像にfilterを
      * かけたまま拡大縮小させると毎フレーム再計算されて重いため。
      * 元画像を差し替えるときは同じ補正をかけたものを用意する。
      */

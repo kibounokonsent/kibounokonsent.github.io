@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黄泉に懺悔を 記録庫</title>
+<meta name="claude:search" content="創作『黄泉に懺悔を』の世界観サイト。木版画の絵をたどりながら、白街道、死神、罪者、黄泉のソナタ、罪状懺悔の設定を読む。鳥居をくぐる場面、右から左へ読む絵巻、鎖を引き上げる操作、罪を書いて燃やす短冊がある。藍と朱を基調にした夜の和風デザイン。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Shippori+Mincho+B1:wght@500;700&display=swap">
+<style>
+/* 一章を一枚の木版画として見せる。題は版画の題箋(だいせん)に、縦書きで入れる */
+:root{color-scheme:dark;--ai:#14263d;--ai2:#1d3752;--sumi:#120e13;--washi:#e6dcc8;--shiro:#f1ece0;--shu:#b83a26;--ink:#231d20;--usu:#a9bac4;
+--fude:"Yuji Boku","Shippori Mincho B1","Yu Mincho",serif;--min:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--ai);color:var(--shiro);font:500 17px/2 var(--min);overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p{margin:0}
+.w{max-width:1200px;margin:auto;padding:0 max(20px,4vw)}
+.tate{writing-mode:vertical-rl}
+.dai{writing-mode:vertical-rl;display:inline-block;background:var(--washi);color:var(--ink);font:400 clamp(30px,3.4vw,46px)/1.15 var(--fude);letter-spacing:.08em;padding:.62em .34em .5em;outline:2px solid var(--shu);outline-offset:-7px;white-space:nowrap;flex:none;height:max-content}
+.btn{font:700 17px/1 var(--min);letter-spacing:.12em;color:var(--ink);background:var(--washi);border:0;padding:16px 26px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn:hover{background:#fff}.btn.aka{background:var(--shu);color:#fff}.btn.aka:hover{background:#d0472f}
+:focus-visible{outline:3px solid #f0c56a;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+#nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:clamp(14px,2.4vw,34px);height:56px;padding:0 max(20px,4vw);transition:background .5s}
+#nav.on{background:var(--ai)}#nav.on[data-k=yomi]{background:var(--sumi)}
+#nav a{color:var(--shiro);text-decoration:none;font-size:16px;white-space:nowrap;line-height:44px;border-bottom:2px solid transparent}
+#nav a:first-child{font:400 21px/44px var(--fude);margin-right:auto}
+#nav a:hover,#nav a[aria-current=true]{border-color:var(--shu)}
+@media(max-width:720px){#nav{gap:13px;overflow-x:auto;scrollbar-width:none}#nav a{font-size:14px;flex:none}#nav a:first-child{display:none}}
+</style>
+<nav id="nav" aria-label="章">
+<a href="#jo">黄泉に懺悔を</a><a href="#shirokaido">白街道</a><a href="#chikara">死神と罪者</a><a href="#sonata">黄泉のソナタ</a><a href="#zange">罪状懺悔</a><a href="#miki">未記</a>
+</nav>
+
+<style>
+#jo{position:relative;height:100vh;height:100svh;min-height:600px;max-height:1200px;overflow:hidden}
+#jo img{width:100%;height:100%;object-fit:cover;object-position:38% 50%}
+#jo .t{position:absolute;top:max(76px,9vh);right:max(20px,6vw);display:flex;flex-direction:row-reverse;gap:clamp(14px,2.4vw,38px)}
+#jo h1{writing-mode:vertical-rl;font:400 min(11.6vh,9vw)/1 var(--fude);letter-spacing:.03em;white-space:nowrap;text-shadow:0 0 26px #13243c}
+#jo .shi{writing-mode:vertical-rl;font-size:min(2.35vh,19px);line-height:2.2;letter-spacing:.16em;white-space:nowrap;padding-top:.6em;text-shadow:0 0 10px #13243c,0 0 3px #13243c}
+#jo .shi b{color:#ffb39f;font-weight:700}
+#jo .btn{position:absolute;right:max(20px,6vw);bottom:32px}
+@media(max-aspect-ratio:4/5){#jo img{object-position:30% 50%}#jo h1{font-size:min(9.4vh,15.5vw)}#jo .t{right:16px;top:70px}#jo .shi{position:absolute;right:0;top:calc(min(9.4vh,15.5vw)*7.5);font-size:0}#jo .btn{left:20px;right:20px;text-align:center;bottom:20px}}
+</style>
+<header id="jo" data-c="jo">
+<picture><source media="(max-aspect-ratio:4/5)" srcset="art/hero_p.jpg"><img src="art/hero.jpg" alt="夜の白街道。白い塔に巨大な白蛇が巻きつき、ビルの間に五重塔が灯っている"></picture>
+<div class="t"><h1>黄泉に懺悔を</h1><p class="shi">前世　自分はどう死んだのだろう<br>今世　自分はどう死ぬのだろう<br>死んだら、どうなってしまうのだろう<br><b>己の罪はなんだ。</b></p></div>
+<a class="btn" href="#shirokaido">白街道へ</a>
+</header>
+
+<style>
+#shi2{display:none;padding-top:0;font-size:18px;line-height:2.2}#shi2 b{color:#ffb39f}
+@media(max-aspect-ratio:4/5){#shi2{display:block}}
+#shirokaido{background:var(--ai);padding:clamp(64px,9vw,130px) 0}
+#shirokaido .g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+#shirokaido .g+.g{grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:clamp(56px,8vw,110px)}
+#shirokaido .h{display:flex;gap:26px;align-items:flex-start}
+#shirokaido p+p{margin-top:1.1em}
+.hanga{background:var(--washi);padding:clamp(10px,1.4vw,20px);position:relative}
+.hanga .dai{position:absolute;top:clamp(22px,3vw,44px);left:clamp(22px,3vw,44px);font-size:clamp(24px,2.5vw,34px)}
+@media(max-width:820px){#shirokaido .g,#shirokaido .g+.g{grid-template-columns:minmax(0,1fr)}#shirokaido .g+.g>.hanga{order:-1}}
+</style>
+<section id="shirokaido" data-c="shirokaido">
+<p id="shi2" class="w">前世　自分はどう死んだのだろう<br>今世　自分はどう死ぬのだろう<br>死んだら、どうなってしまうのだろう<br><b>己の罪はなんだ。</b></p>
+<div class="w" style="padding-top:clamp(0px,4vw,40px)">
+<div class="g">
+<div class="h"><h2 class="dai">白街道</h2><div>
+<p>白街道（しろかいどう）は、広い道路と大きな公共建築、高層ビルが並ぶ近代的な大都市。日本とヨーロッパの様式が混ざった街でもある。</p>
+<p>街のところどころに、まわりとは違う和風の建物が残っている。過去の黄泉のソナタの痕跡で、店などに使われているものもある。</p></div></div>
+<div class="hanga"><img src="art/gate.webp" style="background:#5a1f1d url(art/yomi.jpg) 50% 60%/100%" alt="ビル街の真ん中に立つ朱塗りの鳥居。その内側だけ景色が違う" loading="lazy"></div>
+</div>
+<div class="g">
+<div class="hanga"><img src="art/head.jpg" alt="塔の縁に頭をのせた白蛇。眼下に街の灯が見える" loading="lazy"><h3 class="dai">塔の白蛇</h3></div>
+<div><p>塔に巻きついているのは、かつての強大な死神。巻きついたまま討伐され、今もその姿で残っている。</p>
+<p>もう動かず、街に害を与えることもない。住民はこの白蛇を誇りにしていて、「白街道」の名も白蛇からついた。</p></div>
+</div>
+</div>
+</section>
+
+<style>
+#chikara{background:var(--sumi);padding:clamp(64px,9vw,120px) 0}
+#chikara .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.e{position:relative;aspect-ratio:11/14;overflow:hidden;background:#000}
+.e>img{position:absolute;left:0;top:0;width:100%}
+.e .dai{position:absolute;top:20px;right:20px;z-index:3}
+#chikara p{margin-top:1em}#chikara .btn{margin-top:24px}
+#shiro{opacity:0;transition:opacity 1.2s}#hana.on #shiro{opacity:1;transition-duration:.12s}
+#hana.on{animation:yure .5s 2}@keyframes yure{25%{transform:translate(3px,-2px)}60%{transform:translate(-3px,2px)}}
+#koe{position:absolute;inset:0;z-index:2}
+#koe span{position:absolute;writing-mode:vertical-rl;font:400 clamp(34px,5vw,64px)/1 var(--fude);color:#fff;text-shadow:0 0 14px #000,0 0 4px #000;animation:koe 2.6s both}
+@keyframes koe{0%{opacity:0}10%,65%{opacity:1}100%{opacity:0}}
+.e>#kusari{width:47.27%;left:26.36%;transform:translateY(calc(var(--v,0)*-47%));will-change:transform}
+.haka{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:center;margin-top:20px;font-size:16px;line-height:1.5}
+.haka i{height:10px;background:#3a2a2e;position:relative}.haka i::after{content:"";position:absolute;inset:0;background:var(--c);transform:scaleX(var(--v,0));transform-origin:0 0}
+#deta{min-height:2em}
+.kurabe{background:var(--washi);color:var(--ink);margin-top:clamp(56px,8vw,100px);padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 clamp(12px,3vw,40px);line-height:1.7}
+.kurabe>*{padding:14px 0;border-bottom:1px solid #b9a98c}
+.kurabe>:nth-child(3n+1){text-align:right}.kurabe>:nth-child(3n+2){color:#7a2a1e;font-weight:700;text-align:center}
+.kurabe h3{font:400 clamp(26px,3.4vw,42px)/1.3 var(--fude)}
+@media(max-width:720px){#chikara .two{grid-template-columns:minmax(0,1fr);gap:64px}.kurabe{font-size:15px}}
+</style>
+<section id="chikara" data-c="chikara" data-k="yomi"><div class="w">
+<div class="two">
+<article><div class="e" id="hana"><img src="art/higan.jpg" alt="黒い水辺に咲く彼岸花" loading="lazy"><img id="shiro" src="art/higan_w.jpg" alt="" loading="lazy"><div id="koe" aria-hidden="true"></div><h2 class="dai">死神</h2></div>
+<button class="btn" id="hatsu">力を使う</button>
+<p>死神の力は、前世でどう死んだかに由来する。使うと、死ぬ直前の痛みや恐怖、苦しみ、絶望、後悔が蘇る。</p>
+<p>力が現れると、姿は人ごとに異なる「死神フォルム」へ変わる。変わる理由はわかっていない。</p>
+<p>能力は突発型で、本人の意思と関係なく暴発することがある。力が強くなりすぎると土地を侵食し、黄泉のソナタを生むこともある。</p></article>
+<article><div class="e" id="mizu"><img src="art/kusari_bg.jpg" alt="黒い水の底から上がってくる錆びた鎖" loading="lazy"><img id="kusari" src="art/kusari.webp" alt="" loading="lazy"><img src="art/kusari_mizu.webp" alt="" loading="lazy"><h2 class="dai">罪者</h2></div>
+<button class="btn aka" id="hiku">押し続けて罪を引き出す</button>
+<div class="haka" id="haka" aria-hidden="true">力<i style="--c:#e6dcc8"></i>罪悪感<i style="--c:#b83a26"></i></div>
+<p>罪者は、前世で犯した罪を力として背負う。能力は引き出し型で、自分から罪の力を引き出し、その人だけの武器や能力にする。形には罪の内容のほか、生い立ちや事情、人生の経緯も影響する。</p>
+<p>罪が大きいほど力は強く、罪悪感も大きい。罪の力で人を呪えば、来世で自分も呪われる。</p>
+<p>罪者は社会から迫害と差別を受けている。その力は呪いであり、罰であり、罪そのものでもある。</p></article>
+</div>
+<div class="kurabe"><h3>死神</h3><span></span><h3>罪者</h3>
+<span>前世の死に方</span><span>由来</span><span>前世で犯した罪</span>
+<span>突発型</span><span>性質</span><span>引き出し型</span>
+<span>死神フォルムへの変化</span><span>発現</span><span>固有の武器・能力</span>
+<span>死の直前の記憶や苦痛</span><span>背負うもの</span><span>罪と罪悪感</span></div>
+</div></section>
+
+<style>
+#sonata{position:relative;height:320vh;background:#120e13}
+#sonata .s{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#sonata .f{position:absolute;left:50%;top:50%;width:max(100vw,160vh);aspect-ratio:8/5;transform:translate(-50%,-50%)}
+#sonata .f img{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 67.8%}
+#gate{will-change:transform,opacity}
+#mae{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:clamp(18px,2.2vw,26px);text-shadow:0 0 14px #13243c,0 0 4px #13243c;padding:0 20px}
+#naka{position:absolute;right:max(20px,7vw);top:max(76px,11vh);display:flex;flex-direction:row-reverse;gap:20px;align-items:flex-start}
+#naka .dai{font-size:min(8.4vh,64px)}
+#naka p{writing-mode:vertical-rl;background:rgba(18,14,19,.82);padding:22px 12px;height:min(19em,56vh);line-height:2}
+@media(max-width:720px){#naka{right:14px;gap:10px}#naka p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#sonata{height:auto}#sonata .s{position:relative}#gate,#mae{display:none}}
+</style>
+<section id="sonata" data-c="sonata" data-k="yomi"><div class="s">
+<div class="f"><img id="oku" src="art/yomi.jpg" alt="赤黒い空の下、朱の鳥居が連なる石段"><img id="gate" src="art/gate.webp" alt=""></div>
+<p id="mae">近代の街の中に、まったく違う和の景色が現れる。</p>
+<div id="naka"><h2 class="dai">黄泉のソナタ</h2><p>死神の力が強くなりすぎたとき、<br>土地を侵して生まれる領域の総称。</p></div>
+</div></section>
+
+<style>
+#emaki{background:var(--sumi);padding:clamp(48px,7vw,96px) 0;position:relative}
+#maki{direction:rtl;overflow-x:auto;overflow-y:hidden;scrollbar-color:#7a5a44 transparent;cursor:grab}
+#maki.d{cursor:grabbing;scroll-behavior:auto}
+#maki .r{direction:ltr;display:flex;flex-direction:row-reverse;width:max-content;height:clamp(520px,76vh,720px)}
+#maki .hyoshi{width:110px;background:#6f2620 repeating-linear-gradient(45deg,transparent 0 13px,#8d3a2c 13px 15px);display:flex;justify-content:center;padding-top:34px}
+#maki .hyoshi .dai{font-size:23px;height:max-content}
+#maki .jiku{width:34px;margin:-0px 0;background:linear-gradient(90deg,#1a0f0c,#6b3a26 45%,#2a1610);border-block:16px solid #d9c9a8}
+#maki .e2{position:relative;height:100%;aspect-ratio:5200/860;flex:none;color:var(--ink)}
+#maki .e2>img{height:100%;width:100%;max-width:none;pointer-events:none;user-select:none}
+#maki .ko{position:absolute;top:17%;height:66%;writing-mode:vertical-rl;font-size:clamp(17px,2.35vh,20px);line-height:2.05;letter-spacing:.06em}
+#maki .ko h3{font:400 1.75em/1.5 var(--fude);color:#8a2a1c;margin-left:.3em}
+#emaki .c{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:22px;justify-content:flex-end}
+#emaki .c span{margin-right:auto;color:var(--usu)}
+@media(max-width:720px){#emaki .c span{flex:1 0 100%}#emaki .c .btn{flex:1}}
+</style>
+<section id="emaki" data-c="sonata" data-k="yomi">
+<div id="maki" tabindex="0" role="region" aria-label="黄泉のソナタ絵巻。右から左へ読む"><div class="r">
+<div class="hyoshi"><span class="dai">黄泉のソナタ絵巻</span></div>
+<div class="e2"><img src="art/emaki.webp" alt="三つの場面を描いた絵巻。街へ割り込む黒い土と社、ビルの間に建つ朱塗りの社殿、残った屋根の下に並ぶ店" draggable="false">
+<div class="ko" style="right:1.6%"><h3>侵食</h3><p>死神の力が強くなりすぎると、<br>土地は侵され、独自の領域になる。<br>領域ごとに性質や景観が<br>違う可能性がある。</p></div>
+<div class="ko" style="right:38.4%"><h3>景色</h3><p>領域の意匠は、非常に和風。<br>近代的な都市の中に、<br>まわりとは明らかに違う<br>日本の建築や景観が現れる。</p></div>
+<div class="ko" style="right:68.6%"><h3>残存</h3><p>死神を討伐しても、<br>領域は完全には消えない。<br>痕跡は街の風景の一部になり、<br>そこで商売をする者もいる。</p></div>
+</div><div class="jiku"></div></div></div>
+<div class="w c"><span>右から左へ読みます</span><button class="btn" id="modoru">戻る</button><button class="btn aka" id="saki">先へ</button></div>
+</section>
+
+<style>
+#shi{background:#0f0c11;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#shi img{width:100%;height:clamp(520px,96vh,940px);object-fit:cover;object-position:50% 30%}
+#shi div{writing-mode:vertical-rl;justify-self:center;font:400 clamp(25px,min(3.9vh,3vw),40px)/2.1 var(--fude);letter-spacing:.06em;white-space:nowrap}
+#shi p:nth-child(2){margin-top:1.6em}#shi p:nth-child(3){margin-top:3.2em}
+@media(max-width:720px){#shi{grid-template-columns:minmax(0,1fr)}#shi img{height:64vw}#shi div{padding:48px 0;font-size:min(27px,3.6vh)}#shi p:nth-child(n){margin-top:0}}
+</style>
+<section id="shi" data-c="sonata" data-k="yomi"><img src="art/higan_w.jpg" alt="白く色の抜けた彼岸花" loading="lazy">
+<div><p>死は平等に美しいものである</p><p>死は平等に哀しいものである</p><p>生物には皆平等に死という枷がある</p></div></section>
+
+<style>
+#zange{position:relative;background:linear-gradient(#160f13 0 24%,#160f1300 46%),url(art/rosoku.jpg) 50% 100%/max(100%,1500px) auto no-repeat #160f13;text-align:center;padding:clamp(80px,9vw,130px) 20px 90px;isolation:isolate}
+#zange::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 8% 62%,#e08a4555,transparent 30%),radial-gradient(circle at 92% 62%,#e08a4555,transparent 30%);animation:hi 3.2s infinite}
+@keyframes hi{0%,100%{opacity:.5}20%{opacity:.95}35%{opacity:.6}62%{opacity:1}80%{opacity:.7}}
+#zange h2{font:400 clamp(34px,4.6vw,56px)/1.4 var(--fude);letter-spacing:.14em}
+#zange .a{max-width:34em;margin:14px auto 0}
+#zange .q{font:400 clamp(30px,8.4vw,112px)/1.3 var(--fude);color:#e2543b;margin:clamp(36px,5vw,70px) 0 clamp(28px,4vw,50px)}
+#fuda{position:relative;width:164px;height:400px;margin:auto;background:var(--washi);outline:2px solid var(--shu);outline-offset:-9px}
+#tsumi,#hai{position:absolute;inset:30px 24px;writing-mode:vertical-rl;font:400 26px/1.75 var(--fude);letter-spacing:.06em;color:var(--ink);text-align:start}
+#tsumi{width:116px;height:340px;border:0;background:none;resize:none;outline:0;overflow:hidden}
+#tsumi::placeholder{color:#756a5c}#fuda:focus-within{outline-width:4px}
+#hai span{display:inline-block;animation:hai 1.8s both}
+@keyframes hai{30%{color:#e2543b;text-shadow:0 0 12px #ff9b4a}100%{opacity:0;color:#555;transform:translate(var(--x),var(--y)) rotate(var(--r));filter:blur(3px)}}
+#zange .btn{margin-top:26px}#kotae{min-height:2em;margin-top:8px}
+@media(max-width:720px){#zange{background-size:auto,auto 640px;background-image:linear-gradient(#160f13 0 calc(100% - 620px),#160f1300 calc(100% - 460px)),url(art/rosoku.jpg)}}
+</style>
+<section id="zange" data-c="zange" data-k="yomi">
+<h2>罪状懺悔</h2>
+<p class="a">黄泉のソナタに抗う、罪者たちの結社。自分の罪を背負いながら、強大な死神が生み出す領域に立ち向かう。</p>
+<p class="q">己の罪はなんだ。</p>
+<form id="kaku"><div id="fuda"><textarea id="tsumi" maxlength="36" placeholder="ここに罪を書く" aria-label="己の罪"></textarea><div id="hai" hidden></div></div>
+<button class="btn aka">懺悔する</button><p id="kotae" role="status">書いた言葉は、送信も保存もされません。</p></form>
+</section>
+
+<style>
+#miki{background:var(--washi);color:var(--ink);padding:clamp(64px,8vw,120px) 0}
+#miki .g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+#miki .dai{background:var(--shu);color:#fff;outline-color:#f1d9c4;height:max-content}
+#miki ul{list-style:none;margin:0;padding:0;columns:2;column-gap:56px}
+#miki li{break-inside:avoid;padding:13px 0;border-bottom:1px solid #b9a98c;line-height:1.7}
+#miki h3{font:400 clamp(21px,2.6vw,27px)/1.4 var(--fude);margin:44px 0 6px;color:#8a2a1c}#miki h3:first-child{margin-top:0}
+footer{background:var(--ai);padding:36px 0;color:var(--usu)}
+@media(max-width:820px){#miki ul{columns:1}}
+</style>
+<section id="miki" data-c="miki"><div class="w g"><h2 class="dai">未記</h2><div>
+<h3>まだ決まっていないこと</h3>
+<ul><li>死神と罪者が敵対する根本的な理由</li><li>死神が自分の意思で能力を制御できる範囲</li><li>死神フォルムへ変化する理由</li><li>黄泉のソナタの領域ごとの特徴と共通ルール</li><li>罪者の能力の発現条件と制約</li><li>罪者の迫害が起こる社会的・歴史的背景</li><li>罪状懺悔の目的、組織構造、活動内容</li><li>白蛇が討伐された経緯と、姿が残っている理由</li><li>白街道に残る痕跡の具体例と活用方法</li></ul>
+<h3>検討中の案</h3>
+<ul><li>「見殺しにした罪」を背負う者の力として、空に無数の目が浮かぶ表現</li><li>罪者が能力を使う条件に「反省と改心」を入れるかどうか</li></ul>
+</div></div></section>
+<footer><div class="w">黄泉に懺悔を　設定資料 v0.1</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+/* 鳥居をくぐる・見出しの現在地 */
+const secs=[...document.querySelectorAll('[data-c]')],nav=$('nav'),links=[...nav.querySelectorAll('a')];
+let q=0,here='';
+function scr(){q=0;const h=innerHeight,r=$('sonata').getBoundingClientRect(),p=cl(-r.top/(r.height-h));
+ if(!still&&r.top<h&&r.bottom>0){const z=cl(p/.62),k=Math.pow(9,z*z*(3-2*z));$('gate').style.transform=`scale(${k})`;$('gate').style.opacity=cl((.64-p)/.08);$('gate').style.visibility=p>.65?'hidden':'';
+  $('oku').style.transform=`scale(${1.32-.32*cl(p/.85)})`;$('mae').style.opacity=cl(1-p*5);const n=cl((p-.62)/.14);$('naka').style.opacity=n;$('naka').style.visibility=n?'':'hidden'}
+ const s=secs.findLast(e=>e.getBoundingClientRect().top<h*.45)||secs[0];nav.classList.toggle('on',scrollY>h*.7&&!(r.top<=0&&r.bottom>=h));nav.dataset.k=s.dataset.k||'';
+ if(s.dataset.c!==here){here=s.dataset.c;for(const a of links){const on=a.hash==='#'+here;a.setAttribute('aria-current',on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:a.offsetLeft-innerWidth/2+a.offsetWidth/2,behavior:'smooth'})}}}
+const ask=()=>{q||=requestAnimationFrame(scr)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);scr();
+/* 死神: 押すと蘇る。ときどき勝手に暴発する */
+const kotoba=['痛み','恐怖','苦しみ','絶望','後悔'];let last=0,seen=false;
+function yomigaeru(){if(Date.now()-last<3200)return;last=Date.now();$('hana').classList.add('on');
+ kotoba.forEach((w,i)=>setTimeout(()=>{const s=document.createElement('span');s.textContent=w;s.style.left=[12,58,34,70,22][i]+'%';s.style.top=[14,38,58,66,40][i]+'%';$('koe').append(s);setTimeout(()=>s.remove(),2600)},i*260));
+ setTimeout(()=>$('hana').classList.remove('on'),2300)}
+$('hatsu').onclick=yomigaeru;
+const miru=new IntersectionObserver(e=>seen=e[0].isIntersecting,{threshold:.6});miru.observe($('hana'));
+if(!still)setInterval(()=>{if(seen&&!document.hidden&&Date.now()-last>11000&&Math.random()<.4)yomigaeru()},3000);
+/* 罪者: 押している間だけ鎖が上がる */
+let v=0,hold=false,run=0,t0=0;
+function hiku(t){const d=Math.min(.05,(t-t0)/1000);t0=t;v=cl(v+(hold?d*.36:-d*.5));$('mizu').style.setProperty('--v',v);$('haka').style.setProperty('--v',v);run=v>0||hold?requestAnimationFrame(hiku):0}
+const set=h=>{hold=h;if(!run){t0=performance.now();run=requestAnimationFrame(hiku)}};
+const b=$('hiku');b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);set(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>set(false);b.oncontextmenu=e=>e.preventDefault();
+b.onkeydown=e=>{if(' Enter'.includes(e.key)&&!e.repeat){e.preventDefault();set(true)}};b.onkeyup=()=>set(false);
+/* 絵巻 */
+const m=$('maki'),go=d=>m.scrollBy({left:d*Math.min(m.clientWidth*.8,900),behavior:still?'auto':'smooth'});
+$('saki').onclick=()=>go(-1);$('modoru').onclick=()=>go(1);
+m.onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}};
+let x0=null,s0=0;m.onpointerdown=e=>{if(e.pointerType==='mouse'){x0=e.clientX;s0=m.scrollLeft;m.setPointerCapture(e.pointerId);m.classList.add('d')}};
+m.onpointermove=e=>{if(x0!==null)m.scrollLeft=s0-(e.clientX-x0)};m.onpointerup=m.onpointercancel=()=>{x0=null;m.classList.remove('d')};
+/* 懺悔: 書いた字が燃えて消える */
+$('kaku').onsubmit=e=>{e.preventDefault();const f=$('tsumi'),t=f.value.trim(),k=$('kotae'),a=$('hai');if(!t){k.textContent='短冊に、まだ何も書かれていません。';f.focus();return}
+ a.textContent='';[...t].forEach((c,i)=>{const s=document.createElement('span');s.textContent=c;s.style.animationDelay=i*.07+'s';s.style.setProperty('--x',Math.random()*50-25+'px');s.style.setProperty('--y',-40-Math.random()*70+'px');s.style.setProperty('--r',Math.random()*80-40+'deg');a.append(s)});
+ f.value='';f.hidden=true;a.hidden=false;k.textContent='言葉は灰になりました。';setTimeout(()=>{a.hidden=true;f.hidden=false},still?700:1900+t.length*70)};
+window.claude?.hot?.snapshot?.(()=>({t:$('tsumi').value}));window.claude?.hot?.ready?.(d=>{if(d?.t&&!$('tsumi').value)$('tsumi').value=d.t});
+}
+</script>
+</body>
+</html>

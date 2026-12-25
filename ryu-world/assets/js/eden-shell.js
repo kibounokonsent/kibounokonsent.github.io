@@ -11,7 +11,7 @@
 
     "use strict";
 
-    const PLACES = ["gate", "dragon", "angels", "life", "knowledge", "book"];
+    const PLACES = ["gate", "dragon", "angels", "life", "knowledge", "book", "tree"];
 
     const frame = document.getElementById("eden-frame");
 
@@ -28,12 +28,21 @@
         }
     };
 
+    // 場所ごとの曲。大樹を登るページ（tree）は、登った高さに合わせて自分で決める
+    const MOOD = { angels: "jesu", knowledge: "blend", life: "blend", dragon: "joy", book: "joy", gate: "joy" };
+
     function placeFromHash() {
         const h = location.hash.replace("#", "");
-        return PLACES.includes(h) ? h : "gate";
+        return PLACES.includes(h) && h !== "tree" ? h : "gate";
     }
 
+    // 門（gate）は、調律の「景色」が前の形のときだけ。ふだんは大樹を登るページ（tree）
     function open(place) {
+        if (place === "gate") {
+            let look = "scene";
+            try { look = JSON.parse(localStorage.getItem("ryu-tuning") || "{}").look || "scene"; } catch (e) { /* 既定のまま */ }
+            if (look !== "plain") place = "tree";
+        }
         frame.src = `${place}/index.html`;
     }
 
@@ -52,15 +61,20 @@
 
         if (!doc) return;
 
-        const m = doc.location.pathname.match(/\/([^/]+)\/index\.html$/);
+        const m = doc.location.pathname.match(/\/([^/]+)\/(?:index|plain)\.html$/);
         const place = m && PLACES.includes(m[1]) ? m[1] : null;
 
         if (place) {
-            const hash = place === "gate" ? "" : `#${place}`;
+            const hash = place === "gate" || place === "tree" ? "" : `#${place}`;
             if (location.hash !== hash) {
                 history.replaceState(null, "", location.pathname + location.search + hash);
             }
         }
+
+        if (MOOD[place]) music.mood(MOOD[place]);
+
+        // 中の場所に触れたときにも、止められていた曲を流せるように
+        ["pointerdown", "keydown"].forEach((n) => doc.addEventListener(n, music.touched));
 
         if (doc.title) document.title = doc.title;
 

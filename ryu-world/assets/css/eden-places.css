@@ -463,6 +463,11 @@
     gap: clamp(0.6rem, 3vw, 2rem);
 }
 
+/* 動く姿（eden-actors.js） */
+.angel-figure.is-acting { aspect-ratio: 1.15; }
+.kin-row.is-acting { position: relative; height: clamp(15rem, 40vh, 24rem); }
+.is-acting canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
 /* 三人のリリンが、順に生まれては消える */
 .kin-row img {
     width: 30%;

@@ -30,6 +30,9 @@ for p in rest:
     else:
         chapters[-1]["paras"].append(p)
 
+# 明るい景色に、黒い文字で載せる章（景色は assets/js/eden-book-scenes.js）
+LIGHT = {2, 5, 9, 10}
+
 def lines(p):
     return "<br>".join(html.escape(l) for l in p.split("\n"))
 
@@ -52,7 +55,7 @@ toc = "\n".join(
 )
 
 body = "\n\n".join(
-    f'''            <section class="book-chapter" id="ch{n}">
+    f'''            <section class="book-chapter{" is-light" if n in LIGHT else ""}" id="ch{n}">
                 <header class="chapter-head">
                     <p class="chapter-num">{c["num"]}</p>
                     <h2>{html.escape(c["name"])}</h2>
@@ -72,8 +75,29 @@ page = f'''<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 読み込みの最初の一瞬、白い画面が出ないように -->
+    <style>html{{background:#050506}}</style>
 
     <title>龍の書 ― 悠久の楽園 ― 龍の世界</title>
+    <link rel="icon" href="../../../assets/images/favicon.svg" type="image/svg+xml">
+
+    <!-- OGP / SNS共有用 -->
+    <meta name="description" content="悠久の地と創造の理。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="龍の世界">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:title" content="龍の書 ― 悠久の楽園 ― 龍の世界">
+    <meta property="og:description" content="悠久の地と創造の理。">
+    <meta property="og:url" content="https://kibounokonsent.github.io/ryu-world/world/eden/book/">
+    <meta property="og:image" content="https://kibounokonsent.github.io/ryu-world/assets/images/ogp/eden-book.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="龍の書 ― 悠久の楽園 ― 龍の世界のOGP画像">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="龍の書 ― 悠久の楽園 ― 龍の世界">
+    <meta name="twitter:description" content="悠久の地と創造の理。">
+    <meta name="twitter:image" content="https://kibounokonsent.github.io/ryu-world/assets/images/ogp/eden-book.jpg">
 
     <!-- 楽園の枠（音楽を流し続ける外側のページ）の中で開く -->
     <script src="../../../assets/js/eden-frame.js" data-place="book"></script>
@@ -85,13 +109,26 @@ page = f'''<!DOCTYPE html>
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
     <link rel="stylesheet" href="../../../assets/css/eden-places.css">
+    <!-- 章ごとの景色（調律の「景色」で前の形にすると、この CSS が外れる） -->
+    <link rel="stylesheet" href="../../../assets/css/eden-book.css" data-scenery>
+    <!-- 調律（音・揺らぎ・景色）：全ページ共通 -->
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
 </head>
 
 <!--
     このページは docs/build-book.py が docs/ryu-no-sho.txt から作っている。
     本文を直すときは ryu-no-sho.txt を書き換えて、スクリプトを実行し直す。
 -->
-<body class="eden-place book-page" data-place="book">
+<body class="eden-place book-page" data-place="book" data-eden="../../../assets/eden/" data-images="../../../assets/images/">
+
+    <!-- 章ごとの景色（動きは eden-book-scenes.js） -->
+    <div id="scenes" aria-hidden="true" hidden>
+        <canvas id="paint"></canvas>
+        <canvas id="shade"></canvas>
+        <canvas id="dusk"></canvas>
+        <canvas id="lives"></canvas>
+        <div id="veil"><i class="l"></i><i class="r"></i><i class="f"></i><i class="l w"></i><i class="r w"></i><i class="f w"></i></div>
+    </div>
 
     <!-- 眠る龍の気配（ごく薄く） -->
     <div class="place-backdrop" aria-hidden="true"></div>
@@ -149,6 +186,10 @@ page = f'''<!DOCTYPE html>
     <script src="../../../assets/js/eden-music.js"></script>
     <script src="../../../assets/js/eden-places.js"></script>
     <script src="../../../assets/js/eden-book.js"></script>
+    <script src="../../../assets/js/eden-shade.js"></script>
+    <script src="../../../assets/js/eden-lives.js"></script>
+    <script src="../../../assets/js/eden-book-scenes.js"></script>
+    <script src="../../../assets/js/eden-clear.js"></script>
 
 </body>
 
