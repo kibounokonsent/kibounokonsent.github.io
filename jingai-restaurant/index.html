@@ -17,7 +17,6 @@
 <meta name="twitter:title" content="人外レストラン｜設定・資料集">
 <meta name="twitter:description" content="サタンが作り出した、人外たちのためのレストラン。深夜営業の資料集へようこそ。">
 <meta name="twitter:image" content="ogp.png">
-<meta property="og:image" content="https://kibounokonsent.github.io/jingai-restaurant/ogp.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -232,6 +231,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .take .cta{display:block;position:relative;z-index:1;margin-top:8px;padding:7px 0 5px;border-top:2px solid var(--stamp);font-family:var(--f-display);font-weight:800;font-size:19px;letter-spacing:.08em;text-align:center;color:#8c1521}
 #start.gone .take{translate:0 -46vh;rotate:4deg;transition-duration:.9s}
 
+a.tool{text-decoration:none}
+.start-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#start-game{background:var(--crimson);color:#fff3dc;border-color:var(--gold);padding:0 18px}#start-game:hover{background:var(--stamp)}
+.game-card{display:block;max-width:560px;margin:22px 0 6px;background:#1a0d0d;color:var(--ivory);text-decoration:none;box-shadow:0 10px 22px rgba(60,25,10,.4);transition:translate .3s var(--ease)}
+.game-card:hover{translate:0 -4px}.game-card img{display:block;width:100%;height:auto}
+.game-card span{display:block;padding:12px 18px 14px;border-top:3px solid var(--stamp)}.game-card b{display:block;font-family:var(--f-display);font-size:21px;letter-spacing:.06em;line-height:1.5}.game-card small{display:block;font-size:14px;line-height:1.6;color:var(--smoke)}
+
 /* ---------- 動きを減らす ---------- */
 @media (prefers-reduced-motion:reduce){:root:not([data-motion="full"]) *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}}
 :root[data-motion="reduced"] *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -280,6 +286,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
       <input class="search" id="q" type="search" placeholder="資料を探す" autocomplete="off">
     </div>
     <div class="tools">
+      <a class="tool" id="t-game" data-game aria-label="ゲームで遊ぶ"><svg viewBox="0 0 16 16"><path d="M2 12.5h12M3 12a5 5 0 0 1 10 0M8 7V5.2"/><circle cx="8" cy="4.3" r="1"/></svg><span class="tl">ゲーム</span></a>
       <button class="tool" id="t-search" aria-expanded="false" aria-label="資料を探す"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button>
       <div class="sound-wrap">
         <button class="tool" id="t-sound" aria-expanded="false" aria-controls="mixer" aria-label="音の設定"><svg viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="snd-wave" d="M11 5.5c1 .8 1 4.2 0 5" opacity=".35"/></svg><span class="tl" id="snd-label">音：切</span></button>
@@ -321,7 +328,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <span class="row"><span>品名</span><span>――</span></span>
     <span class="row"><span>来店客</span><span>人外</span></span>
     <span class="cta">伝票を受け取る</span></span></button>
-  <button class="tool" id="start-sound" aria-pressed="true">店内の音：あり</button>
+  <div class="start-row"><button class="tool" id="start-sound" aria-pressed="true">店内の音：あり</button><a class="tool" id="start-game" data-game>ゲームで遊ぶ</a></div>
 </section>
 
 <script>
@@ -405,34 +412,38 @@ const CATS={
   menu:{ja:"料理",seal:"料",scene:"kitchen"},
   guide:{ja:"手引き",seal:"手",scene:"kitchen"}
 };
+/* ゲームの場所。別の場所に置いたときは、ここだけ書き換える */
+const GAME_URL="game/index.html";
+document.querySelectorAll("[data-game]").forEach(a=>a.href=GAME_URL);
 const CAT_FULL={world:"世界観",creature:"人外図鑑",facility:"レストラン設備",menu:"メニュー・料理",guide:"ゲーム攻略"};
 const DOCS=[
-  {id:"origin",cat:"world",pic:"origin",title:"レストランの成り立ち",no:"W-001",summary:"サタンが作り出した、人外たちのためのレストラン。",
-   body:["このレストランは、サタンが作り出したものである。","訪れるのは人外、すなわち怪物たち。彼らはここで食事をとる。"],
-   open:["サタンがこの店を作った理由","店がある場所と、いつから営業しているか"],rel:["satan","hero","guests","overview"]},
+  {id:"origin",cat:"world",pic:"origin",title:"レストランの成り立ち",no:"W-001",summary:"サタンが地獄の底に作り出した、人外たちのためのレストラン。",
+   body:["このレストランは、サタンが作り出したものである。店は地獄の底にある。","訪れるのは人外、すなわち怪物たち。彼らはここで食事をとる。"],
+   open:["サタンがこの店を作った理由","いつから営業しているか"],rel:["satan","hero","guests","overview"]},
   {id:"satan",cat:"world",pic:"satan",title:"サタン",no:"W-002",summary:"このレストランを作り出した存在。",
-   body:["人外レストランを作り出した存在。"],open:["姿・性格","店との現在の関わり方"],rel:["origin"]},
+   body:["人外レストランを作り出した存在。","怒った客が主人公に迫ると、あいだに入って抑える。ただし、その分は主人公の給料から差し引く。"],open:["姿・性格"],rel:["origin","hero","guests"]},
   {id:"hero",cat:"creature",pic:"hero",title:"主人公",no:"C-001",summary:"弱気な人外。客たちに料理を提供する。",
    fields:[["種別","人外"],["性格","弱気"],["役割","客に料理を提供する"],["名前",null],["外見",null],["食性",null]],
-   body:["レストランで働き、訪れる人外たちに料理を出す。","接客に失敗しても、客に襲われたり食べられたりすることはない。"],rel:["guests","kitchen","dish","overview"]},
+   body:["レストランで働き、訪れる人外たちに料理を出す。","接客に失敗すると客を怒らせてしまうが、サタンが抑えるので、食べられることはない。その分は給料から引かれる。"],rel:["guests","kitchen","dish","overview"]},
   {id:"guests",cat:"creature",pic:"guests",title:"来店する人外たち",no:"C-000",summary:"店を訪れて食事をする客。個別の記録は未登録。",
    fields:[["種別","人外（怪物）"],["目的","食事"],["個別記録","0 件"]],
-   body:["レストランを訪れ、食事をする人外たち。","一体ごとの記録（特徴・生態・食性・性格）は、設定が決まりしだい個別の記事として追加する。"],rel:["hero","dining","dish"]},
+   body:["レストランを訪れ、食事をする人外たち。","料理が遅い、焦げている、生焼け、注文と違う。そうしたことがあると怒りだす。","「若い男がいい」「老人がいい」など、肉の好みを持つ客もいる。","一体ごとの記録（特徴・生態・食性・性格）は、設定が決まりしだい個別の記事として追加する。"],rel:["hero","dining","dish"]},
   {id:"reception",cat:"facility",title:"受付",no:"F-01",summary:"レストランの受付。",scene:"reception",
    body:["レストランにある受付。"],open:["用途の詳細","内装・設備"],rel:["guests","dining","origin"]},
   {id:"dining",cat:"facility",title:"客席",no:"F-02",summary:"人外の客が食事をとる場所。",scene:"dining",
    body:["来店した人外たちが食事をとる場所。"],open:["席の数と配置","内装の細部"],rel:["guests","kitchen","reception"]},
   {id:"kitchen",cat:"facility",title:"厨房",no:"F-03",summary:"客に出す料理をつくる場所。",scene:"kitchen",
    body:["客に提供する料理をつくる場所。"],open:["設備・調理器具の一覧","各設備の用途"],rel:["hero","dish","butchery","dining"]},
-  {id:"butchery",cat:"facility",title:"解体所",no:"F-04",summary:"レストランの解体所。",scene:"butchery",
-   body:["レストランにある解体所。"],open:["用途の詳細","設備・道具"],rel:["kitchen","dish"]},
+  {id:"butchery",cat:"facility",title:"解体所",no:"F-04",summary:"血まみれの解体所。料理に使う肉を切り分ける。",scene:"butchery",
+   body:["レストランにある解体所。料理に使う人の肉を、部位ごとに切り分ける。","床も壁も血にまみれている。切り離した手足や骨は、それぞれ別にまとめて置かれている。"],open:["設備・道具"],rel:["kitchen","dish"]},
   {id:"dish",cat:"menu",pic:"dish",title:"料理について",no:"M-000",summary:"人肉を使った料理を、人外の客に提供する。",
    body:["この店の料理には人肉が使われる。","客である人外たちに向けてつくられる料理である。"],
-   open:["料理ごとの名前・材料・レシピ","客の食性や好みとの対応"],rel:["kitchen","butchery","guests"]},
-  {id:"overview",cat:"guide",pic:"overview",title:"ゲーム概要",no:"G-001",summary:"人外の客に料理を出す、のんびりしたレストランゲーム。",
-   body:["訪れる人外たちに、人肉を使った料理を提供するレストランゲーム。","雰囲気は穏やかで、ホラー要素は少し不穏な程度にとどまる。"],
-   list:["接客に失敗しても、主人公が客に襲われることはない。","接客に失敗しても、主人公が食べられることはない。"],
-   open:["操作方法","進行条件","攻略のヒント"],rel:["hero","dish"]}
+   open:["料理ごとの名前・材料・レシピ","客ごとの好みとの対応"],rel:["kitchen","butchery","guests"]},
+  {id:"overview",cat:"guide",pic:"overview",title:"ゲーム概要",no:"G-001",summary:"地獄の底で、人外の客に料理を出すレストランゲーム。",
+   fields:[["舞台","地獄の底のレストラン"],["遊び方","注文を聞き、肉を切り、調理して運ぶ"],["操作","クリックかタップ。画面をなぞると見回せる"]],
+   body:["訪れる人外たちに、人肉を使った料理を提供するレストランゲーム。","客は人外ばかりで、ホラーと血の表現がある。遅い、焦げている、生焼け、注文と違う。そんな料理を出すと、客は怒って迫ってくる。","物語が進むごとに、やることが増えていく。"],
+   list:["客が怒っても、サタンが抑えてくれる。主人公が食べられることはない。","サタンが抑えた分は、主人公の給料から差し引かれる。"],
+   open:["進行条件","攻略のヒント"],rel:["hero","guests","satan","dish"],game:true}
 ];
 const byId=Object.fromEntries(DOCS.map(d=>[d.id,d]));
 
@@ -475,6 +486,7 @@ const picOf=d=>d.pic||d.scene||CATS[d.cat].scene||"dining";
 function renderHead(d){
   return `<button class="mobile-back" id="mback">一覧へ戻る</button><h1>${d.title}</h1><p><b>${d.no}</b><span>${CAT_FULL[d.cat]}</span><span>確定設定のみ</span></p>`;
 }
+const GAME_CARD=`<a class="game-card" href="${GAME_URL}"><img src="img/game-s.webp" alt="" loading="lazy" width="960" height="540"><span><b>ゲームで遊ぶ</b><small>試作版。料理の名前や客の姿、せりふは仮のもの。血の表現があります</small></span></a>`;
 function renderDoc(d){
   const fields=d.fields?`<dl class="fields">${d.fields.map(([k,v])=>`<dt>${k}</dt><dd>${v===null?'<span class="unset-v">未記入</span>':v}</dd>`).join("")}</dl>`:"";
   const list=d.list?`<h2>確認事項</h2><ol>${d.list.map(x=>`<li>${x}</li>`).join("")}</ol>`:"";
@@ -482,7 +494,7 @@ function renderDoc(d){
   const noface=(d.fields||[]).some(f=>f[0]==="外見"&&f[1]===null)?`<div class="noface"><b>外見</b>未記入</div>`:"";
   const side=noface+open;
   const rel=d.rel?.length?`<div class="rel"><h2>関連する資料</h2><div class="rel-list">${d.rel.map(id=>{const r=byId[id];return `<button class="rel-btn" data-doc="${id}"><img src="img/${picOf(r)}-s.webp" alt="" loading="lazy" width="480" height="270"><span><b>${r.title}</b><small>${CAT_FULL[r.cat]}</small></span></button>`}).join("")}</div></div>`:"";
-  return `<div class="doc-inner"><div class="cols${side?"":" one"}"><div class="lead">${fields}${d.body.map(p=>`<p>${p}</p>`).join("")}${list}</div>${side?`<div>${side}</div>`:""}</div>${rel}</div>${stainsFor(d.id,d.cat)}`;
+  return `<div class="doc-inner"><div class="cols${side?"":" one"}"><div class="lead">${fields}${d.body.map(p=>`<p>${p}</p>`).join("")}${list}${d.game?GAME_CARD:""}</div>${side?`<div>${side}</div>`:""}</div>${rel}</div>${stainsFor(d.id,d.cat)}`;
 }
 /* 前後はカテゴリをまたいで続く */
 const step=n=>DOCS[(DOCS.findIndex(x=>x.id===cur)+n+DOCS.length)%DOCS.length];

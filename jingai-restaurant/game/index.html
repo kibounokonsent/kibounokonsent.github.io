@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人外レストラン 試作ゲーム</title>
+<meta name="claude:search" content="『人外レストラン』の3D試作ゲーム。地獄の底のレストランで、弱気な主人公が影の客を案内し、肉を切り、火加減を見て運ぶ。待たせたり焦がしたりすると客が怒り、サタンが止めて給料から引く。五夜のホラー料理ゲーム。血の表現あり。">
+<meta name="theme-color" content="#0b0708">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Old+Mincho:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="人外レストランの店内"></canvas>
+<div id="lens"></div>
+<div id="blink"></div>
+<main id="game" class="off">
+  <div id="labels"></div>
+  <header id="hud">
+    <div class="plate"><b id="h-night"></b><span id="h-left"></span></div>
+    <button class="hint" id="hint"></button>
+    <div class="btns"><button id="b-sound"></button><button id="b-pause">休む</button></div>
+  </header>
+  <section id="stove" aria-label="火にかけている鍋"></section>
+  <button id="satan"></button>
+  <footer id="bar">
+    <section id="tickets" aria-label="注文伝票"></section>
+    <section id="tray" aria-label="手に持っているもの"></section>
+    <nav id="rooms" aria-label="部屋"></nav>
+  </footer>
+  <div id="toast" role="status"></div>
+</main>
+<section id="over"></section>
+<div id="load"><h1>人外レストラン</h1><p>店の灯りをつけています</p><div><i></i></div></div>
+<script src="data.js"></script>
+<script src="figures.js"></script>
+<script src="sound.js"></script>
+<script src="three.js"></script>
+<script src="assets1.js"></script>
+<script src="assets2.js"></script>
+<script src="assets3.js"></script>
+<script src="world.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

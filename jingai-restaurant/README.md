@@ -8,6 +8,7 @@
 | --- | --- |
 | index.html | サイト本体（HTML・CSS・JavaScript をすべて含む） |
 | img/ | 店内の絵。`名前.webp`（1600×900、背景用）と `名前-s.webp`（480×270、関連する資料のカード用）。`gramophone-s.webp` は音の設定パネルの絵 |
+| game/ | ゲーム本体。`game/index.html` で開く。中の説明は `game/README.md` |
 | ogp.png | SNS で共有したときの画像（1200×630） |
 | favicon.svg / favicon-32.png | ブラウザのタブのアイコン |
 | apple-touch-icon.png | iPhone のホーム画面のアイコン（180×180） |
@@ -27,6 +28,10 @@ SNS の共有画像は、絶対 URL でないと表示されないサービス�
 例：`content="https://example.com/jingai-restaurant/ogp.png"`
 
 あわせて `<meta property="og:url" content="公開先のURL">` を追加すると確実です。
+
+## ゲームへのリンク
+
+開店画面、右上の「ゲーム」、記事「ゲーム概要」の3か所から `game/index.html` を開きます。別の場所に置くときは、index.html の `const GAME_URL="game/index.html"` を書き換えてください。ゲームを新しくするときは、`game/` の中身を入れ替えます。
 
 ## 記事の追加・編集
 
