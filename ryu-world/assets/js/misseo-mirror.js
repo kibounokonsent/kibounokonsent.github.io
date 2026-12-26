@@ -299,14 +299,20 @@
             const par = (i / panes.length - 0.5) * 2;
             // 縦長の画面：窓の中ほどに樹や家が来るように絵を送る
             const cxp = (L0 + R0 + L1 + R1) / 4, pan = narrow && p.work < 0 ? (cxp / W - 0.5) * (w - W) * -0.55 : 0;
+            // 窓を沈める闇は地の色と同じなので、上から塗らずに、絵のほうを薄く描く（見え方は同じで、塗る手間が一度減る）
+            const dusk = p.work < 0 || o < 0.5 ? 0.14 + 0.5 * any * (1 - o) : 0, late = o > 0.4;
+            if (!late) ctx.globalAlpha = 1 - dusk;
             ctx.drawImage(im, gx0 - w / 2 + pan + lx + (p.dx + mx * (10 + 12 * par)) * loose, gy0 - h / 2 + ly + (p.dy + my * 8) * loose, w, h);
-            if (o > 0.4) ST.life(ctx, p.key, t, { x: R.x - R.w / 2 - 30, y: R.y - R.h / 2, w: R.w + 60, h: R.h, cx: R.x, cy: R.y }, band(o, 0.4, 1));
+            ctx.globalAlpha = 1;
+            if (late) ST.life(ctx, p.key, t, { x: R.x - R.w / 2 - 30, y: R.y - R.h / 2, w: R.w + 60, h: R.h, cx: R.x, cy: R.y }, band(o, 0.4, 1));
             // 選んでいない窓は、作品が開くにつれて暗く
-            if (p.work < 0 || o < 0.5) { ctx.fillStyle = `rgba(5,4,10,${0.14 + 0.5 * any * (1 - o)})`; ctx.fillRect(0, 0, W, H); }
+            if (late && dusk) { ctx.fillStyle = `rgba(5,4,10,${dusk})`; ctx.fillRect(0, 0, W, H); }
             // 硝子の照り返し
             const gx = Math.min(L0, L1), gw = Math.max(R0, R1) - gx, gl = ctx.createLinearGradient(gx, 0, gx + gw, H * 0.3);
             const ga = 0.13 * loose; gl.addColorStop(0, `rgba(255,255,255,${ga})`); gl.addColorStop(0.18, "rgba(255,255,255,0)"); gl.addColorStop(0.55, "rgba(255,255,255,0)"); gl.addColorStop(0.62, `rgba(255,255,255,${ga * 0.6})`); gl.addColorStop(0.7, "rgba(255,255,255,0)");
-            ctx.fillStyle = gl; ctx.fillRect(gx, 0, gw, H);
+            ctx.fillStyle = gl;
+            // 光るところ（二本の帯）だけを塗る
+            if (ga > 0.002) { const vx = gw, vy = H * 0.3, vl = (vx * vx + vy * vy), far = H + gw, nx = -vy / Math.sqrt(vl) * far, ny = vx / Math.sqrt(vl) * far; for (const [u0, u1] of [[-0.6, 0.18], [0.55, 0.7]]) { ctx.beginPath(); ctx.moveTo(gx + vx * u0 + nx, vy * u0 + ny); ctx.lineTo(gx + vx * u1 + nx, vy * u1 + ny); ctx.lineTo(gx + vx * u1 - nx, vy * u1 - ny); ctx.lineTo(gx + vx * u0 - nx, vy * u0 - ny); ctx.closePath(); ctx.fill(); } }
             if (p.work >= 0 && hot === p.work) { ctx.fillStyle = `rgba(214,206,248,${0.13 * loose})`; ctx.fillRect(0, 0, W, H); }
             ctx.restore();
             // 窓の縁：藤色の光

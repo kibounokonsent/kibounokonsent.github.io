@@ -1,0 +1,255 @@
+/* =========================================================
+   龍の世界 ― はじまり（創世）
+   景色は genesis-scene.js が canvas に描く。ここは言葉と操作の置き場所だけ
+   ========================================================= */
+
+:root {
+    --ink: 246, 245, 240;
+    --life: #e8c66a;
+    --knowledge: #86b6f2;
+    --creation: #c49af0;
+    --soul: #7adcc4;
+}
+
+* { box-sizing: border-box; }
+
+html { background: #000; }
+
+body {
+    margin: 0;
+
+    color: rgb(var(--ink));
+    font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    -webkit-font-smoothing: antialiased;
+
+    overflow-x: clip;
+}
+
+p, h1, h2 { margin: 0; font-weight: 400; }
+a { color: inherit; }
+
+#genesis {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+}
+
+
+/* ---------- 言葉 ---------- */
+
+#creation { position: relative; z-index: 2; }
+
+/* JS が動かないときは、ふつうに上から読める */
+.beat { padding: 18vh 1.5rem; text-align: center; line-height: 2.3; letter-spacing: 0.16em; }
+
+.is-ready .beat { height: calc(var(--h, 58) * 1vh); padding: 0; }
+
+.is-ready .say {
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    height: 100vh;
+    height: 100svh;
+    padding: 0 1.4rem;
+
+    font-size: clamp(1.02rem, 1.55vw, 1.3rem);
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 0 14px rgba(0, 0, 0, 0.9), 0 0 34px rgba(0, 0, 0, 0.75);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.is-ready .at-left .say { align-items: flex-start; padding-left: clamp(2rem, 17vw, 20rem); text-align: left; }
+.is-ready .at-right .say { align-items: flex-end; padding-right: clamp(2rem, 17vw, 20rem); text-align: left; }
+.is-ready .at-high .say { justify-content: flex-start; padding-top: 21vh; }
+.is-ready .at-low .say { justify-content: flex-end; padding-bottom: 13vh; }
+
+.is-quote .say p { opacity: 0; animation: word 2.6s ease forwards; font-size: 1.02em; line-height: 2.5; }
+.is-quote .say p:nth-child(1) { animation-delay: 1.2s; }
+.is-quote .say p:nth-child(2) { animation-delay: 2.6s; }
+.is-quote .say p:nth-child(3) { animation-delay: 4s; }
+.is-quote .say p:nth-child(4) { animation-delay: 5.4s; }
+.is-quote .say .who { margin-top: 2.2rem; font-size: 0.74em; letter-spacing: 0.24em; animation: whoWord 2.6s ease 6.8s forwards; }
+.is-past .is-quote .say p { animation-duration: 0.01s; animation-delay: 0s; }
+@keyframes word { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+@keyframes whoWord { to { opacity: 0.62; } }
+
+.chapter-no { font-size: 0.86rem; letter-spacing: 0.5em; text-indent: 0.5em; opacity: 0.72; }
+.chapter h2 { margin-top: 0.5rem; font-size: clamp(2.1rem, 5.4vw, 4.1rem); letter-spacing: 0.26em; text-indent: 0.26em; line-height: 1.5; }
+
+.river-life { color: var(--life); }
+.river-knowledge { color: var(--knowledge); }
+.river-creation { color: var(--creation); }
+.river-soul { color: var(--soul); }
+
+/* 川の名は、それぞれの川のほとりに */
+.is-ready .is-names .say { display: block; }
+.is-names .say p { position: absolute; font-size: clamp(1.25rem, 2.3vw, 1.9rem); letter-spacing: 0.3em; line-height: 1; }
+.is-names .say .river-creation { left: 27%; top: 15%; }
+.is-names .say .river-life { right: 27%; top: 15%; }
+.is-names .say .river-knowledge { left: 9%; bottom: 34%; }
+.is-names .say .river-soul { right: 9%; bottom: 34%; }
+
+
+/* ---------- 世界への入口 ---------- */
+
+.is-ready .is-entry .say {
+    justify-content: flex-start;
+    padding-top: 17vh;
+
+    color: #17171b;
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.95), 0 0 40px rgba(255, 255, 255, 0.9);
+}
+
+.is-entry h1 { margin: 0.5rem 0 0.7rem; font-size: clamp(3rem, 8.4vw, 6.4rem); letter-spacing: 0.22em; text-indent: 0.22em; line-height: 1.4; }
+
+/* 真ん中の水晶（絵は canvas）。押せる範囲だけをここに置く */
+#world-enter {
+    position: absolute;
+    left: 50%;
+    top: 68vh;
+    top: 68svh;
+
+    display: grid;
+    justify-items: center;
+    align-content: end;
+
+    width: 13rem;
+    height: 16.8rem;
+
+    color: #17171b;
+    font-size: 1.06rem;
+    letter-spacing: 0.3em;
+    text-indent: 0.3em;
+    text-decoration: none;
+
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+}
+
+#world-enter span { padding: 0.2rem 0.4rem; border-bottom: 1px solid transparent; transition: border-color 0.5s ease, letter-spacing 0.6s ease; }
+#world-enter:hover span, #world-enter:focus-visible span { border-color: rgba(23, 23, 27, 0.55); }
+#world-enter:focus-visible { outline: 1px solid rgba(23, 23, 27, 0.5); outline-offset: 2px; }
+
+#genesis-credit { position: absolute; left: 0; right: 0; bottom: max(1.1rem, env(safe-area-inset-bottom)); padding: 0 1rem; color: rgba(23, 23, 27, 0.66); font-size: 0.72rem; line-height: 1.7; letter-spacing: 0.08em; }
+
+
+/* ---------- 操作 ---------- */
+
+#scroll-cue {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 5.2vh;
+    z-index: 3;
+
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    text-align: center;
+    text-indent: 0.4em;
+
+    opacity: 0;
+    pointer-events: none;
+    animation: cueIn 2s ease 8s forwards;
+    transition: visibility 0s 0.6s;
+}
+#scroll-cue::after { content: ""; display: block; width: 1px; height: 2.4rem; margin: 0.6rem auto 0; background: linear-gradient(rgba(255, 255, 255, 0.85), transparent); animation: cueLine 2.6s ease-in-out infinite; transform-origin: top; }
+.is-past #scroll-cue { visibility: hidden; }
+@keyframes cueIn { to { opacity: 0.7; } }
+@keyframes cueLine { 0% { transform: scaleY(0); } 55%, 80% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+#chapter-rail {
+    position: fixed;
+    right: clamp(0.4rem, 1.6vw, 1.4rem);
+    top: 50%;
+    z-index: 5;
+
+    display: flex;
+    flex-direction: column;
+
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease, visibility 1s;
+}
+.is-past #chapter-rail { opacity: 1; visibility: visible; }
+#chapter-rail a { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; text-decoration: none; transition: color 0.8s ease; }
+#chapter-rail i { width: 7px; height: 7px; border: 1px solid currentColor; opacity: 0.55; transform: rotate(45deg); transition: transform 0.6s ease, opacity 0.6s ease, background 0.6s ease; }
+#chapter-rail a[aria-current] i { background: currentColor; opacity: 1; transform: rotate(45deg) scale(1.5); }
+#chapter-rail span { position: absolute; right: 2.5rem; font-size: 0.8rem; letter-spacing: 0.18em; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; text-shadow: 0 0 8px rgba(0, 0, 0, 0.9); }
+#chapter-rail a:hover span, #chapter-rail a:focus-visible span { opacity: 0.95; }
+#chapter-rail a:focus-visible { outline: 1px solid currentColor; outline-offset: -4px; }
+
+/* 世界が光に満ちたあと */
+.is-bright #chapter-rail, .is-bright .ryu-tuning-toggle { color: #1b1b20 !important; }
+.is-bright #chapter-rail span, .is-bright .ryu-tuning-toggle { text-shadow: 0 0 10px #fff !important; }
+.is-bright .ryu-tuning-star { filter: invert(1); }
+
+#genesis-skip {
+    position: fixed;
+    left: clamp(1rem, 3vw, 2rem);
+    bottom: calc(clamp(1rem, 4vh, 2rem) + env(safe-area-inset-bottom));
+    z-index: 5;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8em;
+
+    padding: 0.8rem 0.4rem;
+
+    font-size: 0.76rem;
+    letter-spacing: 0.24em;
+    text-decoration: none;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s ease;
+}
+#genesis-skip.is-shown { opacity: 0.66; pointer-events: auto; }
+#genesis-skip.is-shown:hover, #genesis-skip.is-shown:focus-visible { opacity: 1; transition-duration: 0.5s; }
+#genesis-skip.is-away, body.leaving #genesis-skip { opacity: 0 !important; pointer-events: none; transition-duration: 0.8s; }
+.skip-mark { position: relative; display: block; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75)); transition: width 0.6s ease; }
+.skip-mark::after { content: ""; position: absolute; right: -2px; top: -2px; width: 5px; height: 5px; background: #fff; transform: rotate(45deg); }
+#genesis-skip:hover .skip-mark { width: 34px; }
+
+/* 水晶の中へ入り、闇に溶けてから地図へ */
+body::after { content: ""; position: fixed; inset: 0; z-index: 20; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.75s ease-in 0.5s; }
+body.leaving::after { opacity: 1; }
+body.leaving .say { opacity: 0 !important; transition: opacity 0.4s ease; }
+
+@media (max-width: 700px) {
+    .is-ready .at-left .say { padding-left: 1.6rem; }
+    .is-ready .at-right .say { padding-right: 3rem; }
+    .is-names .say p.river-creation, .is-names .say p.river-knowledge { left: 9%; }
+    .is-names .say p.river-life, .is-names .say p.river-soul { right: 13%; }
+    .is-names .say p.river-creation, .is-names .say p.river-life { top: 24%; }
+    .is-names .say p.river-knowledge, .is-names .say p.river-soul { bottom: 22%; }
+    #chapter-rail { right: 0; }
+    #chapter-rail a { width: 2.2rem; }
+    #genesis-skip { font-size: 0.72rem; letter-spacing: 0.16em; }
+    #genesis-credit { font-size: 0.68rem; }
+}
+
+/* 横向きのスマホ */
+@media (max-height: 520px) {
+    .is-ready .is-entry .say { padding-top: 5vh; font-size: 0.86rem; line-height: 1.7; }
+    .is-entry h1 { margin: 0.1rem 0; font-size: 2.3rem; }
+    #world-enter { height: 9.6rem; font-size: 0.92rem; }
+    #genesis-credit { bottom: 0.4rem; font-size: 0.66rem; }
+    #scroll-cue { bottom: 1vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-quote .say p, #scroll-cue, #scroll-cue::after { animation-duration: 0.01s; animation-delay: 0s; animation-iteration-count: 1; }
+}
+html[data-motion="off"] #scroll-cue::after { animation: none; }

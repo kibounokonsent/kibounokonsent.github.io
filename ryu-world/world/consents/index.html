@@ -33,16 +33,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500&display=swap">
 
-    <link rel="stylesheet" href="../../assets/css/consents.css">
+    <link rel="stylesheet" href="../../assets/css/consents-room.css">
     <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music"></script>
+    <script src="../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true" data-plain="plain.html"></script>
 
 </head>
 
 <!--
     コンセントズ（その他の世界）。
     3体それぞれを、枠（背景）→ 黒い影 → 本体 の順に組み立てて見せる。
-    キャラクターの一覧・説明文は assets/js/consents.js にまとめてある。
+    キャラクターの一覧・説明文は assets/js/consents-room.js にまとめてある。
 -->
 <body data-consent="kibou">
 
@@ -56,6 +56,9 @@
     <!-- Experimental Model（D'elf のフリー音源） -->
     <audio id="music" src="../../assets/consents/experimental-model.mp3" loop preload="none"></audio>
 
+    <!-- 三体の立つ部屋。床と壁を走る電気、火花は consents-room.js が描く -->
+    <canvas id="room" aria-hidden="true"></canvas>
+
     <main id="consents-page">
 
         <header id="consents-header">
@@ -63,19 +66,15 @@
             <h1>コンセントズ</h1>
         </header>
 
-        <!-- 組み立ての舞台（Scratchのステージと同じ 4:3） -->
-        <section id="consent-stage" aria-live="polite">
-            <img class="c-bg" alt="" aria-hidden="true">
-            <div class="c-glow" aria-hidden="true"></div>
-            <img class="c-shadow" alt="" aria-hidden="true">
-            <img class="c-char" alt="">
-            <div class="c-flash" aria-hidden="true"></div>
-        </section>
+        <!-- 前に出ている一体のうしろに灯る、作者の枠の絵 -->
+        <div id="panel" aria-hidden="true"></div>
 
-        <!-- 3体の切り替え -->
-        <nav id="consent-select" aria-label="コンセントを選ぶ"></nav>
+        <!-- 三体。奥の一体を押すと、前へ出てくる -->
+        <section id="figures" aria-label="コンセントを選ぶ"></section>
 
-        <section id="consent-info">
+        <canvas id="spark" aria-hidden="true"></canvas>
+
+        <section id="consent-info" aria-live="polite">
             <p class="info-en"></p>
             <h2 class="info-name"></h2>
             <div class="info-text"></div>
@@ -83,14 +82,13 @@
 
         <!-- 音楽のクレジット（D'elf の表記ルール：制作者・楽曲名・サイト） -->
         <footer id="consents-credit">
-            <p>音楽：「Experimental Model」（Short Free ver.）</p>
-            <p>制作：D'elf ／ <a href="https://d-elf.com/" target="_blank" rel="noopener">d-elf.com</a></p>
+            <p>音楽：「Experimental Model」（Short Free ver.）　制作：D'elf ／ <a href="https://d-elf.com/" target="_blank" rel="noopener">d-elf.com</a></p>
         </footer>
 
     </main>
 
     <script src="../../assets/js/page-music.js"></script>
-    <script src="../../assets/js/consents.js"></script>
+    <script src="../../assets/js/consents-room.js"></script>
 
 </body>
 

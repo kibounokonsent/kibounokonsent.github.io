@@ -154,14 +154,14 @@
         dirty = true;
     }
 
-    const paste = (im, full, top, ox) => { const k = im.height / full, oy = H / 2 - (top + PH / 2) * sc, vy = clamp(-oy / sc, 0, full - 10), vh = Math.min(full - vy, H / sc + 2), vx = clamp(-ox / sc, 0, PW - 10), vw = Math.min(PW - vx, W / sc + 2); ctx.drawImage(im, vx * k, vy * k, vw * k, vh * k, ox + vx * sc, oy + vy * sc, vw * sc, vh * sc); return oy; };
+    const paste = (im, full, top, ox, g = ctx) => { const k = im.height / full, oy = H / 2 - (top + PH / 2) * sc, vy = clamp(-oy / sc, 0, full - 10), vh = Math.min(full - vy, H / sc + 2), vx = clamp(-ox / sc, 0, PW - 10), vw = Math.min(PW - vx, W / sc + 2); if (g) g.drawImage(im, vx * k, vy * k, vw * k, vh * k, ox + vx * sc, oy + vy * sc, vw * sc, vh * sc); return oy; };
 
     function world(t) {
         const e = fall, ox = W / 2 - 800 * sc;
         // 縦長の画面では、両脇の森が画面の内側へ来るように寄せる
         const inner = W < PW * sc * 0.75 ? 1 : 0;
-        ctx.fillStyle = "#060203"; ctx.fillRect(0, 0, W, H);
-        const by = paste(back, TH, DROP * e, ox - mx * 6);
+        const bx = ox - (Math.abs(tx - mx) < 0.01 ? tx : mx) * 6, by = paste(back, TH, DROP * e, bx, null);
+        RyuPace.hold(ctx, "back", `${by},${bx},${sc}`, (g) => { g.fillStyle = "#060203"; g.fillRect(0, 0, W, H); paste(back, TH, DROP * e, bx, g); });
         // 四つの流れの、赤い写し：細く垂れ落ちて、底へ吸われていく
         ctx.save(); ctx.translate(ox - mx * 6, by); ctx.scale(sc, sc);
         for (let i = 0; i < 4; i++) { const x0 = 800 + (i - 1.5) * 118; const p = new Path2D(); for (let y = -20; y <= PIT + 300; y += 40) { const u = clamp(y / (PIT + 300), 0, 1); p.lineTo(lerp(x0, 800, Math.pow(u, 3)) + Math.sin(y * 0.0052 + i * 1.7) * 24 * (1 - u * u), y); } const a = ctx.createLinearGradient(0, 300, 0, PIT + 300); a.addColorStop(0, "rgba(110,16,20,0)"); a.addColorStop(0.3, "rgba(110,16,20,0.5)"); a.addColorStop(1, "rgba(140,18,20,0.75)"); ctx.strokeStyle = a; ctx.lineWidth = 2.6; ctx.stroke(p); if (!still()) { ctx.setLineDash([34, 330 + i * 40]); ctx.lineDashOffset = -t * (62 + i * 9) - i * 90; ctx.lineWidth = 6; ctx.stroke(p); ctx.setLineDash([]); } }

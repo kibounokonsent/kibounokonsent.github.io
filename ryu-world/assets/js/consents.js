@@ -19,7 +19,11 @@ const CONSENTS = [
         bg: "kibou-bg.webp",
         image: "kibou.webp",
         height: 351.75,
-        lines: []
+        lines: [
+            "コンセントの、主な代理。",
+            "騒がしく、わりと前向き。頭は悪い。",
+            "一人称は「俺」。"
+        ]
     },
     {
         id: "kuukyo",
@@ -28,7 +32,11 @@ const CONSENTS = [
         bg: "kuukyo-bg.webp",
         image: "kuukyo.webp",
         height: 389.12,
-        lines: []
+        lines: [
+            "ほとんど喋らず、世界を恨んでいる。",
+            "口から光線を放つ。",
+            "一人称は「私」。"
+        ]
     },
     {
         id: "zetubou",
@@ -37,7 +45,11 @@ const CONSENTS = [
         bg: "zetubou-bg.webp",
         image: "zetubou.webp",
         height: 337.0,
-        lines: []
+        lines: [
+            "コンセントの、もうひとつの代理。",
+            "口が悪く、敵対している相手も多い。",
+            "一人称は「僕」。"
+        ]
     }
 ];
 

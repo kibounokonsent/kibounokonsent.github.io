@@ -7,6 +7,9 @@
               （フロンズ・ミスセオ・その他の世界・魂界・刹那の奈落・エイリアスのページのみ。切り替えると開き直す）
    ・眺め … 世界地図を立体で見るか、真上から平面で見るか（地図のページのみ）
 
+   ・歩み … しばらく触れずにいるとき、おのずと下へ進むか、待つか（下へ送って読むページのみ。中身は ryu-flow.js）
+              はじまりは「進む」、ほかのページは「待つ」が初めの形。選んだものは別々に覚える
+
    ・クレジット … 絵・音楽などの一覧を開く（中身は credits.js）
 
    音はすべてその場で合成する（音声ファイルは使わない）。
@@ -17,6 +20,7 @@
              data-ambient="deep"      … 環境音の種類（deep / genesis / realm / none）
              data-view="true"         … 「眺め」の項目を出す（世界地図のみ）
              data-look="true"         … 「景色」の項目を出す（data-scenery の付いた CSS を切り替える）
+             data-flow="walk"         … 「歩み」の項目を出す（はじまりは "story"）
              data-pos="map"></script> … ボタンの位置の調整（map / below-music）
 
    他のスクリプトからは window.RyuTuning を使う：
@@ -31,6 +35,9 @@
 /*
  * 描く細かさ。ふだんは画面に合わせ、描くのが追いつかない端末でだけ、少しずつ粗くする（2段まで）。
  *   RyuPace.fit(上限) … canvas を画面の何倍の細かさで描くか。大きさを決めるところ（resize）で呼ぶ
+ *   RyuPace.due(いま, 前に描いた時刻, 待っているだけか) … もう描いてよいか。速い画面（120Hz以上）でも毎秒60回ほどまで、
+ *       眺めているだけのときは30回ほどにおさえる
+ *   RyuPace.hold(描く先, 名前, 目印, 描き方) … 目印が変わらないあいだは、一度描いた絵をそのまま貼る（動かない背景に使う）
  * 粗くしたら resize を知らせるので、それぞれのページが描き直す。閉じるまでは、次のページでも同じ細かさを使う
  */
 window.RyuPace = (function () {
@@ -58,7 +65,21 @@ window.RyuPace = (function () {
     requestAnimationFrame(look);
     document.addEventListener("visibilitychange", () => { from = performance.now(); gaps = []; });
 
-    return { fit(max) { used = true; return Math.min(window.devicePixelRatio || 1, max) * STEPS[step]; }, get rate() { return STEPS[step]; } };
+    const kept = {};
+    function hold(g, id, mark, draw) {
+        const c = g.canvas, key = `${mark}|${c.width}x${c.height}`, e = kept[id] || (kept[id] = { key: "", n: 0, sheet: null });
+        if (e.key !== key) { e.key = key; e.n = 0; }
+        // 動いているあいだは、そのまま描く。落ち着いたら一度だけ別の紙に描き、あとはそれを貼る
+        if (e.n < 3) { e.n++; draw(g); return; }
+        if (e.n === 3) {
+            e.n = 4; const s = e.sheet || (e.sheet = document.createElement("canvas")), q = s.getContext("2d");
+            s.width = c.width; s.height = c.height; q.setTransform(g.getTransform()); draw(q);
+        }
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.drawImage(e.sheet, 0, 0); g.restore();
+    }
+    const due = (now, before, idle) => now - before >= (idle ? 24 : 12.5);
+
+    return { due, hold, fit(max) { used = true; return Math.min(window.devicePixelRatio || 1, max) * STEPS[step]; }, get rate() { return STEPS[step]; } };
 
 })();
 
@@ -71,6 +92,8 @@ window.RyuPace = (function () {
         ambient: script?.dataset.ambient || "none",
         view: script?.dataset.view === "true",
         look: script?.dataset.look === "true",
+        flow: script?.dataset.flow === "story",
+        walk: script?.dataset.flow === "walk",
         pos: script?.dataset.pos || "",
         ui: script?.dataset.ui !== "none"
     };
@@ -78,7 +101,7 @@ window.RyuPace = (function () {
     const KEY = "ryu-tuning";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const settings = { sound: "on", motion: reduce ? "off" : "on", view: "3d", look: "scene" };
+    const settings = { sound: "on", motion: reduce ? "off" : "on", view: "3d", look: "scene", flow: "on", walk: "off" };
 
     try {
         Object.assign(settings, JSON.parse(localStorage.getItem(KEY) || "{}"));
@@ -95,10 +118,16 @@ window.RyuPace = (function () {
     // 前の形で見るときは、景色のための CSS を外す（ページが描かれる前に決める）
     if (OPT.look) {
         root.dataset.look = settings.look;
+        // 形ごとにページが分かれているところ（はじまり）は、もう一方のページへ移る
+        const other = settings.look === "plain" ? script?.dataset.plain : script?.dataset.scene;
+        if (other) location.replace(other);
         if (settings.look === "plain") {
             document.querySelectorAll("link[data-scenery]").forEach((l) => l.remove());
         }
     }
+
+    // おのずと進む仕組みは、使うページでだけ読み込む（ほかのスクリプトが揃ってから）
+    if (OPT.flow || OPT.walk) document.addEventListener("DOMContentLoaded", () => { const f = document.createElement("script"); f.src = new URL("ryu-flow.js", script.src).href; document.body.appendChild(f); });
 
     // 景色の絵を待つあいだの「読み込み中」。各ページの描画から RyuLoading(true / false) で呼ぶ
     let loadingEl = null, loadingOn = false;
@@ -1145,7 +1174,9 @@ html.ryu-revealing body {
         { key: "sound", name: "響き", en: "RESONANCE", opts: [["on", "鳴らす"], ["off", "静める"]] },
         { key: "motion", name: "揺らぎ", en: "MOTION", opts: [["on", "動かす"], ["off", "止める"]] },
         { key: "view", name: "眺め", en: "VIEW", opts: [["3d", "立体"], ["flat", "平面"]], only: "view" },
-        { key: "look", name: "景色", en: "SCENERY", opts: [["scene", "見せる"], ["plain", "前の形"]], only: "look" }
+        { key: "look", name: "景色", en: "SCENERY", opts: [["scene", "見せる"], ["plain", "前の形"]], only: "look" },
+        { key: "flow", name: "歩み", en: "PACE", opts: [["on", "進む"], ["off", "待つ"]], only: "flow" },
+        { key: "walk", name: "歩み", en: "PACE", opts: [["on", "進む"], ["off", "待つ"]], only: "walk" }
     ];
 
     function buildUI() {

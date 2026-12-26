@@ -70,6 +70,7 @@
     link.addEventListener("click", (event) => {
 
         if (
+            link.target === "_blank" ||
             event.button !== 0 ||
             event.metaKey || event.ctrlKey ||
             event.shiftKey || event.altKey

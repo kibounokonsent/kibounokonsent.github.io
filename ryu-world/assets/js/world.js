@@ -885,7 +885,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /*
-     * 天使：天使族は、一般的には鳥のような姿をしている。
+     * 天使：天使族は、ふだん人と鳥のあいだのような姿で暮らし、人の世へ降りるときは鳥の姿になる。
      * 楽園のまわりを、白い小さな鳥の影がゆっくり巡る。
      */
     const angels = Array.from({ length: 9 }, (_, i) => {
@@ -1784,6 +1784,18 @@ document.addEventListener("DOMContentLoaded", () => {
         cam.invP = (1 - view.flat) / PERSPECTIVE;
     }
 
+    /*
+     * 地図に貼る絵：大地の肌（tools/map/ground.py）と、フロンズ・ミスセオの結晶の中にのぞく、それぞれのページの景色。
+     * 届くまでは無しで描き、届いたら描き直す。
+     */
+    const ART = {};
+    ["ground", "fronz", "misseo"].forEach((n) => {
+        const im = new Image();
+        im.decoding = "async";
+        im.onload = () => { ART[n] = im; lastDraw = -Infinity; wake(); };
+        im.src = `../assets/images/map-${n}.webp`;
+    });
+
     /* 3Dの点 → 画面上の点 [x, y, 手前ほど大きい奥行き, 遠近の倍率] */
     function P(x, y, z) {
         const x1 = x * cam.cs - y * cam.ss;
@@ -1836,7 +1848,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (k === "eden" && (edenHovered || selectedWorld === "eden")) return 1.45;
         if (k !== "_" && k === hoverKey) return 1.55;
         if (!selectedWorld) return 1;
-        return k === selectedWorld ? 1.35 : 0.28;
+        return k === selectedWorld ? 1.35 : 0.42;
     }
 
 
@@ -2014,6 +2026,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctx.drawImage(c.universe, -uni.size / 2, -uni.size / 2, uni.size, uni.size);
             }
             ctx.restore();
+            // その世界の景色。横から覗くほどはっきり見える
+            const scene = ART[c.world];
+            if (scene && !farOnly && Math.abs(cam.ct) < 0.98) {
+                ctx.save();
+                ctx.clip();
+                const w = uni.size * 0.76, h = w * 0.56;
+                ctx.globalAlpha = clamp(alpha * (1.05 - Math.abs(cam.ct) * 0.55), 0, 1);
+                ctx.drawImage(scene, uni.x - w / 2, uni.y - h * 0.53, w, h);
+                ctx.restore();
+            }
         };
 
         // 中に樹を抱くガラスの結晶は、奥の面を必ず樹の後ろ、手前の面を必ず前に描く
@@ -2685,6 +2707,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.fillStyle = floor;
         ctx.fill();
         ctx.restore();
+
+        // 大地の肌：沈み積もった闇のうねりと、川が地にこぼす光
+        if (ART.ground) drawOnDisk(ART.ground, z0, Math.min(1, 0.95 * br));
 
         const strokeRing = (r, a, w) => {
             pathPoly(ring(0, 0, z0, r, 96).map((p) => P(p[0], p[1], p[2])));
@@ -3840,6 +3865,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
+    // 選んだ直後・閉じた直後だけ true
+    let glideUntil = 0;
+    const gliding = () => performance.now() < glideUntil;
+
     function approach(cur, target, k, eps) {
         const next = cur + (target - cur) * k;
         return Math.abs(target - next) < eps ? target : next;
@@ -3871,9 +3900,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         view.tilt = approach(view.tilt, view.tiltTarget, k, 0.01);
         view.spin = approach(view.spin, view.spinTarget, k, 0.01);
-        view.zoom = approach(view.zoom, view.zoomTarget, 1 - Math.exp(-dt / 0.12), 0.0005);
-        view.panX = approach(view.panX, view.panXTarget, 1 - Math.exp(-dt / 0.12), 0.3);
-        view.panY = approach(view.panY, view.panYTarget, 1 - Math.exp(-dt / 0.12), 0.3);
+        // 世界へ寄る・離れるときは、指での拡大よりゆっくり
+        const kz = 1 - Math.exp(-dt / (gliding() ? 0.42 : 0.12));
+        view.zoom = approach(view.zoom, view.zoomTarget, kz, 0.0005);
+        view.panX = approach(view.panX, view.panXTarget, kz, 0.3);
+        view.panY = approach(view.panY, view.panYTarget, kz, 0.3);
         view.offX = approach(view.offX, view.offXTarget, k, 0.3);
         view.offY = approach(view.offY, view.offYTarget, k, 0.3);
         view.flat = approach(view.flat, view.flatTarget, k, 0.001);
@@ -4008,7 +4039,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (dprChanged || wasNarrow !== narrow || !labels[0].img) buildLabels();
 
-        if (selectedWorld) makeRoomForPanel(true);
+        if (selectedWorld) focusOn(selectedWorld);
 
         lastDraw = -Infinity;
         wake();
@@ -4125,6 +4156,28 @@ document.addEventListener("DOMContentLoaded", () => {
      * 選んだ世界がパネルに隠れないようにする
      * （PC：左へ／スマホ：下からのパネルなので上へ）。
      */
+    // 選んだ世界へ寄る。選ぶ前の眺めは覚えておいて、閉じたら戻す
+    const FOCUS = { eden: [L.edenZ, 1.6], fronz: [L.fronzZ, 1.75], misseo: [L.misseoZ, 1.75], other: [60, 1.18], soul: [-60, 1.18], alias: [L.aliasZ, 1.1], abyss: [mz(L.fronzZ) + 10, 1.45] };
+    let before = null;
+
+    function focusOn(key) {
+        const f = FOCUS[key];
+        if (!f || flatMode) { makeRoomForPanel(true); return; }
+        if (!before) before = { zoom: view.zoomTarget, panX: view.panXTarget, panY: view.panYTarget };
+        view.offXTarget = view.offYTarget = 0;
+        // 寄り終わった先での見え方を先に計算して、パネルの無い側の真ん中へ来るようにする
+        const keep = { ...view }, zoom = 1 + (f[1] - 1) * (narrow ? 0.45 : 1);
+        Object.assign(view, { zoom, panX: 0, panY: 0, offX: 0, offY: 0, tilt: view.tiltTarget, spin: view.spinTarget });
+        setupCamera();
+        const q = P(0, 0, f[0]);
+        Object.assign(view, keep);
+        setupCamera();
+        view.zoomTarget = zoom;
+        view.panXTarget = (narrow ? W / 2 : (W - worldPanel.offsetWidth * 0.86) / 2) - q[0];
+        view.panYTarget = H * (narrow ? 0.31 : 0.47) - q[1];
+        wake();
+    }
+
     function makeRoomForPanel(open) {
         view.offXTarget = open && !narrow ? -worldPanel.offsetWidth * 0.42 : 0;
         view.offYTarget = (open && narrow ? -H * 0.16 : 0) - (open && selectedWorld === "abyss" ? H * (narrow ? 0.22 : 0.34) : 0);
@@ -4152,6 +4205,12 @@ document.addEventListener("DOMContentLoaded", () => {
         worldPanel.setAttribute("aria-hidden", "true");
 
         makeRoomForPanel(false);
+        if (before) {
+            view.zoomTarget = before.zoom;
+            view.panXTarget = before.panX;
+            view.panYTarget = before.panY;
+            before = null;
+        }
 
     }
 
@@ -4184,11 +4243,13 @@ document.addEventListener("DOMContentLoaded", () => {
         worldPanel.classList.add("is-open");
         worldPanel.setAttribute("aria-hidden", "false");
 
-        makeRoomForPanel(true);
+        focusOn(key);
 
     }
 
     function toggleWorld(key) {
+
+        glideUntil = performance.now() + 2200;
 
         stopAuto();
 
@@ -4519,6 +4580,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     stage.addEventListener("pointerup", updateResetButton);
+    // 指で動かし始めたら、すぐ手についてくるように
+    stage.addEventListener("pointerdown", () => { glideUntil = 0; });
+    stage.addEventListener("wheel", () => { glideUntil = 0; }, { passive: true });
 
     /* ---------- キーボード ---------- */
 

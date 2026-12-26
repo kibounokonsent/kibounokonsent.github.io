@@ -544,12 +544,15 @@ body.at-door .topbar, body.at-door .walkbar, body.at-door .zone { opacity: 0; po
   background: linear-gradient(180deg, #fbe8b4, #e0b45c 55%, #c8953f);
   color: #2a1f2e; border-color: #fff1c4; text-shadow: none;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 1px rgba(120, 84, 30, .6), 0 0 24px rgba(243, 208, 138, .45);
-  animation: btnGlow 3.2s ease-in-out infinite;
+  position: relative;
 }
 .btn.primary::before { color: #7a5420; }
 .btn.primary:hover { background: linear-gradient(180deg, #fff1c8, #ecc26c 55%, #d4a24a); transform: translateY(-1px); }
 .btn:disabled { opacity: .6; animation: none; cursor: default; }
-@keyframes btnGlow { 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 0 1px rgba(120, 84, 30, .6), 0 0 36px rgba(243, 208, 138, .7); } }
+/* 明滅は、光を別の層に描いておいて濃さ（opacity）だけを変える。影そのものを動かすと、毎コマ描き直しになって重い */
+.btn.primary::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 36px rgba(243, 208, 138, .8); animation: softPulse 3.2s ease-in-out infinite; }
+.panel .btn.primary::after { content: none; }
+@keyframes softPulse { 50% { opacity: 1; } }
 
 /* 上の帯 */
 .topbar { background: linear-gradient(180deg, rgba(8, 10, 30, .8), rgba(8, 10, 30, 0)); }
@@ -756,7 +759,7 @@ body.fx-off #skyfx, body.fx-off #trail { display: none; }
 /* 最軽量：オフに加えて、手前の植物・窓のつやもやめ、画面の描き直しを1秒に30回までにする。
    きらめきの層は半分の細かさで描き、トルサ・カネルの絵も細かさを下げる（js/torsa.js・kaneru/kaneru.js） */
 body.fx-min #front, body.fx-min #backTop .glass, body.fx-min #backTop .glass-shimmer { display: none; }
-body.fx-min .btn.primary, body.fx-min .obj-label.pulse { animation: none !important; }
+body.fx-min .btn.primary::after, body.fx-min .obj-label.pulse::after { animation: none !important; }
 
 /* 設定ボタンと設定パネル */
 .icon-btn { display: inline-flex; align-items: center; gap: 6px; }
@@ -938,8 +941,7 @@ body.in-vault .room-whisper { color: #e9c4cf; }
 .cabinet .drawer-open { position: absolute; left: 35%; top: 23.4%; width: 31.43%; height: 40.32%; transition: transform .4s cubic-bezier(.3, 1.4, .5, 1); }
 .cabinet:hover .drawer-open, .cabinet:focus-visible .drawer-open { transform: translateY(2px) scale(1.04); }
 .obj-label { font-size: max(9.5px, .85cqw); letter-spacing: .14em; color: #2b2a3a; background: #f5f0e3; padding: .2em .7em; border-radius: 999px; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
-.obj-label.pulse { animation: labelPulse 2.6s ease-in-out infinite; }
-@keyframes labelPulse { 50% { box-shadow: 0 2px 6px rgba(0, 0, 0, .45), 0 0 0 4px rgba(243, 208, 138, .35); } }
+.obj-label.pulse::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 4px rgba(243, 208, 138, .35); animation: softPulse 2.6s ease-in-out infinite; }
 .pick-book { width: 100%; }
 .pick-book .rb-cover { transform: rotate(-8deg); }
 .pick-book:hover .rb-cover, .pick-book:focus-visible .rb-cover { transform: rotate(-4deg) translateY(-.5cqw); }
@@ -1082,7 +1084,7 @@ mark.hit { background: #f7dd9a; color: inherit; border-radius: 2px; padding: 0 1
   .room-plate .nm { font-size: 16px; }
   .room-plate .en { letter-spacing: .3em; font-size: 9px; }
   .room-ui { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-  .room-hint { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .room-hint { bottom: auto; top: 172px; padding: 5px 14px; border-radius: 99px; color: #f0e8d4; background: linear-gradient(180deg, rgba(16, 20, 56, .82), rgba(8, 10, 32, .82)); } /* 部屋の名札の下。下に置くと、ささやきやトルサと重なる */
   .room-whisper { font-size: 13px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .cat-row { flex-direction: column; gap: 4px; }
   .cat-row .lbl { width: auto; }
@@ -3878,7 +3880,7 @@ $("catSearch").addEventListener("input", (e) => { CAT.q = e.target.value.trim();
       if (EVENTS && EVENTS.onRoom) EVENTS.onRoom(id); // 部屋で起こるイベント（羊の間のイベントなど。event/events.js の onRoom）
       const narrow = st.offsetWidth > sc.clientWidth + 8;
       $("roomHint").textContent = narrow ? "← 横にスクロールすると、部屋を見わたせます →" : "";
-      $("roomHint").style.opacity = narrow ? 1 : 0; if (narrow) setTimeout(() => { $("roomHint").style.opacity = 0; }, 5000);
+      $("roomHint").style.opacity = narrow ? 1 : 0; clearTimeout(ROOM.hintT); if (narrow) ROOM.hintT = setTimeout(() => { $("roomHint").style.opacity = 0; }, 5000);
       $("roomWhisper").classList.remove("show");
       SFX.play(id === "forbidden" ? "silent" : kn ? "telepathy" : "appear");
       scheduleWhisper(4000);

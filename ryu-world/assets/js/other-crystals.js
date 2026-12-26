@@ -203,7 +203,8 @@
     function draw(t) {
         const any = Math.max(0, ...big.map((b) => openOf(b.i)));
         const sc = Math.max(W / 1800, H / 1150) * 1.2, sw = 1800 * sc, sh = 1150 * sc;
-        ctx.drawImage(sky, (W - sw) / 2 - clamp(cam.x * 0.03, -sw * 0.08, sw * 0.08), (H - sh) / 2 - clamp(cam.y * 0.03, -sh * 0.08, sh * 0.08), sw, sh);
+        const kx = (W - sw) / 2 - clamp(cam.x * 0.03, -sw * 0.08, sw * 0.08), ky = (H - sh) / 2 - clamp(cam.y * 0.03, -sh * 0.08, sh * 0.08);
+        RyuPace.hold(ctx, "sky", `${kx},${ky}`, (g) => g.drawImage(sky, kx, ky, sw, sh));
         stars.forEach(([x, y, z, s, p, u]) => { const d = ((z - cam.z) % 6900 + 6900) % 6900; if (d < 60) return; const k = F / d, px = CX + (x - cam.x - mx * 26) * k, py = CY + (y - cam.y - my * 18) * k; if (px < 0 || px > W || py < 0 || py > H) return; const r = clamp(s * k * 2.4, 0.6, 2.4); ctx.fillStyle = `rgba(${u < 0.3 ? "200,215,255" : u > 0.8 ? "255,225,200" : "255,255,255"},${(0.45 + 0.35 * Math.sin(t * 0.8 + p)) * band(d, 60, 400)})`; ctx.fillRect(px, py, r, r); });
         ctx.save(); ctx.globalCompositeOperation = "lighter";
         flows.forEach((f, n) => { for (const [lw, al] of [[9, 0.035], [1.5, 0.26]]) { let on = false; ctx.beginPath(); f.p.forEach(([x, y, z], i) => { const d = z - cam.z; if (d < 200) { on = false; return; } const k = F / d, px = CX + (x + 14 * Math.sin(t * 0.3 + i * 0.12 + n) - cam.x) * k, py = CY + (y - cam.y) * k; on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }); ctx.strokeStyle = rgba(mix(f.c, [255, 255, 255], 0.2), al); ctx.lineWidth = lw; ctx.stroke(); } });

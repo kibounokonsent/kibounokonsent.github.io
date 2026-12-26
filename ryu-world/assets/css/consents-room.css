@@ -1,0 +1,164 @@
+/* =========================================================
+   龍の世界 / コンセントズ ― 三体の部屋
+   前の形は consents.css（plain.html）
+   ========================================================= */
+
+* { box-sizing: border-box; }
+
+body {
+    --accent: 255, 230, 0;
+    --page: #0b0a02;
+    --px: 0; --py: 0;
+    /* 前に立つ一体の高さと、足もとの位置 */
+    --fig: min(64svh, 39vw);
+    --foot: 74svh;
+    margin: 0;
+    min-height: 100vh; min-height: 100svh;
+    overflow-x: hidden;
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    word-break: auto-phrase;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.9s ease, color 0.6s ease;
+}
+/* 希望は黒、空虚は灰、絶望は白。--halo は文字のまわりを沈める色 */
+body { --ink: #efece2; --halo: 4, 4, 0; }
+body[data-consent="kibou"] { --page: #070600; }
+body[data-consent="kuukyo"] { --accent: 236, 236, 226; --page: #3a3a39; --ink: #f6f5f0; --halo: 30, 30, 30; }
+body[data-consent="zetubou"] { --accent: 128, 98, 0; --page: #efede3; --ink: #211e10; --halo: 250, 249, 242; }
+
+#room, #spark { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100svh; pointer-events: none; }
+#spark { z-index: 4; }
+
+/* ---------- 操作（枠なし） ---------- */
+
+#back-to-map, #music-toggle {
+    position: fixed; top: clamp(1rem, 3vh, 1.8rem); z-index: 6;
+    padding: 0.5rem 0.3rem;
+    border: 0; background: none; color: inherit;
+    font: inherit; font-size: 0.78rem; letter-spacing: 0.14em; text-decoration: none;
+    text-shadow: 0 0 4px rgb(var(--halo)), 0 0 12px rgb(var(--halo));
+    opacity: 0.85; cursor: pointer; transition: opacity 0.4s ease;
+}
+#back-to-map { left: clamp(1rem, 3vw, 2rem); }
+#back-to-map::before { content: "← "; }
+#music-toggle { right: clamp(1rem, 3vw, 2rem); display: flex; align-items: center; gap: 0.6rem; }
+#back-to-map:hover, #music-toggle:hover { opacity: 1; }
+:is(#back-to-map, #music-toggle, .crystal, a):focus-visible { outline: 1px solid rgba(var(--accent), 0.8); outline-offset: 4px; }
+.music-icon { display: inline-flex; align-items: flex-end; gap: 2px; width: 9px; height: 12px; }
+.music-icon::before, .music-icon::after { content: ""; width: 3px; height: 4px; background: rgb(var(--accent)); }
+#music-toggle[aria-pressed="true"] .music-icon::before { animation: bar 0.9s ease-in-out infinite; }
+#music-toggle[aria-pressed="true"] .music-icon::after { animation: bar 0.9s ease-in-out infinite 0.3s; }
+#music-toggle[aria-pressed="false"] .music-label::after { content: "（消音）"; opacity: 0.6; }
+#music-toggle.is-inviting { animation: invite 2.4s ease-in-out infinite; }
+@keyframes bar { 50% { height: 12px; } }
+@keyframes invite { 50% { color: rgb(var(--accent)); text-shadow: 0 0 14px rgba(var(--accent), 0.9); } }
+
+/* ---------- 題 ---------- */
+
+#consents-page { position: relative; }
+#consents-header { position: absolute; z-index: 5; left: clamp(1.3rem, 5vw, 5rem); top: 13svh; text-shadow: 0 0 4px rgb(var(--halo)), 0 0 16px rgb(var(--halo)); pointer-events: none; }
+.consents-en, .info-en { margin: 0 0 0.6rem; font-size: 0.74rem; letter-spacing: 0.42em; color: rgb(var(--accent)); }
+#consents-header h1 { margin: 0; font-size: clamp(1.5rem, 2.1vw, 2.4rem); font-weight: 400; letter-spacing: 0.2em; }
+
+/* ---------- うしろの枠の絵 ---------- */
+
+#panel { position: absolute; }
+#panel, #figures { overflow: hidden; inset: 0 0 auto; height: 100vh; height: 100svh; }
+#figures { position: absolute; }
+.face {
+    position: absolute; left: 50%; top: calc(var(--foot) - var(--ph) - 1.5svh);
+    --ph: calc(var(--fig) * 1.07);
+    width: calc(var(--ph) * 4 / 3); height: var(--ph);
+    margin-left: calc(var(--ph) * -2 / 3);
+    background-size: 100% 100%;
+    transform: translate(calc(var(--px) * -7px), calc(var(--py) * -4px));
+    opacity: 0; transition: opacity 0.7s ease;
+    box-shadow: 0 0 90px rgba(var(--accent), 0.2);
+}
+.face::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 34%; background: inherit; background-size: 100% 294%; background-position: 0 100%; transform: scaleY(-1); opacity: 0.2; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+.face.is-on { opacity: 1; animation: power 0.9s ease-out; }
+@keyframes power { 0% { opacity: 0; } 12% { opacity: 0.7; } 20% { opacity: 0.1; } 32% { opacity: 0.9; } 40% { opacity: 0.3; } 58%, 100% { opacity: 1; } }
+
+/* ---------- 前に立つ一体 ---------- */
+
+.figure { position: absolute; left: 50%; top: calc(var(--foot) - var(--fig) * var(--s)); height: calc(var(--fig) * var(--s)); aspect-ratio: var(--ar); transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity 0.35s ease, visibility 0s 0.35s; pointer-events: none; }
+.figure img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.figure .body { transform: translate(calc(var(--px) * 9px), calc(var(--py) * 4px)); }
+.figure .shade { filter: brightness(0); opacity: 0.85; transform: translate(calc(2.6% + var(--px) * -3px), 1.1%); }
+.figure .mirror { top: 97.5%; transform: scaleY(-1) translateX(calc(var(--px) * 9px)); opacity: 0.2; -webkit-mask-image: linear-gradient(transparent 62%, #000); mask-image: linear-gradient(transparent 62%, #000); }
+.figure.is-on { visibility: visible; opacity: 1; transition: none; }
+.figure.is-on .shade { animation: slide 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s backwards; }
+.figure.is-on .body { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s backwards; }
+.figure.is-on .mirror { animation: slide 0.9s ease 0.8s backwards; }
+@keyframes slide { from { opacity: 0; transform: translate(9%, 4%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(5%) scale(0.97); } }
+
+/* ---------- 結晶（押すと、その一体が前へ） ---------- */
+
+.crystal {
+    position: absolute; z-index: 3;
+    --w: clamp(92px, 11.5vw, 170px);
+    width: var(--w); padding: 0; margin-left: calc(var(--w) / -2);
+    left: var(--x); top: 30svh;
+    border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+    text-shadow: 0 0 4px rgb(var(--halo)), 0 0 14px rgb(var(--halo));
+    transition: left 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.5s ease, transform 0.6s ease;
+}
+.crystal[data-slot="left"] { --x: 11%; }
+.crystal[data-slot="right"] { --x: 89%; }
+.crystal[data-slot="front"] { --x: 50%; opacity: 0; transform: scale(1.8); pointer-events: none; visibility: hidden; transition: left 0.5s ease, opacity 0.45s ease, transform 0.5s ease, visibility 0s 0.5s; }
+.gem { position: relative; display: block; aspect-ratio: 0.72; animation: hover 7s ease-in-out infinite; filter: drop-shadow(0 0 16px rgba(var(--own), 0.35)); transition: filter 0.4s ease; }
+.crystal[data-slot="right"] .gem { animation-delay: -3s; }
+.crystal:hover .gem, .crystal:focus-visible .gem { filter: drop-shadow(0 0 30px rgba(var(--own), 0.8)); }
+.gem > * { position: absolute; inset: 0; clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%); }
+.gem .edge { background: linear-gradient(120deg, #fff, rgba(var(--own), 0.9) 35%, rgba(var(--own), 0.35)); }
+.gem .in { inset: 1.5px; background-position: center; background-size: 100% 100%, auto 128%; }
+.gem .facet { inset: 1.5px; background:
+    linear-gradient(to bottom left, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0.04) 60%) 0 0 / 50% 40% no-repeat,
+    linear-gradient(to bottom right, rgba(255, 255, 255, 0.14), transparent 60%) 100% 0 / 50% 40% no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.34)) 100% 100% / 50% 60% no-repeat,
+    linear-gradient(rgba(0, 0, 0, 0.09), rgba(0, 0, 0, 0.22)) 0 100% / 50% 60% no-repeat; }
+.gem .mark { inset: 21% 24% 36%; width: 52%; height: 43%; object-fit: contain; clip-path: none; }
+.crystal .name { display: block; margin-top: 0.9rem; font-size: 0.84rem; letter-spacing: 0.1em; white-space: nowrap; text-align: center; margin-inline: -3rem; }
+@keyframes hover { 50% { transform: translateY(-9px); } }
+
+/* ---------- 名と記録 ---------- */
+
+#consent-info { position: relative; z-index: 5; width: min(34rem, 90%); margin: 0 auto; padding-top: calc(var(--foot) + 3svh); text-align: center; text-shadow: 0 0 4px rgb(var(--halo)), 0 0 14px rgb(var(--halo)), 0 0 26px rgb(var(--halo)); pointer-events: none; }
+#consent-info.is-shown { animation: infoIn 1s ease 0.8s backwards; }
+@keyframes infoIn { from { opacity: 0; transform: translateY(10px); } }
+.info-en { margin: 0 0 0.3rem; padding-left: 0.42em; }
+.info-name { margin: 0 0 0.4rem; font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 400; letter-spacing: 0.2em; padding-left: 0.2em; }
+.info-text p { margin: 0; font-size: 0.9rem; line-height: 1.85; letter-spacing: 0.1em; }
+.info-text.is-empty p { margin: 0; font-size: 0.82rem; line-height: 1.8; opacity: 0.75; }
+
+#consents-credit { position: relative; z-index: 5; padding: 0.7rem 1.2rem 0.6rem; text-align: center; font-size: 0.7rem; line-height: 1.8; letter-spacing: 0.08em; color: inherit; opacity: 0.85; }
+#consents-credit p { margin: 0; }
+#consents-credit a { color: rgb(var(--accent)); text-underline-offset: 3px; }
+
+/* ---------- 縦長の画面：結晶は一体の足もとの両脇へ ---------- */
+
+@media (max-aspect-ratio: 1/1) {
+    body { --fig: min(43svh, 80vw); --foot: 59svh; }
+    .crystal { --w: clamp(62px, 20vw, 130px); top: 64svh; }
+    .crystal[data-slot="left"] { --x: 17%; }
+    .crystal[data-slot="right"] { --x: 83%; }
+    .crystal .name { font-size: 0.72rem; letter-spacing: 0.02em; margin-top: 0.5rem; }
+    #consents-header { left: 1.3rem; top: 7.8svh; }
+    .consents-en, .info-en { font-size: 0.66rem; letter-spacing: 0.24em; }
+    #consent-info { padding-top: calc(var(--foot) + 7svh); }
+    .info-name { font-size: 1.1rem; letter-spacing: 0.06em; padding-left: 0; }
+    .info-text.is-empty p { font-size: 0.78rem; letter-spacing: 0.04em; }
+    .info-name { min-height: 13svh; }
+    #back-to-map, #music-toggle { font-size: 0.68rem; letter-spacing: 0.06em; }
+    #music-toggle[aria-pressed="false"] .music-label::after { content: ""; }
+}
+
+:root[data-motion="off"] :is(.gem, .face, .figure *, #consent-info, #music-toggle) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.gem, .face, .figure *, #consent-info, #music-toggle) { animation: none !important; } }
+
+/* 白い部屋では、調律の入口も濃い色に */
+body[data-consent="zetubou"] .ryu-tuning .ryu-tuning-toggle { color: var(--ink); text-shadow: 0 0 6px rgb(var(--halo)); }
+body[data-consent="zetubou"] .face { box-shadow: 0 6px 60px rgba(90, 76, 20, 0.28); }

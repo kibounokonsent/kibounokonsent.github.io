@@ -525,7 +525,7 @@
         const gd = pal("ground"), fg = pal("fog"), lt = pal("light"), snow = seen(5);
         const g = ctx.createLinearGradient(0, HZ, 0, H);
         g.addColorStop(0, rgba(mix(gd, fg, 0.6), 1)); g.addColorStop(0.14, rgba(mix(gd, fg, 0.26), 1)); g.addColorStop(0.5, rgba(gd, 1)); g.addColorStop(1, rgba(mix(gd, [0, 0, 0], 0.4), 1));
-        ctx.fillStyle = g; ctx.fillRect(0, HZ, W, H - HZ);
+        const spot = `${q},${at[3] || 0},${at[7] || 0},${HZ}`;
 
         const travel = (q + (at[3] || 0) * 0.7 + (at[7] || 0) * 0.7) * 17, birth = 1 - band(q, 0.1, 0.85), U = Math.max(W * 0.25, 200), GH = (H - HZ) * 1.06;
         let cam = 0; for (let i = 0; i < 4; i++) cam += strand(i, travel + 3) / 4;
@@ -537,12 +537,13 @@
 
         // 起伏と草むら
         const hi = mix(gd, snow > 0.4 ? [236, 243, 248] : fg, snow > 0.4 ? 0.8 : 0.5), lo = mix(gd, [0, 0, 0], snow > 0.4 ? 0.2 : 0.5);
-        TUFTS.forEach((f) => {
+        const tufts = (ctx, blades) => TUFTS.forEach((f) => {
             let z = (f.z * DEPTH - travel) % DEPTH; if (z < 0) z += DEPTH; z = ZN * 0.86 + z * z / DEPTH;
             const k = ZN / z, x = W / 2 + f.x * U * 9 * k * Math.sqrt(z), y = HZ + GH * k;
             if (x < -80 || x > W + 80 || y > H + 20) return;
             const w = (26 + 60 * f.s) * k * U / 300 * 1.6, fade = clamp((k - 0.03) * 12, 0, 1) * clamp((1.16 - k) * 6, 0, 1);
             // 地面の起伏：細く不揃いな帯を数本。楕円の板に見えないように
+            if (!blades) {
             ctx.globalAlpha = (snow > 0.4 ? 0.3 : 0.2) * fade; ctx.fillStyle = rgba(f.k < 0.5 ? hi : lo, 1);
             ctx.beginPath();
             for (let j = 0; j < 3; j++) {
@@ -550,6 +551,8 @@
                 ctx.moveTo(xx - ww, yy); ctx.quadraticCurveTo(xx - ww * 0.2, yy - hh, xx + ww, yy + hh * 0.2); ctx.quadraticCurveTo(xx + ww * 0.1, yy + hh * 0.7, xx - ww, yy);
             }
             ctx.fill();
+            return;
+            }
             if (snow < 0.4 && f.k > 0.32 && k > 0.09) {
                 ctx.globalAlpha = 0.6 * fade; ctx.strokeStyle = rgba(mix(lo, fg, 0.3), 1); ctx.lineWidth = Math.max(0.5, 1.5 * k);
                 ctx.beginPath();
@@ -557,6 +560,8 @@
                 ctx.stroke();
             }
         });
+        RyuPace.hold(ctx, "land", spot, (c) => { c.fillStyle = g; c.fillRect(0, HZ, W, H - HZ); tufts(c, false); c.globalAlpha = 1; });
+        tufts(ctx, true);
         ctx.globalAlpha = 1;
 
         // 川の形：外側から、岸の影 → 水 → それぞれの流れの色
@@ -568,6 +573,8 @@
             }
             return P;
         });
+        // ここから流れの色までは動かない。止まって眺めているあいだは、描いた水面をそのまま使う
+        RyuPace.hold(ctx, "water", spot, (ctx) => {
         const shape = (P, f, add) => {
             ctx.beginPath();
             P.forEach(([x, y, w, k], n) => { const v = x - w * f - add * k; n ? ctx.lineTo(v, y) : ctx.moveTo(v, y); });
@@ -590,6 +597,9 @@
             ctx.fillStyle = cg;
             (lite ? [0.94, 0.7, 0.46, 0.22] : [0.97, 0.86, 0.75, 0.64, 0.52, 0.4, 0.28, 0.15]).forEach((f) => { shape(P, f, 0); ctx.fill(); });
         });
+        ctx.restore();
+        });
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
         // さざ波：水面に横たわる細い光。流れに乗って動く
         const dir = q < 0.5 ? 1 : -1, M = lite ? 26 : 64;
         S.forEach((_, i) => {
@@ -699,7 +709,7 @@
 
     /* ---------- 毎コマ ---------- */
 
-    let last = 0, went = -1;
+    let last = 0, went = -1, stir = 0;
     function frame(now) {
         requestAnimationFrame(frame);
         if (document.hidden) return;
@@ -707,6 +717,8 @@
         if (moved || dirty) { q = nq; went = way; syncPage(); }
         if (still() && !moved && !dirty) return;
         if (lite && !moved && now - last < 32) return;
+        if (!moved && !dirty && !RyuPace.due(now, last, now - stir > 400)) return;
+        if (moved) { if (!RyuPace.due(now, last)) { dirty = true; return; } stir = now; }
         last = now; dirty = false;
         HZ = HZ0 + H * (W < 700 ? 0.06 : 0.085) * seen(1);      // 一の時代は、円環を見上げる
         prepare(); syncWait(now);

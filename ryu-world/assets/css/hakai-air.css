@@ -1,0 +1,60 @@
+/* =========================================================
+   龍の世界 / 破壊之王の間 ― 絵の外へ続く夜（hakai-air.js）
+   前の形（plain.html）では読み込まない
+   ========================================================= */
+
+#hakai-air { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; pointer-events: none; }
+
+/* 端を黒く落とす代わりに、外の夜とつなぐ */
+#hakai-edge { display: none; }
+
+/* 心の声：薄すぎて読みにくかったので、色で分ける */
+.hakai .ability .inner-voice { opacity: 0.82; color: rgb(238, 178, 186); }
+
+.hakai #eden-lore p { text-shadow: 0 0 3px rgba(6, 0, 4, 0.95), 0 0 12px rgba(6, 0, 4, 0.9); }
+.hakai .lore-block h2 { color: rgb(255, 118, 126); font-size: 1.15rem; }
+.ability-read { color: rgb(255, 132, 140); font-size: 0.76rem; }
+.king-profile dt { color: rgb(255, 132, 140); }
+
+/* 曲のボタンも、枠をやめて言葉だけに */
+.hakai #music-toggle { border-color: transparent; background: none; text-shadow: 0 0 4px #000, 0 0 12px #000; }
+.hakai #music-toggle:hover, .hakai #music-toggle:focus-visible { border-color: transparent; background: none; }
+.hakai #music-toggle.is-inviting { animation: hakaiInvite 2.4s ease-in-out infinite; }
+@keyframes hakaiInvite { 50% { color: rgb(255, 170, 176); text-shadow: 0 0 14px rgba(255, 90, 100, 0.95); } }
+
+/* 縦長の画面：王の顔が真ん中へ来るように、大きく映す */
+@media (max-aspect-ratio: 4/5) {
+    .hakai .hakai-layer, .hakai #eden-canvas {
+        --h: max(75vw, 66vh);
+        width: calc(var(--h) * 4 / 3);
+        height: var(--h);
+        left: min(calc(50vw + var(--h) * 4 / 3 * 0.17), calc(var(--h) * 2 / 3));
+        top: calc(var(--h) / 2);
+    }
+    .hakai #eden-veil { background: linear-gradient(rgba(6, 0, 4, 0.72), rgba(6, 0, 4, 0.86)); }
+}
+
+@media (prefers-reduced-motion: reduce) { .hakai #music-toggle.is-inviting { animation: none; } }
+
+/* 題のうしろ：足もとを沈めて読ませる */
+.hakai #eden-hero { background: linear-gradient(transparent 42%, rgba(8, 0, 5, 0.34) 58%, rgba(8, 0, 5, 0.66) 74%, rgba(8, 0, 5, 0.6) 82%, rgba(8, 0, 5, 0.22) 94%, transparent); }
+
+/* 流れてくる文字は、上の操作の下へ入る手前で消える */
+#hakai-top { position: fixed; inset: 0 0 auto; height: 7rem; z-index: 3; pointer-events: none; opacity: var(--veil, 0); background: linear-gradient(rgb(12, 1, 7) 45%, rgba(12, 1, 7, 0)); }
+@media (min-width: 701px) { #hakai-top { left: 40%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); } }
+
+.hakai #back-to-map { background: none; text-shadow: 0 0 4px #000, 0 0 12px #000; }
+
+/* 横に長い画面：絵は左端に寄せ、王を手前に大きく見せる。余りは右の夜へ続ける */
+@media (min-aspect-ratio: 4/3) {
+    .hakai .hakai-layer, .hakai #eden-canvas { left: calc(min(100vw, 133.333vh) / 2); }
+}
+/* 題は王の脚をよけて、資料の列と同じ側に */
+@media (min-aspect-ratio: 3/2) and (min-width: 1000px) {
+    .hakai #eden-hero { padding-left: 46vw; background: linear-gradient(transparent 38%, rgba(8, 0, 5, 0.3) 58%, rgba(8, 0, 5, 0.55) 74%, rgba(8, 0, 5, 0.5) 84%, transparent); -webkit-mask-image: none; }
+}
+
+/* 正方形に近い画面：上に詰め、余りは下の靄へ */
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 4/3) {
+    .hakai .hakai-layer, .hakai #eden-canvas { top: min(37.5vw, 50vh); }
+}

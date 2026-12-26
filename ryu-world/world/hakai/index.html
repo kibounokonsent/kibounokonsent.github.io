@@ -36,8 +36,9 @@
     <!-- 悠久の楽園と同じ作りを使い、色だけを変える -->
     <link rel="stylesheet" href="../../assets/css/eden.css">
     <link rel="stylesheet" href="../../assets/css/hakai.css">
+    <link rel="stylesheet" href="../../assets/css/hakai-air.css">
     <!-- 調律（音・揺らぎ）：全ページ共通 -->
-    <script src="../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music"></script>
+    <script src="../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true" data-flow="walk" data-plain="plain.html"></script>
 
 </head>
 
@@ -60,6 +61,11 @@
 
     <!-- 絵の端を闇へ溶かす（canvasにマスクをかけるより軽い） -->
     <div id="hakai-edge" class="hakai-layer" aria-hidden="true"></div>
+
+    <!-- 絵の外へ続く夜と、章ごとに変わる空気（hakai-air.js） -->
+    <canvas id="hakai-air" aria-hidden="true"></canvas>
+
+    <div id="hakai-top" aria-hidden="true"></div>
 
     <div id="eden-veil" aria-hidden="true"></div>
 
@@ -97,7 +103,7 @@
                  破壊之王
                  ========================================== -->
 
-            <section class="lore-block">
+            <section data-air="moon" class="lore-block">
                 <h2>破壊之王</h2>
 
                 <p class="king-name">エデン・カネル・ヴァンパイア</p>
@@ -122,7 +128,7 @@
                  力（能力の説明の下に、薄く「自問自答」の声を添える）
                  ========================================== -->
 
-            <section class="lore-block abilities">
+            <section data-air="blood" class="lore-block abilities">
                 <h2>吸血鬼としての力</h2>
 
                 <div class="ability">
@@ -149,7 +155,7 @@
                     <p class="inner-voice">数を増やしたところで、何になるんだ。</p>
                 </div>
 
-                <div class="ability">
+                <div data-air="ash" class="ability">
                     <h3>透明化</h3>
                     <p>姿を消す。</p>
                     <p class="inner-voice">ずっと、消えていれば幸せだろうか。</p>
@@ -167,23 +173,23 @@
                     <p class="inner-voice">その怒りは、誰に向けたものだ？</p>
                 </div>
 
-                <div class="ability">
+                <div data-air="fire" class="ability">
                     <h3>炎龍創造<span class="ability-read">サラマンダー・クリエイト</span></h3>
                     <p>血で作られた竜を呼び出す。</p>
                     <p class="inner-voice">こんな粗悪なコピーを作れる力なんていらない。</p>
                 </div>
             </section>
 
-            <section class="lore-block abilities">
+            <section data-air="blood" class="lore-block abilities">
                 <h2>魔王としての力</h2>
 
-                <div class="ability">
+                <div data-air="moon" class="ability">
                     <h3>血満月<span class="ability-read">サングウィスルナ</span></h3>
                     <p>血の満ちた満月を呼び、吸血鬼を活性化させる。<br>昼であっても、この力の下では鮮血の夜となる。</p>
                     <p class="inner-voice">あの日も、夜だった。<br>そして、炎で赤かった。</p>
                 </div>
 
-                <div class="ability">
+                <div data-air="rain" class="ability">
                     <h3>血流雨<span class="ability-read">サングウィスインベル</span></h3>
                     <p>血の雨を降らせ、病毒を撒く。<br>その雨の下で、人は人ではいられない。</p>
                     <p class="inner-voice">それを使えばすぐに終わるというのに、<br>蟻を踏むように彼らを蹂躙するのはなぜだ？</p>
@@ -201,7 +207,7 @@
                     <p class="inner-voice">私にそんな権利があるとでも？<br>ない。私は王なんかじゃない。<br>神でもない。</p>
                 </div>
 
-                <div class="ability">
+                <div data-air="ring" class="ability">
                     <h3>憎悪之炎環</h3>
                     <p>深い憎悪を抱いた相手に、憎悪の炎を纏わせる。<br>纏わされた者は、時が経つごとに古い記憶から失っていき、<br>その身を強く焼かれ続ける。<br>水も、何も効かない。<br>解くには、カネルを倒すか……それとも。</p>
                     <p>サタンの力とカネルの力が重なり合って生まれたもの。</p>
@@ -209,10 +215,10 @@
                 </div>
             </section>
 
-            <section class="lore-block abilities">
+            <section data-air="ember" class="lore-block abilities">
                 <h2>その身に宿るもの</h2>
 
-                <div class="ability">
+                <div data-air="flower" class="ability">
                     <h3>優しい心</h3>
                     <p>眷属に、絶えず再生を施す。</p>
                     <p class="inner-voice">私に優しい心など、もうあるはずもない。</p>
@@ -230,7 +236,7 @@
                     <p class="inner-voice">抗え、こんな私に。</p>
                 </div>
 
-                <div class="ability">
+                <div data-air="flower" class="ability">
                     <h3>かつての思い出</h3>
                     <p>身が滅びかけると、かつての思い出がよみがえり、<br>理を否定して蘇る。</p>
                     <p class="inner-voice">私の家族を、友を、否定するな。</p>
@@ -248,7 +254,7 @@
                  過去
                  ========================================== -->
 
-            <section class="lore-block">
+            <section data-air="flower" class="lore-block">
                 <h2>花と人を愛した少年</h2>
                 <p>幼き頃の彼は、<br>純粋で、優しい心の持ち主だった。</p>
                 <p>少年は、花と人が好きだった。<br>夜には、よく村の少女と遊びに出かけた。</p>
@@ -257,7 +263,7 @@
                 <p>だから彼は、人を何よりも愛した。<br>そして、その少女を深く愛していた。</p>
             </section>
 
-            <section class="lore-block">
+            <section data-air="fire" class="lore-block">
                 <h2>燃える夜</h2>
                 <p>しかしある日、彼らの屋敷は燃やされた。</p>
                 <p>村を訪れた冒険者が、<br>吸血鬼の屋敷を見て、<br>吸血鬼ハンターに告げたのだ。</p>
@@ -268,7 +274,7 @@
                 <p>そうして、彼は復讐に堕ちた。<br>優しい少年は、もうどこにもいない。</p>
             </section>
 
-            <section class="lore-block">
+            <section data-air="eyes" class="lore-block">
                 <h2>王と呼ばれて</h2>
                 <p>それから彼は、着実に力をつけていった。</p>
                 <p>魂を喰らい、吸血鬼を増やした。<br>悪魔を引き込み、仲間を増やした。<br>人々は屍となり、踊った。</p>
@@ -278,7 +284,7 @@
                 <p>やがて彼はその力で、<br>一つ、また一つと、世界を滅ぼした。</p>
             </section>
 
-            <section class="lore-block lore-last" id="lore-last">
+            <section data-air="ash" class="lore-block lore-last" id="lore-last">
                 <h2>終われない者</h2>
                 <p>その力は、とどまることを知らなかった。<br>いや ―― 復讐心だけが、彼を動かしていた。</p>
                 <p>彼自身も止め時を失い、やがて、<br>契約した悪魔すらも欺き、地に堕とし、<br>己の力として取り込んだ。</p>
@@ -324,6 +330,7 @@
 
     <script src="../../assets/hakai/project.js"></script>
     <script src="../../assets/js/eden-player.js"></script>
+    <script src="../../assets/js/hakai-air.js"></script>
     <script src="../../assets/js/hakai-page.js"></script>
 
 </body>
