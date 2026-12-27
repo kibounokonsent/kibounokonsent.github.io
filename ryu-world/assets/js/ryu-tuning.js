@@ -51,9 +51,10 @@ window.RyuPace = (function () {
     function look(now) {
         const d = now - last; last = now;
         // 読み込み直後と、裏へ回って戻った直後は数えない
-        if (d > 600 || now - from < 3000) gaps = []; else gaps.push(d);
-        if (gaps.length >= 70) {
-            const mid = gaps.sort((a, b) => a - b)[35]; gaps = [];
+        if (d > 900 || now - from < 3000) gaps = []; else gaps.push(d);
+        // 70枚ぶん、または2秒半ぶん見て決める（重い端末ほど早く気づけるように）
+        if (gaps.length >= 70 || (gaps.length >= 8 && gaps.reduce((a, b) => a + b, 0) > 2500)) {
+            const mid = gaps.sort((a, b) => a - b)[gaps.length >> 1]; gaps = [];
             if (used && mid > 42) {
                 step++; from = now;
                 try { sessionStorage.setItem("ryu-pace", step); } catch (e) { /* 同上 */ }

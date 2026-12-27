@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("realm-title-en").textContent = realm.title;
     document.getElementById("realm-name").textContent = realm.name;
+    if (realm.ruby) document.getElementById("realm-name").innerHTML = `<ruby>${realm.name}<rt>${realm.ruby}</rt></ruby>`;
     document.getElementById("realm-lead").textContent = realm.lead;
 
     document.body.classList.add(`realm-${realmKey}`, `layout-${layout.replace("-classic", "")}`);
@@ -287,6 +288,8 @@ document.addEventListener("DOMContentLoaded", () => {
             document.body.classList.add("is-rise");
             const cue = document.createElement("p");
             cue.className = "rise-cue";
+            // 送りはじめたら、景色の中の光や名前と重ならないうちに消える
+            window.addEventListener("scroll", () => { cue.style.opacity = Math.max(0, 1 - window.scrollY / (window.innerHeight * 0.1)); }, { passive: true });
             cue.textContent = realm.cue || "下へ";
             header.appendChild(cue);
         } else if (lore.length) header.appendChild(loreBox);

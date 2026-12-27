@@ -21,6 +21,7 @@ const WORLD_DATA = {
 
     eden: {
         title: "ETERNAL EDEN",
+        yomi: "エターナルエデン",
         name: "悠久の楽園",
         description: "龍が眠る、すべての中心にして、すべての外側。時は流れず、天使たちがただ見守る。魂あるものは皆、最後にはここへ還る。",
         url: "eden/"
@@ -57,15 +58,16 @@ const WORLD_DATA = {
     alias: {
         title: "ALIAS WORLD",
         name: "エイリアスワールド",
-        description: "四つの流れから零れ落ちた深淵。忘れられた願い、失われた記憶、叶わなかった創造が沈み、積み重なって、すべての世界の礎となった。そこには秩序は無い。されど世界を支え、守るものはそこに在る。縁には十二使徒が立つ。",
+        description: "四つの流れから零れ落ちた深淵。忘れられた願い、失われた記憶、叶わなかった創造が沈み、積み重なって、すべての世界の礎となった。そこには秩序は無い。されど世界を支え、守るものはそこに在る。縁には十二使徒が立ち、中心には、奈落へ通じる穴が閉ざされている。",
         url: "alias/"
     },
 
     // ※説明文は仮。設定が固まったら差し替える
     abyss: {
-        title: "ABYSS OF THE MOMENT",
+        title: "EPHEMERAL ABYSS",
+        yomi: "エフェメラルアビス",
         name: "刹那の奈落",
-        description: "悠久の楽園と対をなす、すべての底。ルシファーが今の形に完成させた、悪魔たちの集う場所。堕ちた者も、背いた者も、欲した者も拒まない。されど、救いもしない。",
+        description: "悠久の楽園と対をなす、すべての底。堕ちた魂や天使が行き着く、呪われし場所。腐った根が、穢らわしき無数の世界を抱え込み、そこに住まう人外たちは、美しき上の世界を憎しみの目で見上げている。奈落は誰も拒まない。されど、救いもしない。",
         url: "abyss/",
         lead: "エイリアスのさらに底。すべての下に口を開ける、深い奈落。",
         lore: [
@@ -641,6 +643,7 @@ document.addEventListener("DOMContentLoaded", () => {
             faces,
             inner,
             universe: look.universe || null,
+            galaxy: look.galaxy || null,
             tintBack: look.tintBack ?? 0.1,
             tintFront: look.tintFront ?? 0.09,
             centerZ: (up - down) / 4,
@@ -661,21 +664,23 @@ document.addEventListener("DOMContentLoaded", () => {
             [150, 124, 214], [178, 138, 220], [204, 150, 206], [128, 132, 216]
         ];
         makeCrystal(
-            "misseo", [0, 0, L.misseoZ], rhombus(150, 88), 46, 64,
+            "misseo", [0, 0, L.misseoZ], rhombus(150, 88), 62, 80,
             {
                 color: (i, isTop) => (isTop ? tints[i] : tints[(i + 2) % 4]),
                 alpha: 0.5, edge: 0.6, ambient: 0.4,
-                universe: UNIVERSE.misseo, stars: 24, starTint: [236, 206, 255],
+                universe: UNIVERSE.misseo, stars: 54,
+                galaxy: { r: 112, lean: 0.22, turn: 0.5, core: 0.12, glow: radialSprite([[0, "rgba(255,214,240,0.6)"], [0.2, "rgba(190,110,220,0.24)"], [0.6, "rgba(90,40,160,0)"]]) }, starTint: [236, 206, 255],
                 tintBack: 0.3, tintFront: 0.17, edgeRgb: [226, 212, 255]
             }
         );
     }
 
     makeCrystal(
-        "fronz", [0, 0, L.fronzZ], rhombus(140, 82), 44, 56,
+        "fronz", [0, 0, L.fronzZ], rhombus(140, 82), 60, 74,
         {
             color: [150, 212, 186], alpha: 0.46, edge: 0.7, ambient: 0.45,
-            universe: UNIVERSE.fronz, stars: 24, starTint: [190, 255, 230],
+            universe: UNIVERSE.fronz, stars: 54,
+            galaxy: { r: 98, lean: 0.1, turn: 0, core: 1, glow: radialSprite([[0, "rgba(255,240,206,0.6)"], [0.2, "rgba(90,210,180,0.22)"], [0.6, "rgba(20,110,120,0)"]]) }, starTint: [190, 255, 230],
             tintBack: 0.17, tintFront: 0.12, edgeRgb: [214, 255, 238]
         }
     );
@@ -698,82 +703,77 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /*
      * ------------------------------------------------------
-     * 刹那の奈落：龍の世界の、さかさまの写し
+     * 刹那の奈落（エフェメラルアビス）：穢らわしき場所、フェドゥス
      * ------------------------------------------------------
-     * エイリアスの大地を境に、真下へ鏡に映したように
-     * もう一つの「龍の世界」が逆さに吊り下がっている。
-     * 楽園の位置には奈落の核（ルシファーの座）が、
-     * 大いなる世界の位置には黒い結晶が在る。
-     * 奈落の結晶は宇宙を持たない、光らない黒い石。
+     * 上の世界（プルケェス）は、楽園に包まれ、エイリアスに守られている。
+     * 奈落はその逆で、大地の裏から垂れた腐った根が、無数の汚れた世界を抱え込む。
+     *  ・根     … 大地の裏から籠のようにふくらんで垂れ、底の核へ寄り集まる
+     *  ・世界   … 根に生った、腐りかけの実。破れ目から濁った宇宙と、人外たちの灯がのぞく
+     *  ・目     … 美しい上の世界に触れると、いっせいに見開いて見上げる
      */
-
-    makeCrystal(
-        "abyss", [0, 0, mz(L.misseoZ)], rhombus(150, 88), 64, 46,
-        {
-            color: [40, 12, 16], alpha: 0.7, edge: 0.32, edgeRgb: [190, 60, 60], ambient: 0.4,
-            below: true
-        }
-    );
-
-    makeCrystal(
-        "abyss", [0, 0, mz(L.fronzZ)], rhombus(140, 82), 56, 44,
-        {
-            color: [44, 14, 18], alpha: 0.7, edge: 0.32, edgeRgb: [190, 60, 60], ambient: 0.4,
-            below: true
-        }
-    );
 
     /*
      * 奈落の目：楽園の位置の写しには、結晶ではなく巨大な目が開いている。
      * 吊り下がった世界のあいだにも、大小の目がいくつも開き、ときどき瞬く。
      */
-    /*
-     * 黒い森と触手：奈落の大地の裏から、逆さに垂れ下がる。
-     *  ・黒い森 … 枝分かれした枯れ木が、根のように下へ伸びる（動かない）
-     *  ・触手   … 森のあいだから垂れ、ゆっくりうねる
-     * どちらも黒く、奈落の赤い光で輪郭だけが浮かぶ。
-     */
     const ABYSS_PLATE_Z = mz(L.aliasZ);
-    // 木ごとに、枝を太さの段（level）で分けて持つ。描くときは段ごとに一筆で描く
-    const abyssForest = [];   // { root, levels: [[a,b,a,b,...], ...], widths: [...] }
+    const mixN = (a, b, t) => a + (b - a) * t;
+    const rotRoots = [];     // { pts:[[x,y,z],…], w:[…], skin }
+    const rootLayers = { mark: null, list: [0, 1].map(() => ({ cv: document.createElement("canvas"), box: null, mid: 0 })) };
+    const rotWorlds = [];    // { pos, size, img, ph, flip }
+    const rotWebs = [];      // 根と根のあいだに張る、白い菌糸
     {
         const rnd = seeded(909);
-        let tree = null;
-        const grow = (p, dir, len, w, depth, level = 0) => {
-            const q = add(p, mul(dir, len));
-            if (!tree.levels[level]) {
-                tree.levels[level] = [];
-                tree.widths[level] = w;
-            }
-            tree.levels[level].push(p, q);
-            if (depth <= 0 || len < 10) return;
-            const n = depth > 2 ? 2 + (rnd() < 0.4 ? 1 : 0) : 2;
-            for (let i = 0; i < n; i++) {
-                // 下へ向かいながら、横へねじれて広がる
-                const nd = norm([
-                    dir[0] + (rnd() - 0.5) * 1.3,
-                    dir[1] + (rnd() - 0.5) * 1.3,
-                    dir[2] - 0.15 + (rnd() - 0.5) * 0.5
+        const depth = ABYSS_PLATE_Z - mz(L.edenZ);
+        // 節くれだって垂れる一本。at は根もと、to は先。はじめはまっすぐ下へ、途中から先の方へ寄る
+        const grow = (at, to, w0, n, bend, tip = 0.1) => {
+            const p = [rnd() * TAU, rnd() * TAU, rnd() * TAU, rnd() * TAU], pts = [], w = [];
+            for (let k = 0; k <= n; k++) {
+                const u = k / n, e = u ** bend, g = Math.sin(u * Math.PI) ** 0.5 * w0;
+                pts.push([
+                    mixN(at[0], to[0], e) + g * (1.1 * Math.sin(u * 7 + p[0]) + 0.5 * Math.sin(u * 19 + p[1])),
+                    mixN(at[1], to[1], e) + g * (1.1 * Math.sin(u * 8 + p[2]) + 0.5 * Math.sin(u * 17 + p[3])),
+                    mixN(at[2], to[2], u ** 0.92) + g * 0.35 * Math.sin(u * 21 + p[1])
                 ]);
-                grow(q, nd, len * (0.55 + rnd() * 0.2), w * 0.62, depth - 1, level + 1);
+                w.push(w0 * mixN(1, tip, u ** 0.8) * (1 + 0.2 * Math.sin(k * 1.7 + p[0]) * Math.sin(k * 0.6 + p[2])) * (1 + 0.55 * Math.exp(-k / 1.2)));
             }
+            const root = { pts, w, skin: (rnd() * 3) | 0, off: rnd() * 0.4 };
+            rotRoots.push(root);
+            return root;
         };
-        for (let i = 0; i < 18; i++) {
-            const a = (TAU * i) / 18 + (rnd() - 0.5) * 0.2;
-            const r = 230 + rnd() * 220;
-            const root = [Math.cos(a) * r, Math.sin(a) * r, ABYSS_PLATE_Z];
-            tree = { root, levels: [], widths: [] };
-            abyssForest.push(tree);
-            grow(root, norm([(rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3, -1]), 40 + rnd() * 50, 5 + rnd() * 3, 3 + (rnd() < 0.5 ? 1 : 0));
+        const bear = (p, lo, hi) => rotWorlds.push({ pos: p, size: lo + rnd() * rnd() * (hi - lo), img: (rnd() * 8) | 0, ph: rnd() * TAU, flip: rnd() < 0.5 });
+        for (let i = 0; i < 30; i++) {
+            const ring = i < 14 ? 0 : i < 24 ? 1 : 2;
+            const a = i * 2.39996 + (rnd() - 0.5) * 0.4, r0 = [360 + rnd() * 90, 200 + rnd() * 120, 60 + rnd() * 90][ring];
+            const hold = ring === 0 ? i % 3 !== 2 : i % 2 === 0;          // 核を抱え込む根と、途中で腐り落ちた根
+            const r1 = hold ? 22 + rnd() * 30 : r0 * (0.72 + rnd() * 0.3), a1 = a + (rnd() - 0.5) * (hold ? 1.6 : 0.5);
+            const z0 = ABYSS_PLATE_Z + 6, z1 = z0 - depth * (hold ? 0.86 + rnd() * 0.3 : 0.32 + rnd() * 0.62);
+            const w0 = [30, 23, 18][ring] * (0.75 + rnd() * 0.6);
+            const main = grow([Math.cos(a) * r0, Math.sin(a) * r0, z0], [Math.cos(a1) * r1, Math.sin(a1) * r1, z1], w0, 15, hold ? 2.3 : 1.5);
+            if (!hold) bear(main.pts[15], 66, 128);
+            // 側根：途中で分かれ、だらりと垂れて、先に世界を生らす
+            for (let b = 0; b < (ring === 2 ? 1 : 3); b++) {
+                const k = 3 + ((rnd() * 10) | 0), p = main.pts[k], t = rnd() * TAU, d = 24 + rnd() * 62;
+                const side = grow(p, [p[0] + Math.cos(t) * d, p[1] + Math.sin(t) * d, p[2] - 40 - rnd() * 130], main.w[k] * (0.4 + rnd() * 0.25), 7, 0.7, 0.16);
+                if (rnd() < 0.72) bear(side.pts[7], 40, 104);
+            }
+        }
+        const mains = rotRoots.filter((x) => x.pts.length > 10);
+        for (let i = 0; i < 70; i++) {
+            const A = mains[(rnd() * mains.length) | 0].pts, k = 1 + ((rnd() * 13) | 0), a = A[k];
+            let best = null, bd = 1e9;
+            mains.forEach((m) => { if (m.pts === A) return; const b = m.pts[Math.min(15, k + ((rnd() * 4) | 0))], dd = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (dd < bd) { bd = dd; best = b; } });
+            const sag = 5 + rnd() * 20;
+            rotWebs.push(Array.from({ length: 6 }, (_, j) => { const t = j / 5; return [mixN(a[0], best[0], t), mixN(a[1], best[1], t), mixN(a[2], best[2], t) - sag * 4 * t * (1 - t)]; }));
         }
     }
 
     const tentacles = [];
     {
         const rnd = seeded(4242);
-        for (let i = 0; i < 16; i++) {
+        for (let i = 0; i < 9; i++) {
             const a = rnd() * TAU;
-            const r = 90 + rnd() * 360;
+            const r = 90 + rnd() * 330;
             tentacles.push({
                 root: [Math.cos(a) * r, Math.sin(a) * r, ABYSS_PLATE_Z],
                 len: 150 + rnd() * 260,
@@ -788,22 +788,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // 奈落の核：楽園の結晶を逆さにした、黒と深紅の結晶（光輪・光の柱は持たない）
-    makeCrystal(
-        "abyss", [0, 0, mz(L.edenZ)], rhombus(32, 32), 56, 82,
-        {
-            color: (i, isTop) =>
-                (i + (isTop ? 1 : 0)) % 2 === 0 ? [96, 12, 16] : [8, 4, 6],
-            alpha: 0.92, edge: 0.4, edgeRgb: [190, 60, 60], ambient: 0.5, below: true,
-            glass: true   // 手前の面を透かして、中の逆さの枯れ木を見せる
-        }
-    );
-
     /*
      * 龍の世界は、それ自体が一本の巨大な大樹のような姿をしている。
      *   樹冠 … 悠久の楽園と、そこから広がる世界
      *   幹   … 楽園から大地を貫き、奈落の核まで通る光（と闇）の柱
-     *   根   … 奈落の側へ垂れる、黒い森と触手
+     *   根   … 奈落の側へ垂れる、腐った根と触手
      * なので楽園に別の木は描かない（楽園からはみ出してしまうため）。
      */
 
@@ -826,9 +815,9 @@ document.addEventListener("DOMContentLoaded", () => {
      * ------------------------------------------------------
      */
     const ABYSS_FOG = radialSprite([
-        [0, "rgba(46,0,4,0.5)"],
-        [0.35, "rgba(30,0,3,0.25)"],
-        [0.7, "rgba(20,0,2,0)"]
+        [0, "rgba(66,13,10,0.44)"],
+        [0.35, "rgba(42,8,7,0.24)"],
+        [0.7, "rgba(26,4,4,0)"]
     ], 128);
 
     const abyssFog = Array.from({ length: 9 }, (_, i) => {
@@ -960,146 +949,184 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /*
      * ------------------------------------------------------
-     * 大地の紋様：ゴシックのバラ窓と、唐草
+     * 大地の紋様
      * ------------------------------------------------------
-     * バラ窓は中心から十二の花弁が放射状に広がり、それぞれの先が
-     * 尖頭アーチで終わる（十二の花弁は、しばしば十二使徒を表す）。
-     * エイリアスの縁には十二使徒の杭が立つので、その方角に花弁を合わせる。
-     * 花弁の外側の帯には、渦を巻いて葉を添える唐草（スクロール模様）。
-     * 奈落の大地には同じ構図を、葉の代わりに棘で写す。
+     * 上（プルケェス）… 「神の印」（シギルム・デイ・エメト。ジョン・ディーの写本 Sloane MS 3188、1582年）の骨組み。
+     *   四十に区切られた円環、七角形、編み込まれた七芒星、二重の七角形、その芯に五芒星。
+     * 下（フェドゥス）… 『真正奥義書（グリモリウム・ウェルム）』の、文字の円環とルシファーの印章。
+     * どちらも真ん中に、奈落へ通じる穴が閉ざされている。
      * 平面の絵を一度だけ作り、毎フレームは大地の向きに合わせて貼る。
      */
-    function makeRose(col, thorny) {
-        const S2 = 1024;
+    const HOLE_R = 58;                         // 穴の半径（地図の長さ）
+    const sealSheet = (S2, draw) => {
         const c = document.createElement("canvas");
         c.width = c.height = S2;
         const g = c.getContext("2d");
-        const o = S2 / 2;
-        const U = o / R;                       // 地図の長さ → 絵の画素
-        const st = (a, w) => {
-            g.strokeStyle = `rgba(${col},${a})`;
-            g.lineWidth = w;
-            g.stroke();
-        };
-        g.translate(o, o);
-        g.lineCap = "round";
-        g.lineJoin = "round";
-
-        const circle = (r, a, w) => {
-            g.beginPath();
-            g.arc(0, 0, r * U, 0, TAU);
-            st(a, w);
-        };
-
-        // 中心の円窓と、四つ葉（クワトレフォイル）
-        circle(56, 0.5, 1.6);
-        circle(44, 0.28, 1);
-        for (let i = 0; i < 4; i++) {
-            const t = (TAU * i) / 4 + Math.PI / 4;
-            g.beginPath();
-            g.arc(Math.cos(t) * 18 * U, Math.sin(t) * 18 * U, 16 * U, 0, TAU);
-            st(0.3, 1);
+        g.translate(S2 / 2, S2 / 2);
+        g.scale(S2 / 2, S2 / 2);               // 半径を 1 とする
+        g.lineCap = g.lineJoin = "round";
+        draw(g);
+        // 小さく映るときに細い線が点々に途切れないよう、半分ずつ縮めた絵も持っておく
+        for (let a = c; a.width > 80; a = a.half) {
+            const h = document.createElement("canvas");
+            h.width = h.height = a.width / 2;
+            h.getContext("2d").drawImage(a, 0, 0, h.width, h.width);
+            a.half = h;
         }
-
-        // 十二の花弁（細い二本の縦仕切り＋先端の尖頭アーチ＋中の三つ葉）
-        const r0 = 62;
-        const r1 = 300;
-        for (let i = 0; i < 12; i++) {
-            const t = (TAU * i) / 12;
-            g.save();
-            g.rotate(t);
-            const half = Math.sin(Math.PI / 12) * r1 * 0.78;
-            // 縦仕切り
-            g.beginPath();
-            g.moveTo(r0 * U, 0);
-            g.lineTo((r1 - 40) * U, 0);
-            st(0.18, 1);
-            // 花弁の輪郭（尖頭アーチ）
-            g.beginPath();
-            g.moveTo(r0 * U, -half * 0.25 * U);
-            g.lineTo((r1 - 70) * U, -half * U);
-            g.quadraticCurveTo((r1 - 10) * U, -half * 0.9 * U, r1 * U, 0);
-            g.quadraticCurveTo((r1 - 10) * U, half * 0.9 * U, (r1 - 70) * U, half * U);
-            g.lineTo(r0 * U, half * 0.25 * U);
-            st(0.36, 1.4);
-            // 先端の三つ葉
-            const tx = (r1 - 52) * U;
-            [[-1, 0], [0.9, -1], [0.9, 1]].forEach(([dx, dy]) => {
-                g.beginPath();
-                g.arc(tx + dx * 9 * U, dy * 9 * U, 9 * U, 0, TAU);
-                st(0.26, 1);
-            });
-            // 花弁と花弁のあいだの小さな円窓
-            g.rotate(Math.PI / 12);
-            g.beginPath();
-            g.arc((r1 + 4) * U, 0, 16 * U, 0, TAU);
-            st(0.3, 1.1);
-            g.restore();
-        }
-        circle(r1 + 26, 0.28, 1.2);
-
-        // 唐草の帯：S字に流れ、端は渦を巻き、葉（奈落では棘）を添える
-        const scroll = (dir) => {
-            // 一つの唐草（帯の中の局所座標：x は円周方向、y は半径方向）
-            g.beginPath();
-            g.moveTo(-34 * U, 6 * U * dir);
-            g.bezierCurveTo(-18 * U, -14 * U * dir, 10 * U, 16 * U * dir, 26 * U, -2 * U * dir);
-            st(0.32, 1.3);
-            // 渦
-            g.beginPath();
-            for (let k = 0; k <= 40; k++) {
-                const u = k / 40;
-                const a2 = u * 4.6;
-                const rr = (8 - u * 7) * U;
-                const px = 26 * U + Math.cos(a2 + Math.PI) * rr + 8 * U;
-                const py = -2 * U * dir + Math.sin(a2 + Math.PI) * rr * dir;
-                if (k) g.lineTo(px, py); else g.moveTo(px, py);
-            }
-            st(0.32, 1.1);
-            // 渦の芯の小さな玉
-            g.beginPath();
-            g.arc(34 * U, -2 * U * dir, 1.8 * U, 0, TAU);
-            g.fillStyle = `rgba(${col},0.4)`;
-            g.fill();
-            // 葉／棘
-            g.beginPath();
-            if (thorny) {
-                g.moveTo(-8 * U, -2 * U * dir);
-                g.lineTo(-14 * U, -14 * U * dir);
-                g.lineTo(-4 * U, -4 * U * dir);
-                g.moveTo(6 * U, 2 * U * dir);
-                g.lineTo(4 * U, 14 * U * dir);
-                g.lineTo(10 * U, 4 * U * dir);
-            } else {
-                g.moveTo(-8 * U, -2 * U * dir);
-                g.quadraticCurveTo(-20 * U, -10 * U * dir, -12 * U, -16 * U * dir);
-                g.quadraticCurveTo(-6 * U, -8 * U * dir, -8 * U, -2 * U * dir);
-            }
-            st(0.28, 1);
-        };
-        const bandR = 380;
-        for (let i = 0; i < 24; i++) {
-            g.save();
-            g.rotate((TAU * i) / 24 + Math.PI / 24);
-            g.translate(bandR * U, 0);
-            g.rotate(Math.PI / 2);
-            scroll(i % 2 ? 1 : -1);
-            g.restore();
-        }
-        circle(bandR - 30, 0.18, 1);
-        circle(bandR + 30, 0.18, 1);
         return c;
+    };
+    const SMALL = window.innerWidth <= 700;
+    const SEAL_PX = SMALL ? 1024 : 1536;
+    const spot = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+    const poly2 = (g, pts, close = true) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); if (close) g.closePath(); };
+    // 末広がりの小さな十字（写本の、文字のあいだに置かれた印）
+    const pattee = (g, x, y, k, a) => { g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); for (let i = 0; i < 4; i++) { const t = (TAU * i) / 4; const u = [Math.cos(t), Math.sin(t)], v = [-u[1], u[0]]; g.moveTo(u[0] * k * 0.12, u[1] * k * 0.12); g.lineTo(u[0] * k + v[0] * k * 0.42, u[1] * k + v[1] * k * 0.42); g.lineTo(u[0] * k - v[0] * k * 0.42, u[1] * k - v[1] * k * 0.42); g.closePath(); } g.fill(); g.restore(); };
+    // 編み込まれた星。帯を一度ぜんぶ引いてから、それぞれの前半だけ引き直すと、上、下、と交互にくぐる
+    const woven = (g, n, step, rad0, wide, turn, line) => {
+        const V = Array.from({ length: n }, (_, i) => spot(rad0, turn + (TAU * i) / n));
+        const band = (i, t1) => {
+            const a = V[i], e = V[(i + step) % n], dx = e[0] - a[0], dy = e[1] - a[1], l = Math.hypot(dx, dy), nx = (-dy / l) * wide, ny = (dx / l) * wide;
+            const b = [a[0] + dx * t1, a[1] + dy * t1], q = [[a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny]];
+            g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000"; poly2(g, q); g.fill();
+            g.globalCompositeOperation = "source-over"; line();
+            g.beginPath(); g.moveTo(...q[0]); g.lineTo(...q[1]); g.moveTo(...q[3]); g.lineTo(...q[2]); g.stroke();
+        };
+        V.forEach((_, i) => band(i, 1)); V.forEach((_, i) => band(i, 0.5));
+        return V;
+    };
+
+    const SEAL_HOLY = sealSheet(SEAL_PX, (g) => {
+        const W = (a, w) => { g.strokeStyle = g.fillStyle = `rgba(238,242,255,${a})`; g.lineWidth = w; };
+        const circle = (q) => { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.stroke(); };
+        const up = -Math.PI / 2, seven = (q) => Array.from({ length: 7 }, (_, i) => spot(q, up + (TAU * i) / 7));
+        // 四十の区切りのある円環
+        W(0.62, 0.0043); circle(0.9); W(0.5, 0.0036); circle(0.815);
+        for (let i = 0; i < 40; i++) {
+            const a = up + (TAU * (i + 0.5)) / 40, m = up + (TAU * i) / 40;
+            W(0.3, 0.0024); g.beginPath(); g.moveTo(...spot(0.815, a)); g.lineTo(...spot(0.9, a)); g.stroke();
+            W(0.6, 0.0036);
+            if (i % 5 === 0) pattee(g, ...spot(0.8575, m), 0.021, m);
+            else { g.beginPath(); g.arc(...spot(0.8575, m), 0.0045, 0, TAU); g.fill(); }
+        }
+        // 七角形の帯
+        W(0.6, 0.0041); poly2(g, seven(0.815)); g.stroke();
+        W(0.34, 0.0026); poly2(g, seven(0.755)); g.stroke();
+        // 編み込まれた七芒星と、その先の十字
+        woven(g, 7, 2, 0.735, 0.019, up, () => W(0.62, 0.0036));
+        W(0.7, 0.0036); seven(0.655).forEach((q, i) => pattee(g, q[0], q[1], 0.02, up + (TAU * i) / 7));
+        // 内側の、二重の七角形
+        W(0.5, 0.0036); poly2(g, seven(0.445)); g.stroke();
+        W(0.28, 0.0024); poly2(g, seven(0.4)); g.stroke();
+        // 芯の五芒星
+        woven(g, 5, 2, 0.355, 0.0125, up, () => W(0.66, 0.0036));
+        // 真ん中は、穴のためにあける
+        g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(0, 0, HOLE_R / R, 0, TAU); g.fill();
+    });
+
+    // 『真正奥義書』の、ルシファーの印章（原典の図の並びを、中心が菱形の真ん中に来るように置く）
+    const LUCIFER = [
+        [[12, 15], [292, 15]], [[12, 15], [246, 281]], [[292, 15], [58, 281]],
+        [[115, 326], [155, 413], [198, 326]], [[92, 326], [125, 326]], [[183, 326], [212, 326]]
+    ];
+    const SEAL_CURSED = sealSheet(SEAL_PX, (g) => {
+        const rnd = seeded(666), W = (a, w) => { g.strokeStyle = g.fillStyle = `rgba(214,38,34,${a})`; g.lineWidth = w; };
+        // 血で引いたような線：太さをゆらし、二度なぞる
+        const blood = (pts, w, a) => {
+            for (let pass = 0; pass < 2; pass++) for (let i = 0; i < pts.length - 1; i++) {
+                const [p, q] = [pts[i], pts[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(l / 0.03));
+                for (let k = 0; k < n; k++) {
+                    const at = (t) => [mixN(p[0], q[0], t) + (rnd() - 0.5) * w * 0.35, mixN(p[1], q[1], t) + (rnd() - 0.5) * w * 0.35], u = at(k / n), v = at((k + 1) / n);
+                    W(a * (0.6 + 0.4 * rnd()), w * (0.55 + 0.6 * rnd())); g.beginPath(); g.moveTo(...u); g.lineTo(...v); g.stroke();
+                }
+            }
+        };
+        const arc = (q, w, a) => blood(Array.from({ length: 73 }, (_, i) => spot(q, (TAU * i) / 72)), w, a);
+        arc(0.93, 0.008, 0.75); arc(0.9, 0.0035, 0.5); arc(0.7, 0.007, 0.75);
+        // 外へ向く棘
+        for (let i = 0; i < 36; i++) { const a = (TAU * i) / 36, h = i % 3 ? 0.02 : 0.045; W(0.6, 0.003); poly2(g, [spot(0.932, a - 0.018), spot(0.932 + h, a), spot(0.932, a + 0.018)]); g.fill(); }
+        // 円環の文字：原典の、鉤と稲妻のような字に倣ったもの（意味は持たない）
+        const marks = [
+            [[-1, -1], [0, -0.4], [-0.6, 0], [0.4, 0.3], [-0.2, 1]], [[-0.7, 1], [-0.7, -1], [0.7, -0.5]], [[-1, 0.8], [-0.5, -0.9], [0, 0.4], [0.5, -0.9], [1, 0.8]],
+            [[-0.6, -1], [0.6, -0.6], [-0.3, -0.1], [0.7, 0.3], [-0.6, 1]], [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.9], [0.9, 0.7]], [[0, -1], [0, 1], [-0.7, 0.4], [0, 1], [0.7, 0.4]],
+            [[-0.8, -0.6], [0.1, -1], [0.5, -0.3], [-0.3, 0.1], [0.6, 0.6], [-0.1, 1]], [[-0.8, 1], [0, -1], [0.8, 1], [-0.5, 0.2], [0.5, 0.2]]
+        ];
+        for (let i = 0; i < 18; i++) {
+            const a = (TAU * i) / 18, c0 = spot(0.8, a), k = 0.052, cs = Math.cos(a + Math.PI / 2), sn = Math.sin(a + Math.PI / 2);
+            blood(marks[(i * 5) % 8].map(([x, y]) => [c0[0] + (x * cs - y * sn) * k, c0[1] + (x * sn + y * cs) * k]), 0.0085, 0.85);
+        }
+        // 印章
+        const U = 0.665 / 257, T = ([x, y]) => [(x - 153) * U, (y - 230) * U];
+        const hook = (m) => { const f = (x) => (m ? 306 - x : x), P2 = [[292, 15], [121, 355]].map(([x, y]) => [f(x), y]), o = [...P2]; [[108, 384], [88, 397], [66, 391], [55, 373], [59, 357], [68, 360]].forEach(([x, y]) => o.push([f(x), y])); return o; };
+        [...LUCIFER, hook(false), hook(true)].forEach((l) => blood(l.map(T), 0.017, 0.95));
+        g.globalCompositeOperation = "destination-out"; g.beginPath(); g.arc(0, 0, HOLE_R / R, 0, TAU); g.fill();
+    });
+
+    /*
+     * 閉ざされた穴：七枚の石の羽根が、渦を巻いて隙間なく噛み合い、口をふさいでいる。
+     * 上からは、継ぎ目に奈落の赤が滲む。下からは、継ぎ目に美しい世界の光が漏れ、爪の跡が残る。
+     */
+    const makeLid = (below) => {
+        const px = SMALL ? 320 : 512, blade = (g, i) => {
+            const a = (TAU * i) / 7, n = 14;
+            g.beginPath(); g.moveTo(0, 0);
+            for (let k = 1; k <= n; k++) g.lineTo(...spot((0.8 * k) / n, a + 0.95 * Math.sin((k / n) * 1.5)));
+            g.arc(0, 0, 0.8, a + 0.95 * Math.sin(1.5), a + TAU / 7 + 0.95 * Math.sin(1.5));
+            for (let k = n; k >= 1; k--) g.lineTo(...spot((0.8 * k) / n, a + TAU / 7 + 0.95 * Math.sin((k / n) * 1.5)));
+            g.closePath();
+        };
+        const stone = sealSheet(px, (g) => {
+            const rnd = seeded(below ? 77 : 33), tone = below ? [92, 40, 36] : [74, 76, 88];
+            const col = (k, a = 1) => `rgba(${tone.map((v) => Math.round(Math.min(255, v * k))).join(",")},${a})`;
+            // 穴のふち：段のある石の輪
+            [[1, 0.5], [0.96, 1.15], [0.875, 0.42], [0.845, 0.16]].forEach(([q, k]) => { g.beginPath(); g.arc(0, 0, q, 0, TAU); g.fillStyle = col(k); g.fill(); });
+            for (let i = 0; i < 28; i++) { const a = (TAU * i) / 28; g.strokeStyle = "rgba(0,0,0,0.6)"; g.lineWidth = 0.012; g.beginPath(); g.moveTo(...spot(0.88, a)); g.lineTo(...spot(0.955, a)); g.stroke(); }
+            // 羽根：渦の内側ほど暗く、縁に光
+            for (let i = 0; i < 7; i++) {
+                g.save(); blade(g, i); g.clip();
+                const a = (TAU * (i + 0.5)) / 7 + 0.6, m = g.createLinearGradient(...spot(0.7, a - 0.8), ...spot(0.7, a + 0.7));
+                m.addColorStop(0, col(0.95)); m.addColorStop(0.5, col(0.55)); m.addColorStop(1, col(0.2)); g.fillStyle = m; g.fillRect(-1, -1, 2, 2);
+                for (let k = 0; k < 60; k++) { const q = spot(0.8 * Math.sqrt(rnd()), rnd() * TAU); g.fillStyle = rnd() < 0.5 ? "rgba(0,0,0,0.22)" : col(1.6, 0.14); g.beginPath(); g.arc(q[0], q[1], 0.008 + 0.03 * rnd(), 0, TAU); g.fill(); }
+                g.restore(); blade(g, i); g.strokeStyle = col(1.7, 0.55); g.lineWidth = 0.008; g.stroke();
+            }
+            if (below) for (let i = 0; i < 9; i++) { const a = rnd() * TAU, c0 = spot(0.25 + 0.4 * rnd(), rnd() * TAU); for (let k = 0; k < 4; k++) { const o = (k - 1.5) * 0.045, l = 0.2 + 0.12 * rnd(); g.strokeStyle = "rgba(196,120,104,0.5)"; g.lineWidth = 0.011; g.beginPath(); g.moveTo(c0[0] - Math.sin(a) * o, c0[1] + Math.cos(a) * o); g.lineTo(c0[0] - Math.sin(a) * o + Math.cos(a) * l, c0[1] + Math.cos(a) * o + Math.sin(a) * l); g.stroke(); } }
+            // 封じる菱形と、ふちを留める七つの十字
+            g.fillStyle = col(1.5); for (let i = 0; i < 7; i++) pattee(g, ...spot(0.915, (TAU * i) / 7 - Math.PI / 2), 0.05, (TAU * i) / 7);
+            [[0.2, 0.3], [0.165, 1.7], [0.13, 0.5]].forEach(([k, t]) => { poly2(g, [[0, -k * 1.35], [k, 0], [0, k * 1.35], [-k, 0]]); g.fillStyle = col(t); g.fill(); });
+        });
+        const seam = sealSheet(px, (g) => {
+            const c = below ? "226,236,255" : "255,60,40";
+            [[0.09, 0.07], [0.045, 0.16], [0.016, 0.9]].forEach(([w, a]) => { g.strokeStyle = `rgba(${c},${a})`; g.lineWidth = w; for (let i = 0; i < 7; i++) { g.beginPath(); for (let k = 3; k <= 14; k++) { const q = spot((0.8 * k) / 14, (TAU * i) / 7 + 0.95 * Math.sin((k / 14) * 1.5)); if (k === 3) g.moveTo(...q); else g.lineTo(...q); } g.stroke(); } });
+            const m = g.createRadialGradient(0, 0, 0, 0, 0, 0.55); m.addColorStop(0, `rgba(${c},0.4)`); m.addColorStop(1, `rgba(${c},0)`); g.fillStyle = m; g.fillRect(-1, -1, 2, 2);
+            g.globalCompositeOperation = "destination-out"; poly2(g, [[0, -0.27], [0.2, 0], [0, 0.27], [-0.2, 0]]); g.fill();
+        });
+        return { stone, seam };
+    };
+    const LID_ABOVE = makeLid(false);
+    const LID_BELOW = makeLid(true);
+    function drawLid(lid, z, alpha, sign) {
+        // ふちは少しだけ盛り上がっている
+        const f = P(0, 0, z)[3];
+        [0, 2, 4].forEach((h) => {
+            pathPoly(ring(0, 0, z + h * sign, HOLE_R, 48).map((p) => P(p[0], p[1], p[2])));
+            ctx.fillStyle = sign > 0 ? rgba(16, 16, 20, 1, alpha) : rgba(20, 6, 7, 1, alpha);
+            ctx.fill();
+            ctx.strokeStyle = sign > 0 ? rgba(150, 152, 168, 0.4, alpha) : rgba(150, 50, 46, 0.4, alpha);
+            ctx.lineWidth = lw(0.9, f);
+            ctx.stroke();
+        });
+        drawOnDisk(lid.stone, z + 5 * sign, alpha, 0, HOLE_R);
+        ctx.globalCompositeOperation = "lighter";
+        drawOnDisk(lid.seam, z + 5 * sign, alpha * (reduceMotion ? 0.8 : 0.74 + 0.26 * Math.sin(time * 0.9)), 0, HOLE_R);
+        ctx.globalCompositeOperation = "source-over";
+        ctx.globalAlpha = 1;
     }
 
-    const ROSE_EDEN = makeRose("255,255,255", false);
-    const ROSE_ABYSS = makeRose("170,40,44", true);
-
     /* 平らな絵を、高さ z の大地の円に合わせて貼る */
-    function drawOnDisk(img, z, alpha, rot = 0) {
-        const ax = P(Math.cos(rot) * R, Math.sin(rot) * R, z);
-        const axn = P(-Math.cos(rot) * R, -Math.sin(rot) * R, z);
-        const ay = P(-Math.sin(rot) * R, Math.cos(rot) * R, z);
-        const ayn = P(Math.sin(rot) * R, -Math.cos(rot) * R, z);
+    function drawOnDisk(img, z, alpha, rot = 0, size = R) {
+        const ax = P(Math.cos(rot) * size, Math.sin(rot) * size, z);
+        const axn = P(-Math.cos(rot) * size, -Math.sin(rot) * size, z);
+        const ay = P(-Math.sin(rot) * size, Math.cos(rot) * size, z);
+        const ayn = P(Math.sin(rot) * size, -Math.cos(rot) * size, z);
         ctx.save();
         ctx.setTransform(
             dpr * (ax[0] - axn[0]) / 2, dpr * (ax[1] - axn[1]) / 2,
@@ -1108,6 +1135,8 @@ document.addEventListener("DOMContentLoaded", () => {
             dpr * (ax[1] + axn[1] + ay[1] + ayn[1]) / 4
         );
         ctx.globalAlpha = clamp(alpha, 0, 1);
+        const wide = Math.max(Math.hypot(ax[0] - axn[0], ax[1] - axn[1]), Math.hypot(ay[0] - ayn[0], ay[1] - ayn[1])) * dpr;
+        while (img.half && img.width > wide * 1.6) img = img.half;
         ctx.drawImage(img, -1, -1, 2, 2);
         ctx.restore();
     }
@@ -1264,15 +1293,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const EDEN_WINGTREE = makeWingTree(31, false);
     // 奈落：同じ作りの樹を、上下さかさまに（核の結晶も逆さなので、z を反転する）
-    const ABYSS_WINGTREE = (() => {
-        const t = makeWingTree(66, true);
-        const flip = (p) => [p[0], p[1], -p[2]];
-        t.segs = t.segs.map(([a, b, w]) => [flip(a), flip(b), w]);
-        t.membranes = t.membranes.map((m) => ({ ...m, pts: m.pts.map(flip) }));
-        t.tips = t.tips.map(flip);
-        t.leaves = t.leaves.map((lf) => ({ ...lf, p: flip(lf.p) }));
-        return t;
-    })();
 
     /*
      * 結晶 cr の中に、立体の樹を描く。
@@ -1341,12 +1361,16 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             // 枝先の小さな光
             ctx.fillStyle = look.tip;
-            tips.forEach((t, i) => {
-                const tw = reduceMotion ? 0.8 : 0.55 + 0.45 * Math.sin(time * 1.2 + i * 1.7);
-                ctx.globalAlpha = clamp(b * tw, 0, 1);
-                const sz = Math.max(0.8, 1.1 * k);
-                ctx.fillRect(t[0] - sz / 2, t[1] - sz / 2, sz, sz);
-            });
+            const sz = Math.max(0.8, 1.1 * k);
+            for (let lot = 0; lot < 4; lot++) {
+                ctx.beginPath();
+                tips.forEach((t, i) => {
+                    const tw = reduceMotion ? 0.8 : 0.55 + 0.45 * Math.sin(time * 1.2 + i * 1.7);
+                    if (Math.min(3, (tw * 4) | 0) === lot) ctx.rect(t[0] - sz / 2, t[1] - sz / 2, sz, sz);
+                });
+                ctx.globalAlpha = clamp(b * (lot + 0.5) / 4, 0, 1);
+                ctx.fill();
+            }
             ctx.restore();
             ctx.globalAlpha = 1;
         });
@@ -1456,7 +1480,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 world: "other", pos: p, w: size, h: size * 1.45,
                 rgb: tint, alpha: 0.3, edge: 0.32, edgeRgb: hslToRgb(group / 12, 0.5, 0.85),
                 universe: APOSTLE_UNIVERSE[group],
-                spinPhase: rnd() * TAU
+                spinPhase: rnd() * TAU,
+                group
             });
             made++;
         }
@@ -1469,20 +1494,8 @@ document.addEventListener("DOMContentLoaded", () => {
         sp.rgb = hslToRgb(group / 12, 0.45, 0.72);
         sp.edgeRgb = hslToRgb(group / 12, 0.5, 0.88);
         sp.universe = APOSTLE_UNIVERSE[group];
+        sp.group = group;
     });
-
-    // 奈落の側にも、写しのように世界が逆さに漂う（奈落の中に生まれた、地獄のような世界）
-    {
-        const rnd = seeded(666);
-        sprites.slice().forEach((s) => {
-            if (s.world !== "other" || rnd() < 0.35) return;
-            sprites.push({
-                world: "abyss", pos: [s.pos[0], s.pos[1], mz(s.pos[2])],
-                w: s.w, h: s.h, rgb: [34, 10, 12], alpha: 0.85, edge: 0.3,
-                edgeRgb: [150, 50, 50], below: true
-            });
-        });
-    }
 
     /* 魂界：大地の輪をゆっくり巡る、もやもやした丸い魂の光 */
     const SOUL_R = 400;
@@ -1566,6 +1579,18 @@ document.addEventListener("DOMContentLoaded", () => {
             ], 128)
         };
     });
+
+    // 空のいちばん奥：銀河の連なる網と、ごく遠い銀河（向きだけを持つ）
+    const onSphere = (rnd) => { const z = rnd() * 2 - 1, t = rnd() * TAU, r = Math.sqrt(1 - z * z); return [Math.cos(t) * r, Math.sin(t) * r, z]; };
+    const skyLayer = document.createElement("canvas");
+    const skyDeep = Array.from({ length: 14 }, (_, i) => {
+        const z = 1 - (2 * i + 1) / 14, t = i * 2.39996, r = Math.sqrt(1 - z * z);   // 球の上に、まんべんなく
+        return { d: [Math.cos(t) * r, Math.sin(t) * r, z], size: 1.25 + (i % 3) * 0.2, img: i % 3, turn: i * 1.7, a: 0.3 };
+    });
+    const skyGalaxies = (() => {
+        const rnd = seeded(8080);
+        return Array.from({ length: 280 }, (_, i) => ({ d: onSphere(rnd), size: 5 + 40 * rnd() ** 6 + 6 * rnd(), img: i % 8, a: 0.35 + 0.5 * rnd() }));
+    })();
 
     // 龍の世界のすぐ外に漂う、外の世界（十二色の星団ごとに）
     const outer = [];
@@ -1785,14 +1810,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /*
-     * 地図に貼る絵：大地の肌（tools/map/ground.py）と、フロンズ・ミスセオの結晶の中にのぞく、それぞれのページの景色。
+     * 地図に貼る絵：大地の肌（tools/map/ground.py）と、結晶ひとつひとつの中に広がる宇宙（tools/map/cosmos.py）。
      * 届くまでは無しで描き、届いたら描き直す。
      */
     const ART = {};
-    ["ground", "fronz", "misseo"].forEach((n) => {
+    // 小さく描くところでは、前もって縮めておいた絵を使う（大きい絵を毎回縮めると重い）
+    const shrink = (im, w) => { const c = document.createElement("canvas"); c.width = c.height = w; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, w, w); return c; };
+    const sizes = (im) => { const a = shrink(im, 1024), b = shrink(a, 512), d = shrink(b, 256); return (px) => (px > 760 ? a : px > 330 ? b : d); };
+    ["ground", "cosmos-fronz", "cosmos-misseo", "cosmos-eden", "cosmos-other", "galaxy-fronz", "galaxy-misseo", "souls", "deep", "galaxies", "rotten", "roots"].forEach((n) => {
         const im = new Image();
         im.decoding = "async";
-        im.onload = () => { ART[n] = im; lastDraw = -Infinity; wake(); };
+        im.onload = () => {
+            ART[n] = /^(cosmos-(fronz|misseo)|galaxy)/.test(n) ? sizes(im) : im;
+            // 楽園：樹のうしろの、色の無い宇宙
+            if (n === "cosmos-eden") UNIVERSE.eden.far = shrink(im, 512);
+            // その他の世界：十二通りの宇宙を、一枚ずつに切り分ける
+            if (n === "cosmos-other") {
+                ART.cells = Array.from({ length: 12 }, (_, g) => {
+                    const c = document.createElement("canvas"), w = im.naturalWidth / 4;
+                    c.width = c.height = w;
+                    c.getContext("2d").drawImage(im, (g % 4) * w, Math.floor(g / 4) * w, w, w, 0, 0, w, w);
+                    return [c, shrink(c, 96), shrink(c, 40)];
+                });
+            }
+            // 魂・外の闇・遠い銀河・腐った世界：横（縦）に並んだ絵を切り分ける
+            const cut = (cols, rows, small) => Array.from({ length: cols * rows }, (_, i) => {
+                const c = document.createElement("canvas"), w = im.naturalWidth / cols;
+                c.width = c.height = w;
+                c.getContext("2d").drawImage(im, (i % cols) * w, Math.floor(i / cols) * w, w, w, 0, 0, w, w);
+                return small ? [c, shrink(c, small)] : c;
+            });
+            if (n === "souls") ART.souls = cut(3, 1, 80);
+            if (n === "deep") ART.deep = cut(3, 1);
+            if (n === "galaxies") ART.galaxies = cut(8, 1);
+            if (n === "roots") {
+                // 根の肌：三本ぶん。細い根や遠くには縮めたほうを使う
+                const c = document.createElement("canvas"); c.width = 768; c.height = 192;
+                c.getContext("2d").drawImage(im, 0, 0, 768, 192); ART.roots = [im, c];
+            }
+            if (n === "rotten") ART.rotten = cut(4, 2, 96);
+            lastDraw = -Infinity; wake();
+        };
         im.src = `../assets/images/map-${n}.webp`;
     });
 
@@ -1859,6 +1917,8 @@ document.addEventListener("DOMContentLoaded", () => {
      */
 
     let lite = false;
+    // スマホでは、見た目が変わらない範囲で線と面の数を減らす（焼いた絵を貼る、隠れた面を描かない、線をまとめる）
+    const slim = () => narrow || lite;
     let time = 0;
     const prims = [];   // 奥行きで並べ替えて描くもの
     const hits = [];    // 当たり判定（最後に描いたフレームのもの）
@@ -1885,6 +1945,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const pp = pts3.map((p) => P(p[0], p[1], p[2]));
         const n = pp.length;
         const count = closed ? n : n - 1;
+        if (slim()) seg = seg >= 6 ? seg * 2 : Math.ceil(seg * 1.5);
 
         for (let i = 0; i < count; i += seg) {
 
@@ -1941,6 +2002,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /* 縦に伸びる光を区間に分けて並べる。alphaAt(0..1) は下→上の濃さ */
     function pushBeam(x, y, zBottom, zTop, segs, alphaAt, rgb, layers, worldKey) {
 
+        if (slim()) segs = Math.ceil(segs / 2);
         for (let i = 0; i < segs; i++) {
             const k0 = i / segs;
             const k1 = (i + 1) / segs;
@@ -2026,17 +2088,49 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctx.drawImage(c.universe, -uni.size / 2, -uni.size / 2, uni.size, uni.size);
             }
             ctx.restore();
-            // その世界の景色。横から覗くほどはっきり見える
-            const scene = ART[c.world];
-            if (scene && !farOnly && Math.abs(cam.ct) < 0.98) {
-                ctx.save();
-                ctx.clip();
-                const w = uni.size * 0.76, h = w * 0.56;
-                ctx.globalAlpha = clamp(alpha * (1.05 - Math.abs(cam.ct) * 0.55), 0, 1);
-                ctx.drawImage(scene, uni.x - w / 2, uni.y - h * 0.53, w, h);
-                ctx.restore();
-            }
         };
+
+        /*
+         * 大いなる世界の結晶は、宇宙をのぞく窓。
+         *   果ての星雲 … 限りなく遠いので、結晶に貼りつかず、視点を回したぶんだけ横へ流れる
+         *   銀河       … 結晶の真ん中に浮かぶ、本物の3Dの円盤。光の柱がその芯を貫く
+         *   手前の星   … inner（下で描く）
+         * 奥の面より後ろに一度だけ描き、面は縁と照り返しだけにする
+         */
+        const deep = ART[`cosmos-${c.world}`] && ART[`galaxy-${c.world}`] && !c.glass && !c.below;
+        if (deep) {
+            const far = ART[`cosmos-${c.world}`](uni.size * dpr), disc = ART[`galaxy-${c.world}`](uni.size * dpr);
+            const zc = bz + lift + c.centerZ;
+            const drawDeep = () => {
+                const b = br(), T = uni.size * 1.02, u = -(view.spin / 360 + (reduceMotion ? 0 : time * 0.0006)) * 2 * T, v = (view.tilt - 60) * 0.006 * T;
+                ctx.save();
+                pathPoly(hull); ctx.clip();
+                ctx.globalAlpha = clamp(b, 0, 1);
+                // 絵は上下左右がつながっているので、流れたぶんだけ敷き直す
+                const ox = uni.x - T / 2 + (((u % T) + T) % T), oy = uni.y - T / 2 + (((v % T) + T) % T);
+                const hx = hull.map((q) => q[0]), hy = hull.map((q) => q[1]), L0 = Math.min(...hx), R0 = Math.max(...hx), T0 = Math.min(...hy), B0 = Math.max(...hy);
+                for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) if (ox + ix * T < R0 && ox + (ix + 1) * T > L0 && oy + iy * T < B0 && oy + (iy + 1) * T > T0) ctx.drawImage(far, ox + ix * T, oy + iy * T, T + 0.5, T + 0.5);
+                // 円盤：中心と、二つの向きの先を画面に映して傾ける
+                ctx.globalCompositeOperation = "lighter";
+                const spin = (reduceMotion ? 0 : time * 0.02) + c.galaxy.turn, r = c.galaxy.r, lean = c.galaxy.lean;
+                const at = (a) => [bx + Math.cos(a) * r, by + Math.sin(a) * r, zc + Math.cos(a - 0.6) * r * lean];
+                const o = P(bx, by, zc), e1 = P(...at(spin)), e2 = P(...at(spin + Math.PI / 2));
+                const calm = 1 - 0.65 * Math.abs(cam.ct) ** 3;   // 真上から見ると円盤が正面を向くので、芯をおさえる
+                const glow = (k, al) => { const g = uni.size * k; al *= calm; ctx.globalAlpha = clamp(al * b, 0, 1); ctx.drawImage(c.galaxy.glow, o[0] - g / 2, o[1] - g / 2, g, g); };
+                glow(0.5, c.galaxy.core * 0.6 * (b > 1.05 ? 0.6 : 1));
+                ctx.save();
+                ctx.transform(e1[0] - o[0], e1[1] - o[1], e2[0] - o[0], e2[1] - o[1], o[0], o[1]);
+                ctx.globalAlpha = clamp(1.0 * b, 0, 1);
+                ctx.drawImage(disc, -1, -1, 2, 2);
+                if (b > 1.05) { ctx.globalAlpha = clamp((b - 1) * 0.35, 0, 0.3); ctx.drawImage(disc, -1, -1, 2, 2); }
+                ctx.restore();
+                glow(0.13, c.galaxy.core * (b > 1.05 ? 0.35 : 0.75));
+                ctx.restore();
+            };
+            let dMin = Infinity;
+            c.faces.forEach((face) => face.pts.forEach((p) => { dMin = Math.min(dMin, P(bx + p[0], by + p[1], bz + p[2] + lift)[2]); }));
+            if (sorted) push(dMin - 1, drawDeep); else drawDeep();
+        }
 
         // 中に樹を抱くガラスの結晶は、奥の面を必ず樹の後ろ、手前の面を必ず前に描く
         // （面の重心だけで並べると、見る角度によって奥の面が樹を塗りつぶしてしまう）
@@ -2079,6 +2173,25 @@ document.addEventListener("DOMContentLoaded", () => {
                 const area =
                     (pp[1][0] - pp[0][0]) * (pp[2][1] - pp[0][1]) -
                     (pp[1][1] - pp[0][1]) * (pp[2][0] - pp[0][0]);
+
+                if (deep) {
+                    // 面は色を塗らず、縁の光と、斜めの照り返しだけ（中の宇宙を隠さない）
+                    const back = area <= 0;
+                    const [e0, e1, tip] = pp, mx = (e0[0] + e1[0]) / 2, my = (e0[1] + e1[1]) / 2;
+                    if (!back) {
+                        const lum = (face.rgb[0] + face.rgb[1] + face.rgb[2]) / 765;
+                        const g1 = ctx.createLinearGradient(tip[0], tip[1], mx, my);
+                        g1.addColorStop(0, rgba(c.edgeRgb[0], c.edgeRgb[1], c.edgeRgb[2], 0.02 + 0.08 * lum * lum, b));
+                        g1.addColorStop(0.55, rgba(c.edgeRgb[0], c.edgeRgb[1], c.edgeRgb[2], 0, b));
+                        g1.addColorStop(1, rgba(r, g, bl, 0.1 + 0.12 * lum, b));
+                        ctx.fillStyle = g1;
+                        ctx.fill();
+                    }
+                    ctx.strokeStyle = rgba(c.edgeRgb[0], c.edgeRgb[1], c.edgeRgb[2], c.edge * (back ? 0.22 : 0.95), b);
+                    ctx.lineWidth = lw(back ? 0.7 : 1.1, f);
+                    ctx.stroke();
+                    return;
+                }
 
                 if (area <= 0) {
                     // 奥の面：ここに宇宙の果てが映る
@@ -2134,6 +2247,72 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ---------- 小さな結晶（正面を向く絵） ---------- */
 
+    /* 小さな結晶ひとつ。g2d の (x, y) を中心に描く。res は画素の細かさ */
+    function paintGem(g2d, s, x, y, hw, hh, mid, k, b, res) {
+            const [r, g, bl] = s.rgb;
+            // 小さな結晶の中にも、それぞれの宇宙が広がっている
+            const cosmos = s.group !== undefined && ART.cells ? ART.cells[s.group][hh * res > 62 ? 0 : hh * res > 26 ? 1 : 2] : s.universe;
+            if (cosmos && hh > 2.2) {
+                g2d.save();
+                g2d.beginPath();
+                g2d.moveTo(x, y - hh);
+                g2d.lineTo(x + hw, y);
+                g2d.lineTo(x, y + hh);
+                g2d.lineTo(x - hw, y);
+                g2d.closePath();
+                g2d.clip();
+                g2d.translate(x, y);
+                g2d.rotate((reduceMotion ? 0 : time * 0.02) + s.spinPhase + rad(view.spin) * 0.45);
+                g2d.globalAlpha = clamp(0.95 * Math.min(b, 1.3), 0, 1);
+                const us = Math.max(hw, hh) * 2.15;
+                g2d.drawImage(cosmos, -us / 2, -us / 2, us, us);
+                g2d.restore();
+            }
+
+            const facetAlpha = s.universe ? s.alpha * 0.2 : s.alpha;
+
+            g2d.lineWidth = Math.max(0.5, k);
+            const er = s.edgeRgb || [255, 255, 255];
+            g2d.strokeStyle = rgba(er[0], er[1], er[2], s.edge, b);
+            g2d.lineJoin = "round";
+
+            [
+                [[0, -hh], [-hw, 0], [0, mid], 1],
+                [[0, -hh], [hw, 0], [0, mid], 0.78],
+                [[-hw, 0], [0, mid], [0, hh], 0.55],
+                [[hw, 0], [0, mid], [0, hh], 0.4]
+            ].forEach(([p0, p1, p2, kk]) => {
+                g2d.beginPath();
+                g2d.moveTo(x + p0[0], y + p0[1]);
+                g2d.lineTo(x + p1[0], y + p1[1]);
+                g2d.lineTo(x + p2[0], y + p2[1]);
+                g2d.closePath();
+                g2d.fillStyle = rgba(r * kk, g * kk, bl * kk, facetAlpha, b);
+                g2d.fill();
+                g2d.stroke();
+            });
+
+    }
+
+    // 大きさごとに焼いておいた結晶。中の宇宙が少し巡るたびに、順番に焼き直す
+    let bakes = 0;
+    function bakedGem(s, hh, hw, mid, k) {
+        const px = hh * dpr, size = px < 14 ? 14 : px < 24 ? 24 : px < 44 ? 44 : px < 80 ? 80 : 0;
+        if (!size) return null;
+        const turn = (reduceMotion ? 0 : time * 0.02) + rad(view.spin) * 0.45, art = !!ART.cells;
+        let e = s.baked;
+        if (!e || e.size !== size || e.art !== art || (Math.abs(e.turn - turn) > 0.09 && bakes < 2)) {
+            bakes++;
+            const f = size / hh, m = 3;
+            e = s.baked = Object.assign(e || { c: document.createElement("canvas") }, { size, art, turn, half: size + m });
+            e.wide = Math.ceil(hw * f) + m;
+            e.c.width = e.wide * 2; e.c.height = e.half * 2;
+            const g = e.c.getContext("2d");
+            paintGem(g, s, e.wide, e.half, hw * f, size, mid * f, k * f, 1, 1);
+        }
+        return e;
+    }
+
     function drawSprite(s) {
 
         const lift = liftOf(s.world);
@@ -2146,50 +2325,17 @@ document.addEventListener("DOMContentLoaded", () => {
         push(q[2], () => {
 
             const b = brOf(s.world);
-            const [r, g, bl] = s.rgb;
             const x = q[0];
             const y = q[1];
 
-            // 小さな結晶の中にも、それぞれの宇宙が広がっている
-            if (s.universe && hh > 10 && !lite) {
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(x, y - hh);
-                ctx.lineTo(x + hw, y);
-                ctx.lineTo(x, y + hh);
-                ctx.lineTo(x - hw, y);
-                ctx.closePath();
-                ctx.clip();
-                ctx.translate(x, y);
-                ctx.rotate((reduceMotion ? 0 : time * 0.02) + s.spinPhase + rad(view.spin) * 0.45);
-                ctx.globalAlpha = clamp(0.95 * Math.min(b, 1.3), 0, 1);
-                const us = Math.max(hw, hh) * 2.6;
-                ctx.drawImage(s.universe, -us / 2, -us / 2, us, us);
-                ctx.restore();
-            }
-
-            const facetAlpha = s.universe ? s.alpha * 0.32 : s.alpha;
-
-            ctx.lineWidth = Math.max(0.5, k);
-            const er = s.edgeRgb || [255, 255, 255];
-            ctx.strokeStyle = rgba(er[0], er[1], er[2], s.edge, b);
-            ctx.lineJoin = "round";
-
-            [
-                [[0, -hh], [-hw, 0], [0, mid], 1],
-                [[0, -hh], [hw, 0], [0, mid], 0.78],
-                [[-hw, 0], [0, mid], [0, hh], 0.55],
-                [[hw, 0], [0, mid], [0, hh], 0.4]
-            ].forEach(([p0, p1, p2, kk]) => {
-                ctx.beginPath();
-                ctx.moveTo(x + p0[0], y + p0[1]);
-                ctx.lineTo(x + p1[0], y + p1[1]);
-                ctx.lineTo(x + p2[0], y + p2[1]);
-                ctx.closePath();
-                ctx.fillStyle = rgba(r * kk, g * kk, bl * kk, facetAlpha, b);
-                ctx.fill();
-                ctx.stroke();
-            });
+            const e = slim() ? bakedGem(s, hh, hw, mid, k) : null;
+            if (e) {
+                const f = hh / e.size, w = e.wide * f, h = e.half * f;
+                ctx.globalAlpha = clamp(b, 0, 1);
+                ctx.drawImage(e.c, x - w, y - h, w * 2, h * 2);
+                if (b > 1.04) { ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = clamp((b - 1) * 0.8, 0, 1); ctx.drawImage(e.c, x - w, y - h, w * 2, h * 2); ctx.globalCompositeOperation = "source-over"; }
+                ctx.globalAlpha = 1;
+            } else paintGem(ctx, s, x, y, hw, hh, mid, k, b, dpr);
 
         });
 
@@ -2208,6 +2354,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ap.faces.forEach((face) => {
             if (face.above !== above) return;
+            // まっすぐ立つ面のうち、向こうを向いているものは、手前の面に隠れて見えない
+            if (face.stand === undefined) {
+                const m = face.pts.reduce((o, p) => [o[0] + p[0] / face.pts.length, o[1] + p[1] / face.pts.length], [0, 0]);
+                const up = face.pts.length === 4 && face.pts.every((p) => face.pts.filter((o) => Math.hypot(o[0] - p[0], o[1] - p[1]) < 0.01).length === 2);
+                face.stand = up ? [m[0] - ap.x, m[1] - ap.y] : null;
+            }
+            if (slim() && face.stand && (face.stand[0] * cam.ss + face.stand[1] * cam.cs) * cam.st < 0) return;
             const pp = face.pts.map((p) => P(p[0], p[1], p[2] + lift));
             let d = 0;
             let f = 0;
@@ -2278,7 +2431,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const drawGlow = () => {
             // まず闇で、まわりの星を飲み込む
             const voidSize = 980 * cam.S * c[3];
-            ctx.globalAlpha = clamp(0.95 * Math.min(br, 1), 0, 1);
+            ctx.globalAlpha = clamp((fromBelow ? 0.3 : 0.95) * Math.min(br, 1), 0, 1);   // 下から見るときは、裏の魔法陣を隠さない
             ctx.drawImage(ABYSS_VOID, c[0] - voidSize / 2, c[1] - voidSize / 2, voidSize, voidSize);
             // 滲む血のような光
             const flicker = 0.85 + 0.15 * Math.sin(time * 7.3) * Math.sin(time * 2.1);
@@ -2293,24 +2446,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const domeHeight = L.edenZ - L.aliasZ - 40;
         const plateZ = mz(L.aliasZ) + lift;
         const drawPlate = () => drawAbyssPlate(plateZ, br);
-        [12, 30, 48, 64, 78].forEach((deg, k) => {
-            const t = rad(deg);
-            const r = R * Math.cos(t) - 2;
-            const z = plateZ - domeHeight * Math.sin(t);
-            pushPolyline(ring(0, 0, z, r, 64, k * 0.7), true, 8, (f) => {
-                const u = cam.S * f;
-                ctx.setLineDash([14 * u, 6 * u, 3 * u, 11 * u]);
-                ctx.strokeStyle = rgba(160, 60, 60, 0.15 - k * 0.02, brOf("abyss"));
-                ctx.lineWidth = lw(1, f);
-            });
-        });
-
         /*
          * 目の開き具合（0：閉じている 〜 1：開いている）。
          * 大きな目はときどき瞬き、小さな目は開いたり閉じたりを繰り返す。
          */
+        const gaze = hoverKey || selectedWorld, envy = gaze && gaze !== "abyss" && gaze !== "alias";
         const openOf = (eye) => {
             if (reduceMotion) return eye.core ? 1 : eye.wake > 0.6 ? 1 : 0;
+            // 美しい上の世界に触れているあいだ、すべての目が見開いて、それを見上げる
+            if (envy) return 1;
             const t = (time + eye.phase) % eye.period;
             const u = t / eye.period;
             const ease = (x) => clamp(x, 0, 1) ** 0.6;
@@ -2354,7 +2498,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
         });
 
-        // 黒い森（逆さの枯れ木）と触手
+        // 腐った根と、触手
         // 赤い縁取り → 黒い芯、の二度描きで、闇の中に輪郭だけを浮かせる。
         // 線は太さの段ごとに一筆でまとめて描く（線ごとに描くと重い）
         const EDGE = rgba(100, 12, 16, 0.4, brOf("abyss"));
@@ -2382,16 +2526,118 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         };
 
-        if (!lite) {
-            abyssForest.forEach((tree) => {
-                const groups = tree.levels.map((segs, lv) => ({
-                    w: tree.widths[lv],
-                    pts: segs.map((p) => P(p[0], p[1], p[2] + lift))
-                }));
-                const r = groups[0].pts[0];
-                push(r[2] - 1, () => strokeGroups(groups, r[3]));
+        // 上から見ているあいだ、大地の円盤にすっかり隠れるものは描かない
+        const dc = P(0, 0, L.aliasZ), da = L.aliasRadius * 0.93 * cam.S * dc[3], db = da * cam.ct;
+        const hidden = (p) => cam.ct > 0.15 && ((p[0] - dc[0]) / da) ** 2 + ((p[1] - dc[1]) / db) ** 2 < 0.9;
+
+        // 腐った根：黒茶に変わり、皮がむけ、黴が斑に浮く。肌の絵を、節ごとに向きを変えて貼る
+        // 奥と手前の二枚に分けて描きためておき、見え方が半画素ほど動いたときだけ描き直す
+        const paintRoots = (g, list, x0, y0) => {
+                    const base = (a, b2, c2, d, e, f) => g.setTransform(a * dpr, b2 * dpr, c2 * dpr, d * dpr, (e - x0) * dpr, (f - y0) * dpr);
+                    g.lineCap = g.lineJoin = "round";
+                    list.forEach(({ root, q, n, k0, k1, mid }) => {
+                        const near = clamp(0.66 + (mid - c[2]) / (850 * cam.S), 0.22, 1);       // 奥の根ほど闇に沈む
+                        const big = root.w[k0] * cam.S * q[k0][3] * dpr > 34, im = ART.roots[big ? 0 : 1], f = big ? 2 : 1, sw = 32;
+                        const rw = root.w[k0] * cam.S * q[k0][3], hop = !slim() || rw > 18 || ash.k > 0.3 ? 1 : rw > 6 ? 2 : 3;       // スマホでは、細い根ほど節をまとめて貼る
+                        for (let k = k0; k < k1; k += hop) {
+                            const a = q[k], b2 = q[Math.min(k1, k + hop)], dx = b2[0] - a[0], dy = b2[1] - a[1], l = Math.hypot(dx, dy) || 1;
+                            const w = (root.w[k] + root.w[k + 1]) * 0.5 * cam.S * a[3] * 1.45, over = Math.min(w * 0.22, 7);
+                            if (w < 0.6 || (hidden(a) && hidden(b2))) continue;
+                            // 付け根は、大地の闇から溶け出すように
+                            g.globalAlpha = n > 10 ? [0.16, 0.42, 0.75][k] ?? 1 : k ? 1 : 0.7;
+                            base(dx / l, dy / l, -dy / l, dx / l, a[0], a[1]);
+                            g.drawImage(im, ((k + root.off * 10) * sw % 700) * f, root.skin * 64 * f, sw * f, 64 * f, -over, -w / 2, l + over * 2, w);
+                        }
+                        const shade = 1 - near * Math.min(1, 0.45 + 0.55 * brOf("abyss"));
+                        if (shade > 0.04) {
+                            base(1, 0, 0, 1, 0, 0);
+                            g.globalAlpha = 1;
+                            g.beginPath();
+                            for (let k = k0; k <= k1; k++) if (k === k0) g.moveTo(q[k][0], q[k][1]); else g.lineTo(q[k][0], q[k][1]);
+                            g.strokeStyle = rgba(3, 2, 2, shade * 0.85);
+                            g.lineWidth = root.w[(k0 + k1) >> 1] * cam.S * q[k0][3] * 1.02;
+                            g.stroke();
+                        }
+                    });
+        };
+        if (ART.roots) {
+            const R = rootLayers, ab = brOf("abyss");
+            const mark = [[470, 0, plateZ], [0, 470, plateZ], [-470, 0, plateZ], [0, 0, coreZ]].flatMap((p) => P(p[0], p[1], p[2]).slice(0, 2));
+            // 視点が動き続けているときは、紙に描きためず、そのまま描く（紙の受け渡しのほうが重い）
+            const direct = slim() || R.run > 1;
+            const moved = direct || !R.mark || R.w !== W || R.h !== H || R.im !== ART.roots || Math.abs(R.ab - ab) > 0.04 || mark.some((v, i) => Math.abs(v - R.mark[i]) > 0.8);
+            const shifted = !R.mark || mark.some((v, i) => Math.abs(v - R.mark[i]) > 0.8);
+            R.run = shifted ? (R.run || 0) + 1 : 0;
+            if (moved) {
+                Object.assign(R, { mark, w: W, h: H, im: ART.roots, ab });
+                const parts = [];
+                rotRoots.forEach((root, ri) => {
+                    if (lite && root.pts.length < 10 && ri % 2) return;
+                    const q = root.pts.map((p) => P(p[0], p[1], p[2] + lift)), n = q.length;
+                    // 太い根は途中で二つに分けて、奥行きの前後を正しく重ねる
+                    (n > 10 ? [[0, n >> 1], [n >> 1, n - 1]] : [[0, n - 1]]).forEach(([k0, k1]) => { if (!(hidden(q[k0]) && hidden(q[k1]) && hidden(q[(k0 + k1) >> 1]))) parts.push({ root, q, n, k0, k1, mid: q[(k0 + k1) >> 1][2] }); });
+                });
+                parts.sort((a, b2) => a.mid - b2.mid);
+                [parts.slice(0, parts.length >> 1), parts.slice(parts.length >> 1)].forEach((list, li) => {
+                    const layer = R.list[li];
+                    // 画面に入っている分だけの大きさにする
+                    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+                    list.forEach((t) => { for (let k = t.k0; k <= t.k1; k++) { const p = t.q[k], w = t.root.w[k] * cam.S * p[3] + 8; x0 = Math.min(x0, p[0] - w); x1 = Math.max(x1, p[0] + w); y0 = Math.min(y0, p[1] - w); y1 = Math.max(y1, p[1] + w); } });
+                    x0 = Math.floor(Math.max(0, x0)); y0 = Math.floor(Math.max(0, y0)); x1 = Math.ceil(Math.min(W, x1)); y1 = Math.ceil(Math.min(H, y1));
+                    layer.box = x1 > x0 && y1 > y0 ? [x0, y0, x1 - x0, y1 - y0] : null;
+                    if (!layer.box || !list.length) { layer.box = null; return; }
+                    layer.mid = list[list.length >> 1].mid;
+                    if (direct) { x0 = y0 = 0; layer.box = null; push(layer.mid, () => { ctx.save(); paintRoots(ctx, list, 0, 0); ctx.restore(); }); R.mark = shifted ? mark : R.mark; return; }
+                    const cv = layer.cv, g = cv.getContext("2d"), cw = Math.ceil((x1 - x0) * dpr), ch = Math.ceil((y1 - y0) * dpr);
+                    if (cv.width < cw || cv.height < ch || cv.width > cw * 1.6 || cv.height > ch * 1.6) { cv.width = Math.ceil(cw * 1.15); cv.height = Math.ceil(ch * 1.15); }
+                    g.setTransform(1, 0, 0, 1, 0, 0);
+                    g.clearRect(0, 0, cv.width, cv.height);
+                    paintRoots(g, list, x0, y0);
+                });
+            }
+            R.list.forEach((layer) => {
+                if (!layer.box) return;
+                push(layer.mid, () => {
+                    const [x, y, w, h] = layer.box;
+                    ctx.globalAlpha = 1;
+                    ctx.drawImage(layer.cv, 0, 0, w * dpr, h * dpr, x, y, w, h);
+                });
             });
         }
+
+        // 白い菌糸：根のあいだに、くもの巣のように張る
+        if (!lite) {
+            const webs = rotWebs.map((w) => w.map((p) => P(p[0], p[1], p[2] + lift)));
+            push(c[2] - 40 * cam.S, () => {
+                ctx.beginPath();
+                webs.forEach((w) => w.forEach((p, k) => { if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }));
+                ctx.strokeStyle = rgba(176, 166, 138, 0.17, brOf("abyss"));
+                ctx.lineWidth = Math.max(0.5, 0.8 * cam.S);
+                ctx.stroke();
+            });
+        }
+
+        // 根に生った、汚れた世界。重く、ゆっくり揺れる
+        rotWorlds.forEach((w, i) => {
+            if (lite && i % 2) return;
+            const q = P(w.pos[0], w.pos[1], w.pos[2] + lift), sz = w.size * cam.S * q[3];
+            if (hidden([q[0], q[1] + sz * 0.8])) return;
+            hits.push({ world: "abyss", kind: "circle", x: q[0], y: q[1] + sz * 0.35, r: Math.max(8, sz * 0.32), d: q[2] });
+            push(q[2] + 2, () => {
+                if (!ART.rotten) return;
+                const b = Math.min(brOf("abyss"), 1.3), sway = reduceMotion ? 0 : 0.07 * Math.sin(time * 0.5 + w.ph);
+                ctx.save();
+                ctx.translate(q[0], q[1]);
+                ctx.rotate(sway);
+                if (w.flip) ctx.scale(-1, 1);
+                // 下から見上げるときも、根から垂れて見えるように縦だけ少し縮める
+                ctx.scale(1, 0.7 + 0.3 * Math.abs(cam.st));
+                ctx.globalAlpha = clamp(0.4 + 0.6 * b, 0, 1);
+                ctx.drawImage(ART.rotten[w.img][sz * dpr > 110 ? 0 : 1], -sz / 2, -sz * 0.1, sz, sz);
+                ctx.restore();
+                ctx.globalAlpha = 1;
+            });
+        });
 
         // 触手：根元は太く、先へいくほど細く、ゆっくりうねる（太さは三段）
         const SEG = 12;
@@ -2432,13 +2678,15 @@ document.addEventListener("DOMContentLoaded", () => {
             "abyss"
         );
 
-        // 写しの結晶・漂う世界・使徒の杭の切っ先
-        crystals.filter((cr) => cr.below).forEach((cr) => drawCrystal(cr, true));
-        {
-            const dk = { core: "rgba(10,3,4,1)", rim: "rgba(175,26,32,1)", leaf: "rgba(70,8,12,1)", membrane: "rgba(120,10,16,1)" };
-            pushWingTree(crystals.find((c) => c.world === "abyss" && c.glass), ABYSS_WINGTREE, { tone: [dk, dk], tip: "#d0202a" });
-        }
-        sprites.filter((sp) => sp.below).forEach(drawSprite);
+        // 核：いちばん大きく腐った世界。根がからみ、破れ目から大きな目が開く
+        push(c[2] - 6, () => {
+            if (!ART.rotten) return;
+            const s0 = 250 * cam.S * c[3], b = Math.min(brOf("abyss"), 1.3);
+            ctx.globalAlpha = clamp(0.5 + 0.5 * b, 0, 1);
+            ctx.drawImage(ART.rotten[6][0], c[0] - s0 / 2, c[1] - s0 * 0.555, s0, s0);
+            ctx.globalAlpha = 1;
+        });
+        // 使徒の杭の切っ先
         apostles.forEach((ap) => pushApostle(ap, false));
 
         // 奈落の穴：核の下、渦を巻いて狭まる漏斗（まとめて一度に描く）
@@ -2454,12 +2702,18 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             push(P(0, 0, top - depth * 0.5)[2], () => {
                 const b = Math.min(br, 1.2);
+                const lots = new Map();
                 pts.forEach(([q, u, v]) => {
-                    const fade = Math.sin(u * Math.PI);
-                    const sz = Math.max(0.7, v.size * cam.S * q[3]);
-                    ctx.globalAlpha = clamp((v.hot ? 0.85 : 0.55) * fade * b, 0, 1);
-                    ctx.fillStyle = v.hot ? "#b0161c" : "#4a0a0e";
-                    ctx.fillRect(q[0] - sz / 2, q[1] - sz / 2, sz, sz);
+                    if (hidden(q)) return;
+                    const al = Math.round(clamp((v.hot ? 0.85 : 0.55) * Math.sin(u * Math.PI) * b, 0, 1) * 8), key = v.hot ? al + 20 : al;
+                    if (al) (lots.get(key) || lots.set(key, []).get(key)).push(q[0], q[1], Math.max(0.7, v.size * cam.S * q[3]));
+                });
+                lots.forEach((l, key) => {
+                    ctx.globalAlpha = (key % 20) / 8;
+                    ctx.fillStyle = key >= 20 ? "#b0161c" : "#4a0a0e";
+                    ctx.beginPath();
+                    for (let i = 0; i < l.length; i += 3) ctx.rect(l[i] - l[i + 2] / 2, l[i + 1] - l[i + 2] / 2, l[i + 2], l[i + 2]);
+                    ctx.fill();
                 });
                 ctx.globalAlpha = 1;
             });
@@ -2533,14 +2787,17 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             push(P(0, 0, plateZ - fallSpan * 0.4)[2], () => {
                 ctx.strokeStyle = "rgba(120,8,12,1)";
-                drops.forEach(([a, b2, fade]) => {
-                    ctx.globalAlpha = clamp(0.75 * fade * Math.min(br, 1.2), 0, 1);
-                    ctx.lineWidth = Math.max(0.8, 1.8 * cam.S * a[3]);
+                for (let lot = 0; lot < 5; lot++) {
+                    ctx.globalAlpha = clamp(0.75 * (lot + 0.5) / 5 * Math.min(br, 1.2), 0, 1);
+                    ctx.lineWidth = Math.max(0.8, 1.8 * cam.S * c[3]);
                     ctx.beginPath();
-                    ctx.moveTo(b2[0], b2[1]);
-                    ctx.lineTo(a[0], a[1]);
+                    drops.forEach(([a, b2, fade]) => {
+                        if (Math.min(4, (fade * 5) | 0) !== lot || (hidden(a) && hidden(b2))) return;
+                        ctx.moveTo(b2[0], b2[1]);
+                        ctx.lineTo(a[0], a[1]);
+                    });
                     ctx.stroke();
-                });
+                }
                 ctx.globalAlpha = 1;
             });
         }
@@ -2604,26 +2861,10 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.stroke();
         };
         strokeRing(R - 4, 0.3);
-        strokeRing(R - 30, 0.12);
-        strokeRing(168, 0.12);
 
-        // 写しの紋様：同じバラ窓を、棘の唐草で（半分だけずらして）
-        drawOnDisk(ROSE_ABYSS, plateZ, 0.6 * Math.min(br, 1.3), Math.PI / 12);
-
-        // 写しの幾何学模様（逆向きに重なる正方形）
-        for (let i = 0; i < 12; i++) {
-            const size = i % 3 === 0 ? 560 : 500;
-            const h = size / 2;
-            const t = -rad(7.5 * i);
-            const cs = Math.cos(t);
-            const sn = Math.sin(t);
-            pathPoly([[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) =>
-                P(x * cs - y * sn, x * sn + y * cs, plateZ)
-            ));
-            ctx.strokeStyle = rgba(200, 90, 90, i % 3 === 0 ? 0.2 : 0.09, br);
-            ctx.lineWidth = lw(i % 3 === 0 ? 1.3 : 1, f);
-            ctx.stroke();
-        }
+        // 魔法陣：文字の円環と、ルシファーの印章。ひびの鼓動に合わせて、鈍く灯る
+        const seen = cam.ct < 0.15;
+        if (seen || !slim()) drawOnDisk(SEAL_CURSED, plateZ, (0.62 + 0.3 * throb) * Math.min(br, 1.15));
 
         // 写しの四つの流れ：色を失い、血のような暗い赤で流れている
         rivers.forEach((rv) => {
@@ -2640,6 +2881,9 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.lineTo(s1[0], s1[1]);
             ctx.stroke();
         });
+
+        // 真ん中の、閉ざされた穴（奈落の側）
+        if (seen) drawLid(LID_BELOW, plateZ - 1, Math.min(br, 1), -1);
 
     }
 
@@ -2719,27 +2963,9 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         strokeRing(R - 4, 0.38, 1.4);
-        strokeRing(R - 30, 0.14, 1.4);
-        strokeRing(168, 0.14, 1.4);
 
-        // 紋様：十二の花弁のバラ窓と、唐草の帯（下地として淡く）
-        drawOnDisk(ROSE_EDEN, z0, 0.5 * Math.min(br, 1.3));
-
-        // 紋様：重なり合う正方形の幾何学模様（細部まで作り込まれた、龍の世界の骨組み）
-        for (let i = 0; i < 12; i++) {
-            const size = i % 3 === 0 ? 560 : 500;
-            const h = size / 2;
-            const t = rad(7.5 * i);
-            const cs = Math.cos(t);
-            const sn = Math.sin(t);
-            const corners = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) =>
-                P(x * cs - y * sn, x * sn + y * cs, z0)
-            );
-            pathPoly(corners);
-            ctx.strokeStyle = rgba(255, 255, 255, i % 3 === 0 ? 0.16 : 0.07, br);
-            ctx.lineWidth = lw(i % 3 === 0 ? 1.2 : 1, f);
-            ctx.stroke();
-        }
+        // 紋様：神の印
+        drawOnDisk(SEAL_HOLY, z0, 0.8 * Math.min(br, 1.3));
         }
 
         // 触れる範囲：外側の輪（内側は上の世界・下の奈落に譲る）
@@ -2843,6 +3069,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         });
 
+        // 真ん中の、閉ざされた穴
+        if (!fromBelow) drawLid(LID_ABOVE, z0 + 1, Math.min(br, 1), 1);
+
     }
 
     /* ---------- 大地より上の、奥行きで並べて描くもの ---------- */
@@ -2895,6 +3124,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctx.save();
                 ctx.translate(q[0], q[1]);
                 ctx.rotate(turn);
+                // 中には、宇宙ではなく、水に溶けた光のような魂の流れと、灯りの粒
+                if (ART.souls) {
+                    const s1 = big * 1.5;
+                    ctx.globalCompositeOperation = "lighter";
+                    ctx.globalAlpha = clamp((0.5 + 0.2 * fl) * br, 0, 1);
+                    const sv = s1 * dpr > 120 ? 0 : 1;
+                    ctx.drawImage(ART.souls[w.img][sv], -s1 / 2, -s1 / 2, s1, s1);
+                    ctx.rotate(-turn * 2.1);
+                    ctx.globalAlpha = clamp((0.15 + 0.3 * fl) * br, 0, 1);
+                    ctx.drawImage(ART.souls[(w.img + 1) % 3][sv], -s1 * 0.42, -s1 * 0.4, s1 * 0.84, s1 * 0.8);
+                    ctx.restore();
+                    ctx.globalAlpha = 1;
+                    return;
+                }
                 ctx.globalAlpha = clamp(0.8 * br, 0, 1);
                 ctx.drawImage(WISPS[w.img], -big / 2, -big / 2, big, big);
                 ctx.rotate(-turn * 1.8);
@@ -2934,10 +3177,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctx.closePath();
                 ctx.fillStyle = rgba(r, g, b, 0.85);
                 ctx.fill();
+                if (s > 5 && ART.cells) {
+                    ctx.save(); ctx.clip(); ctx.globalAlpha = clamp((0.6 + 0.4 * tw) * outerBr, 0, 1);
+                    ctx.drawImage(ART.cells[(i * 5) % 12][2], q[0] - s, q[1] - s, s * 2, s * 2); ctx.restore();
+                }
                 // 十字の光（強く瞬いたときだけ）
-                if (tw > 0.7) {
-                    const len = s * (2 + tw * 2.5);
-                    ctx.globalAlpha = clamp((tw - 0.7) * 2 * outerBr, 0, 1);
+                if (tw > 0.88 && s > 2.4) {
+                    const len = s * (1.5 + tw * 2);
+                    ctx.globalAlpha = clamp((tw - 0.88) * 4 * outerBr, 0, 1);
                     ctx.fillStyle = rgba(r, g, b, 0.7);
                     ctx.fillRect(q[0] - len, q[1] - 0.5, len * 2, 1);
                     ctx.fillRect(q[0] - 0.5, q[1] - len, 1, len * 2);
@@ -3049,7 +3296,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const fl = liftOf("fronz");
             const fs = spreadOf("fronz");
             const ease = (mid) => (mid < 0.2 ? mid / 0.2 : mid > 0.75 ? Math.max(0, (1 - mid) / 0.25) : 1);
-            fronzRivers.forEach((fr) => {
+            // 銀河の絵が届いたら、四つの大河は四本の腕として見えるので、細い筋は描かない
+            if (!ART["galaxy-fronz"]) fronzRivers.forEach((fr) => {
                 const pts = fr.pts.map((p) => [p[0], p[1] + fs, p[2] + fl]);
                 const [r, g, b] = fr.rgb;
                 pushPolyline(pts, false, 3, (f, mid) => {
@@ -3447,7 +3695,7 @@ document.addEventListener("DOMContentLoaded", () => {
             dx: opts.dx || 0, dy: opts.dy || 0,
             color: opts.color || null,
             side: opts.side || "c",
-            alpha: 1,
+            alpha: 1, seen: opts.seen || "",
             prio: world ? LABEL_PRIORITY[world] ?? 5 : styleKey === "river" ? 6 : 7,
             shift: 0,       // 重なりを避けるための上下のずれ（なめらかに追う）
             crowd: 1,       // 重なって逃げ場が無いときの薄さ
@@ -3475,6 +3723,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     addLabel(null, "龍の世界の外", "outside", [-560, 420, L.aliasZ + 40]);
 
+    // 上の世界と、下の世界の呼び名
+    addLabel(null, "美しき場所　プルケェス", "outside", [0, 0, 232], { dx: narrow ? 92 : 300, seen: "above" });
+    addLabel(null, "穢らわしき場所　フェドゥス", "outside", [0, 0, mz(70)], { dx: narrow ? -84 : -330, seen: "below" });
+
     // 名前は結晶の横に添える（真上に置くと、上のフロンズの結晶に隠れてしまう）
     addLabel("misseo", "ミスセオワールド", "base", [0, 0, L.misseoZ + 30], { side: "r", dx: 170 });
     addLabel("fronz", "フロンズワールド", "base", [0, 0, L.fronzZ + 30], { side: "l", dx: -170 });
@@ -3488,6 +3740,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 刹那の奈落の名前は、真下から見上げたときにだけ浮かぶ
     addLabel("abyss", "刹那の奈落", "abyss", [0, 0, mz(L.edenZ)], { dy: 52 });
+
 
     const FONT_FAMILY = '"Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", serif';
 
@@ -3630,7 +3883,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!lb.img) return;
 
-            const viewAlpha = lb.world === "abyss" ? belowK : lb.styleKey === "outside" ? 1 : 1 - belowK * 0.94;
+            const viewAlpha = lb.world === "abyss" || lb.seen === "below" ? belowK : lb.seen === "above" ? 1 - belowK : lb.styleKey === "outside" ? 1 : 1 - belowK * 0.94;
             if (viewAlpha < 0.02) return;
 
             const lift = liftOf(lb.world);
@@ -3724,16 +3977,53 @@ document.addEventListener("DOMContentLoaded", () => {
             return [cx + x1 * Rs, cy + y2 * Rs, z2];
         };
 
-        // 星雲
-        ctx.globalCompositeOperation = "screen";
-        skyNebulae.forEach((nb) => {
-            const q = project(nb.d);
-            if (q[2] > 0.3) return;
-            const fade = q[2] < 0 ? 1 : 1 - q[2] / 0.3;
-            const size = Rs * nb.size;
-            ctx.globalAlpha = fade * dim;
-            ctx.drawImage(nb.img, q[0] - size / 2, q[1] - size / 2, size, size);
-        });
+        // 星雲と、銀河の連なる網（暗く、果てなく）。
+        // どれもぼけた光なので、小さな画布にまとめて描いてから、一度で大きく敷く
+        {
+            const f = Math.min(0.25, 400 / Math.max(W, H)), w = Math.ceil(W * f), h = Math.ceil(H * f), g = skyLayer.getContext("2d");
+            const mark = [...project([1, 0, 0]), ...project([0, 0, 1]), w * 9, h * 9, dim * 60, ART.deep ? 99 : 0];
+            if (!skyLayer.mark || mark.some((v, i) => Math.abs(v - skyLayer.mark[i]) > (slim() ? 1.6 : 0.8))) {
+            skyLayer.mark = mark;
+            if (skyLayer.width !== w || skyLayer.height !== h) { skyLayer.width = w; skyLayer.height = h; }
+            g.setTransform(1, 0, 0, 1, 0, 0);
+            g.clearRect(0, 0, w, h);
+            g.scale(w / W, h / H);
+            g.globalCompositeOperation = "lighter";
+            skyNebulae.forEach((nb) => {
+                const q = project(nb.d);
+                if (q[2] > 0.3) return;
+                const size = Rs * nb.size;
+                g.globalAlpha = (q[2] < 0 ? 1 : 1 - q[2] / 0.3) * dim;
+                g.drawImage(nb.img, q[0] - size / 2, q[1] - size / 2, size, size);
+            });
+            if (ART.deep) skyDeep.forEach((s) => {
+                const q = project(s.d);
+                if (q[2] > 0.35) return;
+                const size = Rs * s.size, sq = 0.45 + 0.55 * Math.min(1, Math.abs(q[2]) * 1.3);
+                if (q[0] + size / 2 < 0 || q[0] - size / 2 > W || q[1] + size / 2 < 0 || q[1] - size / 2 > H) return;
+                g.save();
+                g.translate(q[0], q[1]);
+                // 空の縁へいくほど、奥へ回り込んで細く見える
+                g.rotate(Math.atan2(q[1] - cy, q[0] - cx)); g.scale(sq, 1); g.rotate(s.turn);
+                g.globalAlpha = clamp((q[2] < 0 ? 1 : 1 - q[2] / 0.35) * dim * s.a, 0, 1);
+                g.drawImage(ART.deep[s.img], -size / 2, -size / 2, size, size);
+                g.restore();
+            });
+            }
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = "source-over";
+            ctx.drawImage(skyLayer, 0, 0, W, H);
+        }
+        // ごく遠い銀河：それぞれが、名も知らない世界の集まり
+        if (ART.galaxies) {
+            ctx.globalCompositeOperation = "lighter";
+            for (let i = 0; i < skyGalaxies.length; i += lite ? 2 : 1) {
+                const s = skyGalaxies[i], q = project(s.d);
+                if (q[2] > 0.2 || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+                ctx.globalAlpha = s.a * dim * (q[2] < 0 ? 1 : 1 - q[2] / 0.2);
+                ctx.drawImage(ART.galaxies[s.img], q[0] - s.size / 2, q[1] - s.size / 2, s.size, s.size);
+            }
+        }
         ctx.globalCompositeOperation = "source-over";
 
         // 星
@@ -3772,11 +4062,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         hits.length = 0;
         prims.length = 0;
+        bakes = 0;
 
-        // 奈落を見ているとき（真下から・奈落を選んだとき）は、背景がうっすら灰白くなる
+        // 奈落を見ているとき（真下から・奈落を選んだとき）は、背景がうっすら濁る（黒い根を浮かび上がらせる）
         const ashK = Math.max(clamp(-cam.ct * 1.6, 0, 1), ash.k);
         if (ashK > 0.005) {
-            ctx.fillStyle = `rgba(214,206,200,${(0.16 * ashK).toFixed(3)})`;
+            ctx.fillStyle = `rgba(140,52,42,${(0.13 * ashK).toFixed(3)})`;
             ctx.fillRect(0, 0, W, H);
         }
 
@@ -3850,7 +4141,9 @@ document.addEventListener("DOMContentLoaded", () => {
         perf.cost.push(cost);
         if (gap < 1000) perf.gaps.push(gap);
 
-        if (perf.cost.length < 45) return;
+        // とても重い端末では45枚を待たず、2秒半で決める
+        perf.from = perf.from || performance.now();
+        if (perf.cost.length < 45 && (perf.cost.length < 8 || performance.now() - perf.from < 2500)) return;
 
         perf.decided = true;
 
@@ -4158,12 +4451,16 @@ document.addEventListener("DOMContentLoaded", () => {
      */
     // 選んだ世界へ寄る。選ぶ前の眺めは覚えておいて、閉じたら戻す
     const FOCUS = { eden: [L.edenZ, 1.6], fronz: [L.fronzZ, 1.75], misseo: [L.misseoZ, 1.75], other: [60, 1.18], soul: [-60, 1.18], alias: [L.aliasZ, 1.1], abyss: [mz(L.fronzZ) + 10, 1.45] };
+    const ABYSS_TILT = 101;
     let before = null;
 
     function focusOn(key) {
         const f = FOCUS[key];
         if (!f || flatMode) { makeRoomForPanel(true); return; }
         if (!before) before = { zoom: view.zoomTarget, panX: view.panXTarget, panY: view.panYTarget };
+        // 奈落だけは、大地の下へもぐって、垂れた根を少し見上げる。ほかを選ぶか閉じたら、元の傾きへ戻す
+        if (view.tiltTarget === ABYSS_TILT && before.tilt !== undefined) view.tiltTarget = before.tilt;
+        if (key === "abyss" && view.tiltTarget < 92) { before.tilt = view.tiltTarget; view.tiltTarget = ABYSS_TILT; }
         view.offXTarget = view.offYTarget = 0;
         // 寄り終わった先での見え方を先に計算して、パネルの無い側の真ん中へ来るようにする
         const keep = { ...view }, zoom = 1 + (f[1] - 1) * (narrow ? 0.45 : 1);
@@ -4209,6 +4506,7 @@ document.addEventListener("DOMContentLoaded", () => {
             view.zoomTarget = before.zoom;
             view.panXTarget = before.panX;
             view.panYTarget = before.panY;
+            if (view.tiltTarget === ABYSS_TILT && before.tilt !== undefined) view.tiltTarget = before.tilt;
             before = null;
         }
 
@@ -4232,6 +4530,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // 一度訪れた世界には、小さく「訪れた世界」と添える
         panelEyebrow.textContent = visited(key) ? `${data.title}　·　訪れた世界` : data.title;
         panelName.textContent = data.name;
+        if (data.yomi) {
+            const ruby = document.createElement("ruby"), rt = document.createElement("rt");
+            rt.textContent = data.yomi; ruby.append(data.name, rt); panelName.replaceChildren(ruby);
+        }
         panelDesc.textContent = data.description;
         panelLink.href = data.url;
 

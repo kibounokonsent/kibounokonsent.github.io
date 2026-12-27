@@ -193,8 +193,9 @@
     const tmp = document.createElement("canvas"), tg = tmp.getContext("2d");
 
     function gem(g, t) {
-        const o = ST.open(g.i), off = scroll * (1 - o), q0 = g.h * 0.86; g.x = g.bx; g.y = g.by - off + Math.sin(t * 0.7 + g.i * 2) * 5;
-        if (!o && (g.y < -g.h * 2 || rise > 0.6)) { ST.place(g.i, -999, -999); return; }
+        // 川の上に浮いているので、視点が昇ると川といっしょに下へ離れていく
+        const o = ST.open(g.i), river = (TH - PH) * rise * sc, q0 = g.h * 0.86; g.x = g.bx - mx * 10 * (1 - o); g.y = g.by + river * (1 - o) + Math.sin(t * 0.7 + g.i * 2) * 5;
+        if (!o && g.y > H + g.h * 2) { ST.place(g.i, -999, -999); return; }
         const sl = still() ? 0 : t, hv = hot === g.i && !o ? 1.08 : 1, br = 1 + 0.025 * Math.sin(sl * 0.9 + g.i), x = lerp(g.x, R.x, o), y = lerp(g.y, R.y, o);
         // 閉じているときは丸、開くと画面いっぱいの靄の窓
         const h = lerp(q0 * hv * br, R.h * (R.tall ? 0.82 : 0.8), o), w = lerp(q0 * hv * br, R.w * (R.tall ? 0.86 : 0.74), o);
