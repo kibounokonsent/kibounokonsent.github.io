@@ -180,6 +180,7 @@ const sound=(()=>{
     roar(){const t=ctx.currentTime;[[92,54],[61,40],[138,71]].forEach(([a,b],i)=>voice(fxBus,t+i*.05,1.9,a,b,[480,300],[1250,700],.75,31+i*7));burst(fxBus,t,1.7,"bandpass",700,.6,.55,.12);thump(fxBus,t,80,30,.9,.9)},
     satan(){const t=ctx.currentTime;thump(fxBus,t,62,38,1,1.8);ring([[98,1,4.5],[233,.5,3.6],[412,.32,2.6],[655,.2,1.8]],.26);burst(fxBus,t,2.2,"lowpass",140,.8,.4,.6)},
     slap(){const t=ctx.currentTime;thump(fxBus,t,88,42,.55,.3);burst(fxBus,t,.12,"lowpass",900,.8,.3,.004);const f=burst(fxBus,t+.14,.7,"bandpass",1500,3.5,.09,.2);f.frequency.linearRampToValueAtTime(620,t+.8)},
+    ember(){const t=ctx.currentTime;burst(fxBus,t,1.5,"bandpass",420,.7,.16,.5);burst(fxBus,t+.5,1.2,"highpass",2600,.6,.035,.3);thump(fxBus,t+.05,52,30,.34,1.1)},
     bang(){const t=ctx.currentTime;[0,.42,.95].forEach((d,i)=>{const v=[.7,.5,.9][i];thump(fxBus,t+d,74,34,v,.5);burst(fxBus,t+d,.09,"lowpass",700,.8,v*.4,.002);ring([[131,1,1.3],[307,.6,.9],[523,.35,.6],[911,.18,.3]],v*.11,d)});voice(fxBus,t+1.5,1.6,88,60,[360,260],[820,620],.22,19)},
     coin(){[0,.08,.15].forEach((d,i)=>ring([[3100+i*420,1,.3],[5200+i*300,.5,.2]],.07,d))},
     hone(){const t=ctx.currentTime;const f=burst(fxBus,t,.26,"bandpass",4200,2.4,.3,.05);f.frequency.linearRampToValueAtTime(5600,t+.24);ring([[4700,.4,.3]],.03,.05)},
