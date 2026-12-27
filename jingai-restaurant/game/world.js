@@ -56,7 +56,7 @@ const World = (() => {
       gl_Position = projectionMatrix * viewMatrix * p; vS = gl_Position; }`;
   const fs = `
     precision highp float;
-    uniform sampler2D uMap, uLM, uEnv, uMirror; uniform vec3 uCol, uTint, uB0, uB1, uC; uniform float uTile, uRough, uExp, uT, uFlick, uLv, uGl, uFlash;
+    uniform sampler2D uMap, uLM, uEnv, uMirror; uniform vec3 uCol, uTint, uB0, uB1, uC; uniform float uTile, uRough, uExp, uT, uFlick, uLv, uGl, uFlash, uFd;
     uniform vec2 uRes; uniform vec2 uW; uniform vec3 uPP[${PN}], uPC[${PN}];
     #ifdef CUT
     uniform vec2 uCut; varying vec3 vL;
@@ -70,6 +70,7 @@ const World = (() => {
       vec3 a=(uB0-vP)/d, b=(uB1-vP)/d, m=max(a,b); float k=min(min(m.x,m.y),m.z); vec3 q=normalize(vP+d*max(k,0.)-uC);
       vec2 u=vec2(.5+atan(q.x,-q.z)/6.28318, .5+asin(clamp(q.y,-1.,1.))/3.14159); vec3 c=textureLod(uEnv,u,lod).rgb; return c*c*16.; }
     void main(){
+      if(uFd>0.&&h1(floor(gl_FragCoord.xy))<uFd) discard;   // だんだん消える
       vec3 N=normalize(vN), Vd=normalize(cameraPosition-vP); if(!gl_FrontFacing) N=-N;
       #ifdef CUT
       if(vL.x<uCut.x||vL.x>uCut.y) discard;
@@ -139,7 +140,7 @@ const World = (() => {
     if (o.lm && name === "check") d.FLOOR = ".9"; if (o.lm && name === "bfl") d.FLOOR = ".8"; if (o.lm && name === "kfl") d.FLOOR = ".45";
     const mt = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, defines: d, side: o.cut || !/^(paper|check|ktile|btile|kfl|bfl|ceil|plaster)$/.test(name) ? T.DoubleSide : T.FrontSide, uniforms: {
       uMap: { value: tile ? tex["t_" + name] : null }, uTile: { value: m.tile || 1 }, uCol: { value: tile ? new T.Color(1, 1, 1) : new T.Color(...m.c) }, uTint: { value: new T.Color(1, 1, 1) }, uRough: { value: name === "mirror" ? .16 : Math.max(.05, m.r) }, uGl: { value: Math.min(m.e, 6) * (name === "shade" ? .8 : 1) },
-      uExp: { value: EXPO[r] }, uLM: { value: o.lm ? R.lm : null }, uEnv: { value: R.env }, uB0: { value: R.b0 }, uB1: { value: R.b1 }, uC: { value: R.c }, uPP: { value: R.pp }, uPC: { value: R.pc }, uCut: { value: new T.Vector2(-9, 9) }, uW: { value: r.startsWith("dining") ? new T.Vector2(1.0, 2.6) : new T.Vector2(.7, 1.9) }, ...shared } });
+      uExp: { value: EXPO[r] }, uLM: { value: o.lm ? R.lm : null }, uEnv: { value: R.env }, uB0: { value: R.b0 }, uB1: { value: R.b1 }, uC: { value: R.c }, uPP: { value: R.pp }, uPC: { value: R.pc }, uCut: { value: new T.Vector2(-9, 9) }, uFd: { value: 0 }, uW: { value: r.startsWith("dining") ? new T.Vector2(1.0, 2.6) : new T.Vector2(.7, 1.9) }, ...shared } });
     mt.toneMapped = true; return mt;
   }
   const glass = new T.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: .14, depthWrite: false });
@@ -379,6 +380,8 @@ const World = (() => {
   const clampN = (x, k) => Math.max(-k, Math.min(k, x));
   /* 額の絵：顔のわからない肖像（仮） */
   const paints = [];
+  /* canvas に描いた板（品書き、敷物）。明かりに合わせて暗くなる */
+  function board(r, x, y, z, w, h, face, f, px = 256) { const t = canvasTex(px, Math.round(px * h / w), f), m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: t, toneMapped: false })); m.position.copy(W(r, x, y, z)); if (face === "z") m.rotation.x = -Math.PI / 2; else m.rotation.y = { y: 0, r: Math.PI, x: -Math.PI / 2, "-x": Math.PI / 2 }[face]; scene.add(m); paints.push(m); if (face === "z") noMirror.push(m); return m }
   function painting(r, x, y, z, w, h, face, seed) {
     let sd = seed * 7717 + 13; const Q = () => (sd = sd * 16807 % 2147483647) / 2147483647, t = canvasTex(256, 352, (g, W2, H2) => {
       const bg = g.createRadialGradient(128, 130, 10, 128, 170, 260); bg.addColorStop(0, ["#4a2616", "#3a2a18", "#3c1a18"][seed % 3]); bg.addColorStop(1, "#080403"); g.fillStyle = bg; g.fillRect(0, 0, W2, H2);
@@ -433,8 +436,8 @@ const World = (() => {
   function turnTo(y, p = 0) { if (calm && Math.hypot(y - rig.yaw, p - rig.pit) > .03) { snap(); rig.yaw = y; rig.pit = p } rig.dyaw = y; rig.dpit = p }
   function moveTo(st, o = {}) {
     const a = roomOf(rig.st), b = roomOf(st), P = [rig.p.clone()]; let i = ORDER.indexOf(a), j = ORDER.indexOf(b); const pass = [];
-    if (o.cut) { rig.st = st; rig.p.copy(W(...ST[st][0])); rig.t.copy(W(...ST[st][1])); rig.fov = ST[st][2]; rig.path = null; rig.yaw = rig.pit = rig.dyaw = rig.dpit = 0; cur = b; vis([b]); return Promise.resolve() }
-    World.moved = clock;
+    if (o.cut) { rig.st = st; rig.p.copy(W(...ST[st][0])); rig.t.copy(W(...ST[st][1])); rig.fov = ST[st][2]; rig.path = rig.gl = null; rig.yaw = rig.pit = rig.dyaw = rig.dpit = 0; cur = b; vis([b]); return Promise.resolve() }
+    World.moved = clock; rig.gl = null;
     if (calm) {
       const to = W(...ST[st][0]); if (rig.path) rig.path.done(); if (rig.st === st && to.distanceTo(rig.p) < .02) { rig.path = null; return Promise.resolve() }
       snap(); const hops = i !== j ? 1 : 0; rig.st = st; cur = b; rig.p.copy(to); rig.t.copy(W(...ST[st][1])); rig.fov = ST[st][2]; rig.yaw = rig.pit = rig.dyaw = rig.dpit = 0; vis([b]); World.onCut?.(); if (hops) { World.onStep?.(); setTimeout(() => World.onStep?.(), 170) }
@@ -444,6 +447,11 @@ const World = (() => {
     P.push(W(...ST[st][0])); const from = rig.t.clone(), hops = pass.length; let len = 0; for (let k = 1; k < P.length; k++) len += P[k].distanceTo(P[k - 1]);
     const curve = P.length > 2 ? new T.CatmullRomCurve3(P, false, "centripetal") : new T.LineCurve3(P[0], P[P.length - 1]); if (rig.path) rig.path.done();
     return new Promise(done => { rig.path = { curve, from, to: W(...ST[st][1]), f0: rig.fov, f1: ST[st][2], k: 0, d: hops ? Math.min(4.2, 1.5 + len * .27) : Math.max(1.1, o.d ?? 0), hops, done, step: 0 }; rig.st = st; cur = b; vis([a, b, ...pass]) });
+  }
+  /* 立ったまま、p のほうへゆっくり向く（p がなければ、もとの向きへ）。会話で、話している相手を見るときに使う */
+  function glance(p, k = 1) {
+    let y = 0, t = 0; if (p) { const a = V(0, 0, 0).copy(rig.t).sub(rig.p), b = V(0, 0, 0).copy(p).sub(rig.p), el = v => Math.atan2(v.y, Math.hypot(v.x, v.z)); y = Math.atan2(b.x, -b.z) - Math.atan2(a.x, -a.z); while (y > Math.PI) y -= 2 * Math.PI; while (y < -Math.PI) y += 2 * Math.PI; y *= k; t = -(el(b) - el(a)) * k }
+    const d = Math.hypot(y - rig.yaw, t - rig.pit); if (d < .01) return; rig.gl = { y0: rig.yaw, p0: rig.pit, y1: y, p1: t, k: 0, d: 1.1 + d * 1.1 };
   }
   /* その場で p の方を向く角度 */
   function yawTo(p, lim = 1.1, now) { const a = Math.atan2(rig.t.x - rig.p.x, -(rig.t.z - rig.p.z)), b = Math.atan2(p.x - rig.p.x, -(p.z - rig.p.z)); let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; d = T.MathUtils.clamp(d, -lim, lim); if (now) rig.yaw = rig.dyaw = d; else turnTo(d) }
@@ -464,6 +472,7 @@ const World = (() => {
       rig.fov = q.f0 + (q.f1 - q.f0) * e; rig.dyaw *= .9; rig.dpit *= .9;
       if (q.k >= 1) { rig.t.copy(q.to); rig.path = null; vis([cur]); q.done() }
     }
+    if (rig.gl) { const g = rig.gl; g.k = Math.min(1, g.k + dt / g.d); const e = g.k * g.k * g.k * (g.k * (6 * g.k - 15) + 10); rig.yaw = rig.dyaw = g.y0 + (g.y1 - g.y0) * e; rig.pit = rig.dpit = g.p0 + (g.p1 - g.p0) * e; if (g.k >= 1) rig.gl = null }
     rig.yaw += (rig.dyaw + (calm ? 0 : rig.my * .055) - rig.yaw) * Math.min(1, dt * 7); rig.pit += (rig.dpit + (calm ? 0 : rig.mp * .035) - rig.pit) * Math.min(1, dt * 7); rig.shake *= Math.exp(-dt * 9);
 cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * rig.shake * .02;
     look.copy(rig.t).sub(cam.position); look.applyAxisAngle(V(0, 1, 0), -rig.yaw); side.set(-look.z, 0, look.x).normalize(); look.applyAxisAngle(side, -rig.pit); cam.lookAt(look.add(cam.position));
@@ -506,7 +515,9 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
     size(); addEventListener("resize", size); moveTo("title", { cut: true }); requestAnimationFrame(loop);
   }
   let q = mobile ? 1.25 : 1.6;
-  function size() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, fx.k ? Math.min(q, 1.1) : q)); renderer.setSize(w, h, false); cam.aspect = w / h; shift = 0; cam.clearViewOffset(); cam.updateProjectionMatrix(); renderer.getDrawingBufferSize(shared.uRes.value); const s = mobile ? .3 : .5; mir.setSize(Math.round(shared.uRes.value.x * s), Math.round(shared.uRes.value.y * s)) }
+  /* canvas の大きさを変えると、中身が消えて真っ黒になる。変わるときだけ変え、すぐに描きなおす */
+  let szKey = "";
+  function size() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, fx.k ? Math.min(q, 1.1) : q), key = [w, h, pr].join(); if (key === szKey || !w || !h) return; const first = !szKey; szKey = key; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; shift = 0; cam.clearViewOffset(); cam.updateProjectionMatrix(); renderer.getDrawingBufferSize(shared.uRes.value); const s = mobile ? .3 : .5; if (!noMir) mir.setSize(Math.round(shared.uRes.value.x * s), Math.round(shared.uRes.value.y * s)); mirN = 99; if (!first && !World.dry) { stepCam(0); render() } }
   let shift = 0, mirN = 99, mirR = "";
   let last = 0, slow = 0, noMir = false, held = false;
   function frame(dt) {
@@ -577,6 +588,6 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
     const u = fx.mm.uniforms; u.g.value = fx.a.texture; u.mode.value = FXN[fx.k] || 0; u.mk.value = fx.m?.texture || null; u.hi.value = hi ? 1 : 0; u.pu.value = .5 + .5 * Math.sin(clock * 4); u.calmR.value = /dining|reception/.test(cur) && !/^plate/.test(rig.st) ? 1 : .35; u.sc.value = h / innerHeight; run(fx.mm, fx.src, null, 1 / w, 1 / h);
   }
   const gl = () => renderer.getContext(); function flip(on) { const G = gl(); /* 上下を裏返すと面の表裏も入れ替わる */ scene.traverseVisible(o => { if (o.isMesh && o.material.uniforms?.uExp && o.material.side !== T.DoubleSide) { o.material.side = on ? T.BackSide : T.FrontSide } }) }
-  function loop(t) { requestAnimationFrame(loop); if (held) return; const fps = World.fps || 0; if (fps && t - last < 1000 / fps - 4) return; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (document.hidden) return; frame(dt); if (dt > (fps ? 1.4 / fps : .034)) slow++; else slow = Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (q > 1) { q = Math.max(.8, q * .8); size() } else noMir = true, mir.setSize(4, 4) } }
-  return { morph: (s, k) => { s.u.uA.value = figTex[k] }, lite: (m, r) => { m.userData.lite = [1, r, ""]; m.layers.enable(4) }, blood, deco, tentacle, tents, sigil, crestURL, painting, addEye, eyes, setFx(k) { fx.k = FXN[k] ? k : ""; if (renderer) size() }, setCalm(v) { calm = v }, get calm() { return calm }, init, W, V, T, rooms, use, setRoom, shade, wallShadow, wallIcon, moveTo, yawTo, turnTo, loadBig, setBig, get big() { return big }, back: 8, moved: -9, rig, hit, unhit, pick, planeAt, toScreen, puff, bit, addFlame, flames, spr, TB, BURN, ST, scene: () => scene, cam: () => cam, get room() { return cur }, get time() { return clock }, onTick(f) { tick = f }, setLevel(v) { levelTo = v }, get level() { return level }, flash(v = 1) { shared.uFlash.value = v }, tex: () => ({ tGlow, tSoft, tFlame, tSmoke }), frame, hold(v) { held = v }, spin: 1, mobile, info: () => renderer.info, get stats() { return { q, noMir, calls: renderer.info.render.calls, tri: renderer.info.render.triangles } } };
+  function loop(t) { requestAnimationFrame(loop); if (held) return; const fps = World.fps || 0; if (fps && t - last < 1000 / fps - 4) return; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (document.hidden) return; frame(dt); if (dt > (fps ? 1.4 / fps : .034)) slow++; else slow = Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (q > 1) { q = Math.max(.8, q * .8); size(); if (fx.k && q > 1.1) slow = 40 } else noMir = true, mir.setSize(4, 4) } }
+  return { fade: (G, k) => G.traverse(o => { const m = o.material; if (!m) return; if (m.uniforms?.uFd) m.uniforms.uFd.value = k; else if (m.uniforms?.k) m.uniforms.k.value = 1 - k; else if (m.transparent) { o.userData.op ??= m.opacity; m.opacity = o.userData.op * (1 - k) } }), board, morph: (s, k) => { s.u.uA.value = figTex[k] }, lite: (m, r) => { m.userData.lite = [1, r, ""]; m.layers.enable(4) }, blood, deco, tentacle, tents, sigil, crestURL, painting, addEye, eyes, setFx(k) { fx.k = FXN[k] ? k : ""; if (renderer) size() }, setCalm(v) { calm = v }, get calm() { return calm }, init, W, V, T, rooms, use, setRoom, shade, wallShadow, wallIcon, moveTo, glance, yawTo, turnTo, loadBig, setBig, get big() { return big }, back: 8, moved: -9, rig, hit, unhit, pick, planeAt, toScreen, puff, bit, addFlame, flames, spr, TB, BURN, ST, scene: () => scene, cam: () => cam, get room() { return cur }, get time() { return clock }, onTick(f) { tick = f }, setLevel(v) { levelTo = v }, get level() { return level }, flash(v = 1) { shared.uFlash.value = v }, tex: () => ({ tGlow, tSoft, tFlame, tSmoke }), frame, hold(v) { held = v }, spin: 1, mobile, info: () => renderer.info, get stats() { return { q, noMir, calls: renderer.info.render.calls, tri: renderer.info.render.triangles } } };
 })();
