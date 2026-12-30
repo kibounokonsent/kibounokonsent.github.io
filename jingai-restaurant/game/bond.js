@@ -126,9 +126,14 @@ const bondClose = go => { const q = S.bond; if (!q) return go(); bondTale(q.k, q
 const bondRes = q => q?.done ? `<div class="newjob gold"><b>${BOND[q.k].name}の話「${epOf(q.k, q.n).title}」</b>${epOf(q.k, q.n).note[bondOf(q.k).pick[q.n]] || ""}${epOf(q.k, q.n).gift ? `<br>${epOf(q.k, q.n).gift}` : ""}</div>` : "";
 
 /* ---------- 常連帳 ---------- */
+/* つぎの話まで、あとなにが要るか */
+function bondWay(k) {
+  const e = epOf(k, bondOf(k).ep), r = e.need - regOf(k).p, R = REG[k].name; if (r > 0) return `つぎの話は、${R}が満足して帰る夜が、あと${Math.ceil(r / 2)}〜${r}回ほどあってから`;
+  return `つぎの話ができる。合う皿が品書きにのる夜に、${R}が来る。一皿目に満足してもらうと「おかわり」を頼まれるので、伝票を押して手がかりを見て、合う皿を出す`;
+}
 function bondNote(k) {
   if (!BOND[k] || !regOf(k).n) return ""; const b = bondOf(k), g = S?.guests.find(g => g.reg === k && g.enc && g.st === "hold"), N = BOND[k].eps.length;
-  return `<div class="bond">${BOND[k].eps.map((e, i) => i < b.ep ? `<p><button data-bond="${k}:${i}" ${S ? "disabled" : ""}>${e.title}</button>${e.note[b.pick[i]] || ""}</p>` : "").join("")}${g ? `<p class="told">「${epOf(k, g.bond).ask}」</p><p>${epHint(epOf(k, g.bond))}</p>` : b.ep < N ? `<p class="dim">閉店後の話　${b.ep}／${N}</p>` : ""}</div>`;
+  return `<div class="bond">${BOND[k].eps.map((e, i) => i < b.ep ? `<p><button data-bond="${k}:${i}" ${S ? "disabled" : ""}>${e.title}</button>${e.note[b.pick[i]] || ""}</p>` : "").join("")}${g ? `<p class="told">「${epOf(k, g.bond).ask}」</p><p>${epHint(epOf(k, g.bond))}</p>` : b.ep < N ? `<p class="dim">閉店後の話　${b.ep}／${N}<br>${bondWay(k)}</p>` : ""}</div>`;
 }
 function bondWire(back) { over.querySelectorAll("[data-bond]").forEach(b => b.onclick = () => { const [k, n] = b.dataset.bond.split(":"); sound.play("pick"); bondTale(k, +n, () => { title(); regBook(back) }, 1) }) }
 
