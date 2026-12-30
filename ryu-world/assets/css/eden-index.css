@@ -1,0 +1,248 @@
+/* =========================================================
+   楽園の目次と、楽園の者たち（eden-people-view.js）
+   開くと目次（層、場所、龍の書の章、者たちを一枚で）。名を選ぶと説明へ移る（.is-reading）
+   文字を枠に入れず、景色ごと闇へ沈めて読ませる
+   ========================================================= */
+
+#people-open {
+    position: fixed;
+    top: calc(clamp(1rem, 3vh, 1.8rem) + 2.1rem);
+    left: clamp(1rem, 3vw, 2rem);
+    z-index: 5;
+    min-height: 34px;
+    padding: 0.35rem 0.7rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    cursor: pointer;
+    mix-blend-mode: difference;
+}
+
+#people-open::before { content: "◇ "; }
+#people-open:hover::before,
+#people-open:focus-visible::before { content: "◆ "; }
+
+#people {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(5, 5, 7, 0.97), rgba(5, 5, 7, 0.93) 45%, rgba(5, 5, 7, 0.86));
+    color: #f6f4ee;
+    font-family: inherit;
+}
+
+#people[open] {
+    display: grid;
+    grid-template: auto 1fr / minmax(15rem, 25vw) 1fr;
+    animation: people-in 0.7s ease-out;
+}
+
+#people::backdrop { background: none; }
+
+@keyframes people-in { from { opacity: 0; } }
+[data-motion="off"] #people[open] { animation: none; }
+
+#people h2 {
+    margin: 0;
+    padding: clamp(1.6rem, 5vh, 3rem) 0 1.6rem clamp(1.4rem, 5vw, 5rem);
+    font-weight: 400;
+    font-size: 1.2rem;
+    letter-spacing: 0.3em;
+}
+
+#people button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#people-close {
+    justify-self: end;
+    align-self: start;
+    min-height: 44px;
+    margin: clamp(1.2rem, 4vh, 2.4rem) clamp(1.4rem, 4vw, 3.4rem) 0;
+    letter-spacing: 0.24em;
+    font-size: 0.86rem !important;
+}
+
+#people-close::before { content: "×　"; }
+
+#people-list {
+    overflow-y: auto;
+    padding: 0 1rem 4rem clamp(1.4rem, 5vw, 5rem);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+#people-list h3 {
+    margin: 1.8rem 0 0.4rem;
+    font-weight: 400;
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    color: #b9b6ae;
+}
+
+#people-list h3:first-child { margin-top: 0; }
+
+#people-list button {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    min-height: 38px;
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+}
+
+#people-list button::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: 1px solid currentColor;
+    transform: rotate(45deg);
+}
+
+#people-list button[aria-current="true"]::before { background: currentColor; }
+#people button:hover, #people button:focus-visible { color: #fff; text-shadow: 0 0 14px rgba(255, 255, 255, 0.8); outline: none; }
+
+/* 動く姿。文章のうしろの右側に大きく */
+#actor { display: none; }
+
+#people.has-actor #actor {
+    position: relative;
+    z-index: 0;
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    justify-self: end;
+    width: 55%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#people.has-actor #person { grid-column: 2; grid-row: 2; z-index: 1; }
+@media (min-width: 721px) { #actor { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%); mask-image: linear-gradient(90deg, transparent, #000 14%); } }
+#people.has-actor #people-close { grid-column: 2; grid-row: 1; z-index: 2; }
+#people.has-actor #person > * { max-width: min(25rem, 42vw); text-shadow: 0 0 12px #050507, 0 0 4px #050507; }
+
+#actor canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }
+#actor .is-ready canvas { opacity: 1; }
+#actor > div { position: absolute; inset: 0; }
+
+/* 龍は、縁を闇へ溶かす */
+#actor .is-dragon { isolation: isolate; -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent 98%); mask-image: radial-gradient(closest-side, #000 40%, transparent 98%); }
+#actor .is-dragon .body { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+#person {
+    position: relative;
+    overflow-y: auto;
+    padding: 1vh clamp(1.4rem, 7vw, 8rem) 5rem clamp(1.4rem, 5vw, 5rem);
+    outline: none;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+#person > * { max-width: 34rem; animation: people-in 0.8s ease-out; }
+[data-motion="off"] #person > * { animation: none; }
+
+#person h3 { margin: 0; font-weight: 400; font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.4; letter-spacing: 0.2em; }
+#person .sub { margin: 0.7rem 0 2.4rem; font-size: 0.95rem; letter-spacing: 0.16em; color: #cfccc3; }
+#person p { margin: 0 0 1.5em; font-size: 1rem; line-height: 2.1; letter-spacing: 0.07em; word-break: auto-phrase; }
+#person blockquote { margin: 2.4rem 0; font-size: 1.15rem; line-height: 2.2; letter-spacing: 0.14em; }
+#person cite { display: block; margin-top: 0.6rem; font-style: normal; font-size: 0.8rem; color: #b9b6ae; }
+
+#person dl { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem 2rem; margin: 2.2rem 0; }
+#person dt { font-size: 0.86rem; letter-spacing: 0.16em; color: #b9b6ae; line-height: 1.8; }
+#person dd { margin: 0; letter-spacing: 0.1em; line-height: 1.6; }
+#person dl.is-plain { grid-template-columns: 1fr; }
+
+#person .art { display: flex; align-items: center; gap: 1.4rem; max-width: 40rem; margin: 0 0 2rem; }
+#person .art img { min-width: 0; max-width: 100%; max-height: 42vh; }
+#person .art.is-many img { flex: 1 1 0; width: 30%; max-height: 22vh; object-fit: contain; }
+
+#person a { display: inline-block; padding: 0.5rem 0; color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; letter-spacing: 0.18em; }
+#person a:hover, #person a:focus-visible { border-bottom-width: 2px; padding-bottom: calc(0.5rem - 1px); }
+
+/* ---------- 目次：樹の上から下へ、層ごとに一段 ---------- */
+
+#people a { color: inherit; text-decoration: none; }
+#people:not(.is-reading) #person, #people:not(.is-reading) #actor { display: none; }
+#people[open]:not(.is-reading) { grid-template: auto 1fr / 1fr auto; }
+#people:not(.is-reading) #people-close { grid-column: 2; grid-row: 1; }
+#people:not(.is-reading) #people-list { grid-column: 1 / -1; grid-row: 2; padding-right: clamp(1.4rem, 5vw, 5rem); padding-bottom: 2.4rem; }
+
+#people-list a, #people-list .folk button { transition: text-shadow 0.3s, opacity 0.3s; }
+#people-list a:hover, #people-list a:focus-visible { color: #fff; text-shadow: 0 0 14px rgba(255, 255, 255, 0.8); outline: none; }
+#people-list .places a::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0.8em 0.12em 0.1em; background: currentColor; transform: rotate(45deg); }
+#people-list .chapters a::before { display: none; }
+#people-list .chapters a { color: #cfccc3; font-size: 0.8rem; letter-spacing: 0.1em; }
+#people-list h3 a::after { content: "→"; margin-left: 0.7em; font-size: 0.8em; color: #b9b6ae; }
+#people-list a[aria-current]::after { content: "いまここ"; margin-left: 0.9em; font-size: 0.66rem; letter-spacing: 0.12em; color: #b9b6ae; }
+
+@media (min-width: 721px) {
+    #people:not(.is-reading) h2 { padding-bottom: 1.1rem; }
+    #people:not(.is-reading) .row { display: grid; grid-template-columns: minmax(11rem, 17%) minmax(17rem, 36%) 1fr; column-gap: clamp(1.4rem, 3vw, 3.4rem); align-items: start; padding: 0.95rem 0; }
+    #people:not(.is-reading) .row + .row { background: linear-gradient(90deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0)) top / 100% 1px no-repeat; }
+    #people:not(.is-reading) .row h3 { margin: 0; font-size: 0.98rem; line-height: 1.7; letter-spacing: 0.16em; color: #f6f4ee; }
+    #people:not(.is-reading) .row h3 small { display: block; font-size: 0.7rem; letter-spacing: 0.2em; color: #b9b6ae; }
+    #people:not(.is-reading) .places a { display: inline-block; padding: 0.22rem 1.6rem 0.22rem 0; font-size: 0.94rem; letter-spacing: 0.14em; }
+    #people:not(.is-reading) .chapters a { padding: 0.12rem 1.3rem 0.12rem 0; font-size: 0.78rem; letter-spacing: 0.08em; }
+    #people:not(.is-reading) .folk { display: flex; flex-wrap: wrap; gap: 0 1.7rem; }
+    #people:not(.is-reading) .folk button { width: auto; min-height: 32px; font-size: 0.94rem; gap: 0.7rem; letter-spacing: 0.12em; }
+    /* 説明を読んでいるあいだは、左に名前だけを残す */
+    #people.is-reading .places { display: none; }
+    #people.is-reading .row.is-bare { display: none; }
+    .is-reading .row h3 small { margin-right: 0.8em; font-size: inherit; }
+    #people.is-reading .row + .row h3 { margin-top: 1.8rem; }
+    #people.is-reading .row:first-child h3 { margin-top: 0; }
+}
+
+#people-back { display: inline-block; min-height: 40px; margin-bottom: 1rem; font-size: 0.84rem !important; letter-spacing: 0.18em; color: #cfccc3 !important; }
+#people-back::before { content: "← "; }
+
+/* スマホ：目次と本文を、一枚ずつ */
+@media (max-width: 720px) {
+    #people[open] { grid-template: auto 1fr / 1fr auto; }
+    #people { background: rgba(5, 5, 7, 0.95); }
+    #people h2 { font-size: 1.05rem; padding: 1.7rem 0 1.2rem 1.5rem; }
+    #people-close { margin: 1.1rem 1.4rem 0; }
+    #people-list, #person { grid-column: 1 / -1; grid-row: 2; padding-left: 1.5rem; padding-right: 1.5rem; }
+    #people-list button { min-height: 44px; }
+    #people.has-actor.is-reading { grid-template-rows: auto 36vh 1fr; }
+    #people.has-actor.is-reading #actor { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+    #people.has-actor.is-reading #person { grid-column: 1 / -1; grid-row: 3; padding-top: 0.6rem; }
+    #people.has-actor:not(.is-reading) #actor { display: none; }
+    #people.has-actor #person > * { max-width: 34rem; }
+    #people.is-reading #people-list { display: none; }
+    #people #people-back { min-height: 44px; margin-bottom: 0.4rem; }
+    #person .sub { margin-bottom: 1.7rem; }
+    #person p { font-size: 0.94rem; line-height: 2; }
+
+    #people:not(.is-reading) .row { padding: 0 0 0.6rem; }
+    #people:not(.is-reading) .row h3 { margin: 1.1rem 0 0.2rem; font-size: 1rem; color: #f6f4ee; }
+    #people:not(.is-reading) .row h3 small { margin-right: 0.8em; font-size: 0.74rem; color: #b9b6ae; }
+    #people-list h3 a { display: flex; align-items: center; min-height: 44px; }
+    #people-list h3 a small { flex: none; }
+    #people-list .places > a { display: flex; align-items: center; min-height: 44px; letter-spacing: 0.14em; }
+    #people-list .chapters { display: grid; grid-template-columns: 1fr 1fr; padding-left: 1.4rem; }
+    #people-list .chapters a { display: flex; align-items: center; min-height: 40px; }
+    #people-list .folk { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.8rem; }
+    #people-list .folk button { font-size: 0.94rem; letter-spacing: 0.1em; }
+}

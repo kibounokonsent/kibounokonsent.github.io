@@ -109,10 +109,11 @@ page = f'''<!DOCTYPE html>
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
     <link rel="stylesheet" href="../../../assets/css/eden-places.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-index.css">
     <!-- 章ごとの景色（調律の「景色」で前の形にすると、この CSS が外れる） -->
     <link rel="stylesheet" href="../../../assets/css/eden-book.css" data-scenery>
     <!-- 調律（音・揺らぎ・景色）：全ページ共通 -->
-    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true"></script>
+    <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true" data-flow="walk"></script>
 </head>
 
 <!--
@@ -189,6 +190,9 @@ page = f'''<!DOCTYPE html>
     <script src="../../../assets/js/eden-shade.js"></script>
     <script src="../../../assets/js/eden-lives.js"></script>
     <script src="../../../assets/js/eden-book-scenes.js"></script>
+    <!-- 左上の「楽園の目次」 -->
+    <script src="../../../assets/js/eden-people.js"></script>
+    <script src="../../../assets/js/eden-people-view.js"></script>
     <script src="../../../assets/js/eden-clear.js"></script>
 
 </body>

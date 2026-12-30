@@ -448,12 +448,16 @@ void main(){
     ].map((p) => ({ ...p, el: document.getElementById(p.id), top: 0, h: 1 }));
     const part = Object.fromEntries(PARTS.map((p) => [p.key, p]));
 
-    function goTo(id) {
+    function goTo(id, now) {
         const p = PARTS.find((x) => x.id === id);
         if (!p) return;
         if (id !== "cross") music.start();
-        scrollTo({ top: id === "cross" ? 0 : p.top + VH * 0.12, behavior: still() || Math.abs(scrollY - p.top) > VH * 7 ? "auto" : "smooth" });
+        scrollTo({ top: id === "cross" ? 0 : p.top + VH * 0.12, behavior: now || still() || Math.abs(scrollY - p.top) > VH * 7 ? "auto" : "smooth" });
     }
+
+    // 目次（eden-people-view.js）から。ほかのページで選んだときは # で届く
+    window.EdenAscent = { goTo };
+    addEventListener("load", () => { const id = location.hash.slice(1); if (!PARTS.some((p) => p.id === id)) return; history.replaceState(null, "", location.pathname); setTimeout(() => goTo(id, true), 60); });
 
     const rail = $("#rail");
     PARTS.forEach((p) => {

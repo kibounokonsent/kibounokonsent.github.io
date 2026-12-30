@@ -22,6 +22,7 @@
 
     <link rel="stylesheet" href="../../../assets/css/eden.css">
     <link rel="stylesheet" href="../../../assets/css/eden-ascent.css">
+    <link rel="stylesheet" href="../../../assets/css/eden-index.css">
     <!-- 調律（音・揺らぎ・景色）：全ページ共通 -->
     <script src="../../../assets/js/ryu-tuning.js" data-ambient="none" data-pos="below-music" data-look="true" data-flow="walk"></script>
 </head>
@@ -94,8 +95,6 @@
     <audio id="music" src="../../../assets/eden/joy.mp3" loop preload="none"></audio>
 
     <span id="lives-name" aria-hidden="true"></span>
-
-    <button type="button" id="people-open" data-people="">楽園の者たち</button>
 
     <!-- いまいる層。押すとその層へ -->
     <nav id="rail" aria-label="楽園の層"></nav>
@@ -219,7 +218,7 @@
             </div>
             <div class="beat is-empty"></div>
             <div class="beat is-last" data-at="c">
-                <p class="to"><a href="../dragon/index.html">龍の間へ入る</a><a href="../book/index.html">龍の書</a><button type="button" data-people="">楽園の者たち</button></p>
+                <p class="to"><a href="../dragon/index.html">龍の間へ入る</a><a href="../book/index.html">龍の書</a><button type="button" data-people="">楽園の目次</button></p>
                 <p class="to is-quiet"><a href="#cross" data-go="cross">樹のふもとへ戻る</a></p>
                 <p class="credit">音楽：J.S.バッハ「主よ、人の望みの喜びよ」<br>ベートーヴェン「交響曲第9番 第4楽章（歓喜の歌）」 フリーBGM</p>
             </div>
@@ -227,22 +226,11 @@
 
     </main>
 
-    <!-- ==================================================
-         楽園の者たち（中身は eden-people.js）
-         ================================================== -->
-    <dialog id="people" aria-labelledby="people-title">
-        <h2 id="people-title">楽園の者たち</h2>
-        <button type="button" id="people-close">閉じる</button>
-        <nav id="people-list" aria-label="名前"></nav>
-        <!-- 動く姿（eden-actors.js） -->
-        <div id="actor" aria-hidden="true"></div>
-        <article id="person" tabindex="-1"></article>
-    </dialog>
-
     <script src="../../../assets/js/eden-music.js"></script>
     <script src="../../../assets/js/eden-actors.js"></script>
     <script src="../../../assets/js/eden-lives.js"></script>
     <script src="../../../assets/js/eden-ascent.js"></script>
+    <!-- 左上の「楽園の目次」 -->
     <script src="../../../assets/js/eden-people.js"></script>
     <script src="../../../assets/js/eden-people-view.js"></script>
     <script src="../../../assets/js/eden-clear.js"></script>

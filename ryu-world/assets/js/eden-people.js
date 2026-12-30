@@ -1,10 +1,12 @@
 /* =========================================================
-   龍の世界 / 悠久の楽園 ― 楽園の者たち（キャラクターの説明）
+   龍の世界 / 悠久の楽園 ― 楽園の目次（場所と、楽園の者たち）
    =========================================================
    書き足すときは、このファイルだけを変える。正本で「確定」になっていることだけを載せる。
 
-   key    : 層の名（大樹を登るページの data-people と合わせる）
-   place  : 見出し
+   key    : 層の名（大樹を登るページの section の id、data-people と合わせる）
+   place  : 見出し。「第一層　龍の間」のように、全角の空きの前が小さく出る
+   go     : （任意）見出しを押したときの行き先。"場所#その中の id"
+   places : （任意）その層にある場所。[名前, 行き先, （任意）その中の章など [[名前, 行き先], …]]
    people : { name    名前
               sub     （任意）名の下に添える言葉
               image   （任意）絵。assets/eden/places/ に置く。配列なら並べて出す
@@ -17,7 +19,22 @@
 
 window.EDEN_PEOPLE = [
     {
-        key: "layer-1", place: "第一層　龍の間",
+        key: "layer-1", place: "第一層　龍の間", go: "tree#layer-1",
+        places: [
+            ["龍の間へ入る", "dragon"],
+            ["龍の書", "book", [
+                ["第一章　悠久の龍", "book#ch1"],
+                ["第二章　楽園", "book#ch2"],
+                ["第三章　原初の戦", "book#ch3"],
+                ["第四章　四つの流れ", "book#ch4"],
+                ["第五章　始まりの子ら", "book#ch5"],
+                ["第六章　失われし楽園", "book#ch6"],
+                ["第七章　人の時代", "book#ch7"],
+                ["第八章　エイリアス", "book#ch8"],
+                ["第九章　龍の理", "book#ch9"],
+                ["終章　帰郷", "book#ch10"]
+            ]]
+        ],
         people: [
             {
                 name: "龍", sub: "光と闇を抱く、唯一の神", actor: "dragon",
@@ -32,7 +49,11 @@ window.EDEN_PEOPLE = [
         ]
     },
     {
-        key: "layer-2", place: "第二層　二本の樹",
+        key: "layer-2", place: "第二層　二本の樹", go: "tree#layer-2",
+        places: [
+            ["知恵の樹", "knowledge"],
+            ["生命の樹", "life"]
+        ],
         people: [
             {
                 name: "アダム", sub: "知恵の樹のそばにいる者",
@@ -63,7 +84,7 @@ window.EDEN_PEOPLE = [
         ]
     },
     {
-        key: "door", place: "大樹の扉",
+        key: "door", place: "大樹の扉", go: "tree#door",
         people: [
             {
                 name: "セフィロト", sub: "扉を守る、十の者", actor: "sephirot",
@@ -76,7 +97,7 @@ window.EDEN_PEOPLE = [
         ]
     },
     {
-        key: "layer-3", place: "第三層　七つの天界",
+        key: "layer-3", place: "第三層　七つの天界", go: "tree#layer-3",
         people: [
             {
                 name: "主天使", sub: "七つの天界を治める、七人の王",
@@ -108,7 +129,10 @@ window.EDEN_PEOPLE = [
         ]
     },
     {
-        key: "layer-4", place: "第四層　扉",
+        key: "layer-4", place: "第四層　扉", go: "tree#layer-4",
+        places: [
+            ["天使たち", "angels"]
+        ],
         people: [
             {
                 name: "天使族", sub: "エンジェルズ", actor: "angels",
@@ -119,6 +143,7 @@ window.EDEN_PEOPLE = [
             }
         ]
     },
+    { key: "cross", place: "樹のふもと", go: "tree#cross", people: [] },
     {
         key: "gone", place: "楽園を離れた者たち",
         people: [

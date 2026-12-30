@@ -9,7 +9,7 @@
 
     "use strict";
 
-    const LINE = 86;            // 操作の下の端（px）
+    const LINE = 94;            // 操作の下の端（px）
     let list = [], ask = 0;
 
     const css = document.createElement("style");

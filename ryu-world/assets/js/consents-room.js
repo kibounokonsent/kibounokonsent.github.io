@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
         gem.addEventListener("click", () => show(i));
         figures.appendChild(gem);
 
-        return { face, fig, gem };
+        return { face, fig, gem, live: null };
 
     });
 
@@ -140,6 +140,51 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (e) { /* 音が出せない環境でも、切り替えは動かす */ }
     }
 
+    // 空虚の光線：低いうなりと、焼けるような雑音
+    function roar() {
+        if (silent()) return;
+        try {
+            ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume();
+            const t = ac.currentTime, n = Math.floor(ac.sampleRate * 2.1), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0), src = ac.createBufferSource(), cut = ac.createBiquadFilter(), vol = ac.createGain();
+            let low = 0; for (let i = 0; i < n; i++) { low += (Math.random() * 2 - 1 - low) * 0.18; d[i] = low * (0.75 + 0.25 * Math.sin(i / ac.sampleRate * 380)); }
+            src.buffer = buf; cut.type = "lowpass"; cut.frequency.setValueAtTime(5200, t); cut.frequency.exponentialRampToValueAtTime(500, t + 2);
+            vol.gain.setValueAtTime(0.0001, t); vol.gain.exponentialRampToValueAtTime(0.3, t + 0.05); vol.gain.setValueAtTime(0.3, t + 1.5); vol.gain.exponentialRampToValueAtTime(0.0001, t + 2.05);
+            const hum = ac.createOscillator(), hv = ac.createGain(); hum.type = "sawtooth"; hum.frequency.setValueAtTime(130, t); hum.frequency.exponentialRampToValueAtTime(46, t + 1.9); hv.gain.value = 0.22;
+            // 壁の崩れる音：重い一撃と、ばらばら落ちる塊
+            const m = Math.floor(ac.sampleRate * 2.6), buf2 = ac.createBuffer(1, m, ac.sampleRate), e = buf2.getChannelData(0), src2 = ac.createBufferSource(), v2 = ac.createGain();
+            const thud = (at, len, amp, k) => { const s = Math.floor(at * ac.sampleRate); let l = 0; for (let i = 0; i < len * ac.sampleRate * 5 && s + i < m; i++) { l += (Math.random() * 2 - 1 - l) * k; e[s + i] += l * amp * Math.exp(-i / (len * ac.sampleRate)); } };
+            thud(0.05, 0.22, 3.2, 0.05); thud(0.06, 0.05, 0.9, 0.5); for (let i = 0, q = 0.25; i < 26; i++) { q += Math.random() * 0.12; thud(q, 0.012 + Math.random() * 0.03, (0.4 + Math.random() * 1.1) * Math.exp(-q * 0.8), 0.12 + Math.random() * 0.3); }
+            src2.buffer = buf2; v2.gain.value = 0.34; src2.connect(v2).connect(ac.destination); src2.start(t);
+            src.connect(cut); hum.connect(hv).connect(cut); cut.connect(vol).connect(ac.destination); src.start(t); hum.start(t); hum.stop(t + 2.1);
+        } catch (e) { /* 音が出せない環境でも、光線は出る */ }
+    }
+
+    // 光線の紙。撃っているあいだだけ使う。やわらかい光なので、粗くてよい
+    const flare = el("canvas", "flare"), fg = flare.getContext("2d"); flare.hidden = true; figures.appendChild(flare);
+    function glow({ fig, live }) {
+        const on = !!live?.lit; if (!on) { if (!flare.hidden) flare.hidden = true; return; }
+        const w = Math.round(W * 0.75), h = Math.round(H * 0.75); if (flare.width !== w || flare.height !== h) { flare.width = w; flare.height = h; }
+        flare.hidden = false; fg.setTransform(1, 0, 0, 1, 0, 0); fg.globalCompositeOperation = "source-over"; fg.globalAlpha = 1; fg.clearRect(0, 0, w, h); fg.scale(0.75, 0.75);
+        live.shine(fg, fig.offsetLeft - fig.offsetWidth / 2, fig.offsetTop);
+        const end = fg.createLinearGradient(0, H - 90, 0, H); end.addColorStop(0, "rgba(0,0,0,0)"); end.addColorStop(1, "#000"); fg.globalCompositeOperation = "destination-out"; fg.fillStyle = end; fg.fillRect(0, H - 90, W, 90);
+    }
+
+    /* ---------- 空虚の光線が壁を壊す（consents-breach.js） ---------- */
+
+    const dent = el("canvas", "breach"); panel.appendChild(dent);
+    const breach = window.ConsentsBreach?.make(dent), plates = {};
+    CONSENTS.forEach((c) => { if (c.id === "kuukyo") { plates[c.id] = new Image(); plates[c.id].src = IMG + c.bg; } });
+
+    function smash(lip, unit) {
+        if (!breach) return;
+        if (dent.width !== room.width || dent.height !== room.height) { dent.width = room.width; dent.height = room.height; }
+        // いま見えている壁を写し取る：部屋の壁と、その上の枠の絵
+        const wall = document.createElement("canvas"), w = wall.getContext("2d"), f = parts[current].face.getBoundingClientRect(), o = figures.getBoundingClientRect(), art = plates[CONSENTS[current].id];
+        wall.width = room.width; wall.height = room.height; w.drawImage(base, 0, 0); if (art?.complete) w.drawImage(art, (f.left - o.left) * D, (f.top - o.top) * D, f.width * D, f.height * D);
+        const x = lip[0], y = parts[current].fig.offsetTop + lip[1];
+        breach.aim({ x: x * 0.3, y, rx: x * 0.6, ry: Math.min(unit * 420, H * 0.27), floor: foot - H * 0.06, W, H }, wall, D);
+    }
+
     /* ---------- 前へ出す ---------- */
 
     let current = -1, surge = null;
@@ -151,7 +196,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const c = CONSENTS[index], from = parts[index].gem.querySelector(".gem").getBoundingClientRect();
         if (current >= 0) zap();
         if (current >= 0) surge = { t0: performance.now(), x: from.left + from.width / 2, y: from.top + from.height / 2 + scrollY };
-        current = index;
+        current = index; breach?.clear();
+        // 動く姿は、はじめて前へ出たときに用意する（consents-live.js）
+        if (window.ConsentsLive && !parts[index].live) { parts[index].live = ConsentsLive.open(c.id, parts[index].fig, IMG) || { draw() {} }; Object.assign(parts[index].live, { onaim: smash, onfire() { roar(); breach?.fire(performance.now()); } }); }
         body.dataset.consent = c.id;
 
         parts.forEach((p, i) => {
@@ -241,15 +288,27 @@ document.addEventListener("DOMContentLoaded", () => {
         z.lineJoin = "miter"; for (const [lw, al, c] of [[w * 7, 0.16, L], [w * 2.6, 0.55, L], [w, 1, C]]) { z.strokeStyle = `rgba(${c},${al * a})`; z.lineWidth = lw; z.stroke(); }
     }
 
-    let still0 = "", inked = 0;
+    let still0 = "", shook = 0, inked = 0, seen = -1e9;
+    const look = { x: 0, y: 0, on: false };
     function frame(ms) {
         requestAnimationFrame(frame);
         if (scrollY > H) return;
-        if (window.RyuPace && !RyuPace.due(ms, inked)) return; inked = ms;
-        const quiet = still(), key = current + "/" + W + "/" + H; if (quiet && !surge && still0 === key) return; still0 = key;
+        if (window.RyuPace && !RyuPace.due(ms, inked)) return; const dt = Math.min(0.05, (ms - inked) / 1000); inked = ms;
+        const quiet = still();
+        look.x = x; look.y = y; look.on = ms - seen < 3500; parts[current].live?.draw(ms, dt, look, quiet); glow(parts[current]);
+        // 光線のあいだ、部屋が震えて白む
+        const force = quiet ? 0 : parts[current].live?.force || 0;
+        if (force || shook) {
+            // 大きな揺れに、細かい震えを重ねる。揺れるぶんだけわずかに寄って、端の切れ目を見せない
+            const t = ms / 1000, a = Math.min(26, 8 + Math.min(W, H) * 0.018) * force, r = () => (Math.random() - 0.5) * 0.5, x = Math.sin(t * 57) * 0.45 + Math.sin(t * 89) * 0.3 + r(), y = Math.sin(t * 71 + 1) * 0.4 + Math.sin(t * 43) * 0.3 + r();
+            figures.style.transform = panel.style.transform = force ? `translate(${x * a * 0.6}px, ${y * a * 0.6}px) rotate(${Math.sin(t * 49) * 0.16 * force}deg) scale(${1 + 1.7 * a / W})` : ""; shook = force;
+        }
+        breach?.draw(ms);
+        const key = current + "/" + W + "/" + H; if (quiet && !surge && still0 === key) return; still0 = key;
         const t = ms / 1000, c = CONSENTS[current], L = c.room.volt, C = c.room.core, slow = c.id === "kuukyo" ? 0.4 : c.id === "zetubou" ? 0.65 : 1;
         g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, room.width, room.height); g.drawImage(base, 0, 0); g.setTransform(D, 0, 0, D, 0, 0);
         z.setTransform(D, 0, 0, D, 0, 0); z.clearRect(0, 0, W, H);
+        if (force) { const r = z.createRadialGradient(W * 0.36, foot - H * 0.34, 0, W * 0.36, foot - H * 0.34, H * 1.34 - foot); r.addColorStop(0, `rgba(255,252,225,${0.13 * Math.min(1, force)})`); r.addColorStop(1, `rgba(255,252,225,0)`); z.fillStyle = r; z.fillRect(0, 0, W, H); }
         if (!quiet) {
             // 配線を、枠へ向かって電気が流れる
             g.lineCap = "round"; g.globalCompositeOperation = c.id === "zetubou" ? "source-over" : "lighter";
@@ -265,9 +324,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ---------- 見る角度で、奥と手前がわずかにずれる ---------- */
 
+    // 押すと、前に立つ一体が反応する
+    window.addEventListener("click", (e) => { const l = parts[current].live; if (still() || !l?.ready || e.target.closest("button, a, input, .ryu-tuning")) return; const b = parts[current].fig.getBoundingClientRect(); if (Math.abs(e.clientX - b.left - b.width / 2) < b.width * 0.36 && e.clientY > b.top && e.clientY < b.bottom) { const now = performance.now() / 1000; if (c0() !== "kuukyo" || now - l.hit > 5.6) l.hit = now; } });
+    const c0 = () => CONSENTS[current].id;
+
     let tx = 0, ty = 0, x = 0, y = 0, gliding = false;
     function glide() { x += (tx - x) * 0.08; y += (ty - y) * 0.08; body.style.setProperty("--px", x.toFixed(3)); body.style.setProperty("--py", y.toFixed(3)); if (Math.abs(tx - x) + Math.abs(ty - y) > 0.004) requestAnimationFrame(glide); else gliding = false; }
-    window.addEventListener("pointermove", (e) => { if (e.pointerType === "touch" || still()) return; tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; if (!gliding) { gliding = true; requestAnimationFrame(glide); } }, { passive: true });
+    window.addEventListener("pointermove", (e) => { if (still()) return; seen = performance.now(); tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1; if (!gliding) { gliding = true; requestAnimationFrame(glide); } }, { passive: true });
 
     const fromHash = CONSENTS.findIndex((c) => `#${c.id}` === location.hash);
     show(fromHash >= 0 ? fromHash : 0);
