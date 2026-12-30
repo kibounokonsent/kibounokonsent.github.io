@@ -36,7 +36,7 @@
 ## 変え方（data.js）
 
 - 飲み物：`DRINKS`。人外舞踏会：`BALL`（客の数、段取り、せりふ、前後の物語）
-- 人外舞踏会の広間：形と光は `packs/`（元は Blender の書き出し）、入れかえは `world.js` の `setHall`、魔法陣・触手・目は `bar.js` の `hallDress`、席は `world.js` の `HTB`
+- 人外舞踏会の広間：形と光は `packs/`（元は Blender の書き出し）、入れかえは `world.js` の `setHall`、魔法陣・触手・目は `bar.js` の `hallDress`、席は `world.js` の `HTB`。影の客の群れと踊る組は `world.js` の `setCrowd`、椅子と卓の位置は `tables.js` の `HALLS`
 - 遠火の術：値段は `UPGRADES.magic`、休む秒数は `MAGIC.cool`
 - 料理：`DISHES`（`name` は品書きの名、`call` は伝票とせりふの短い名、`gloss` は説明、`prep` は仕込み、`ask` は焼き加減をかならず聞かれる料理）。店の手入れ：`UPGRADES`（`cost` の数だけ段階がある）
 - 夜ごとの内容：`NIGHTS`。`patience` は客が怒りだすまでの秒数、`jobs` はその夜までに増えた仕事、`dread` は壁の目の開きやすさ（0〜1）
@@ -104,3 +104,10 @@ main.js では、火の通る秒数が `DUR`、弱火の進み方が `LOW`、食
 - 曲は `sound.js` の `bakeTune` が、開いたときに一曲ぶんまとめて作り、くり返し流します。演奏中は計算しません。
 - 景色はカメラが止まっているあいだ間引いて描き、客と炎だけを毎こま重ねます（`world.js` の `draw`）。
 - 部屋の切り替えの墨は `world.js` の `snap` と `ink`。長さは `ink.d`（秒）です。
+
+## 店に掛けた絵（gallery.js）
+どれも作者が亡くなって長くたち、著作権の切れた絵です。画像は Wikimedia Commons のものを切り抜き、色を店に合わせました。番号は `main.js` の額の番号です。店が開いてから読むので、なくても遊べます（そのときは顔のない肖像になります）。
+- 1・12　ミヒャエル・パッハー「聖アウグスティヌスと悪魔」（File:Michael Pacher 004.jpg）
+- 2・5・7・8・11　ギュスターヴ・ドレ『失楽園』の挿絵、1866年（File:Paradise Lost 6／12／3／9.jpg、File:GustaveDoreParadiseLostSatanProfile.jpg）
+- 3・6　ピーテル・ブリューゲル（父）「反逆天使の墜落」部分、1562年（File:Pieter Bruegel the Elder - The Fall of the Rebel Angels (detail) - WGA03407.jpg）
+- 4・9・10　マルティン・ショーンガウアー「聖アントニウスの誘惑」（File:Schongauer Anthony.jpg）

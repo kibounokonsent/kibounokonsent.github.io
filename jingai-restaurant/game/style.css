@@ -503,3 +503,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 [data-q="2"] #lens::after,[data-q="3"] #lens::after{opacity:.09;mix-blend-mode:overlay}
 [data-q="2"] .gauge,[data-q="3"] .gauge{filter:drop-shadow(0 0 1px #d8b071) drop-shadow(0 3px 7px #000d)}
 [data-q="2"] .sv .gauge,[data-q="3"] .sv .gauge{filter:none}
+
+/* 城の広間：サタンの姿が隠れないように、吹き出しを画面の下へ寄せる */
+@media (min-width:1100px){.ball #satan{bottom:12px;width:min(720px,calc(100% - 480px));margin-left:calc(min(720px,100% - 480px)/-2)}}
+
+/* 肉の好み。スマホの伝票は、いまの一手しか出さないので、好みだけは切り終えたあとも右上に残す */
+.tk .ws{display:none}.tk em.wt.no{background:#a81c2a;color:#fff6e6;padding:0 4px;text-decoration:none}
+.ph .tk .ws{display:block;position:absolute;right:6px;top:5px;z-index:1;padding:0 4px;font:700 11.5px/1.4 var(--d);letter-spacing:-.02em;color:#fff6e6;background:#a81c2a;border-radius:2px}.ph .full .tk .ws{font-size:10.5px;padding:0 2px;right:4px}
+.ph .tk .ws.no{background:#2a0c10}.ph .tk .ws.no::after{content:"×";margin-left:2px;color:#ff8a7a}.ph .tk li:not(.ok) em.wt,.ph .full .tk li:not(.ok) em.wt{display:none}
+.ph .tk.two li:not(.ok) em,.ph .full .tk.two li:not(.ok) em{position:static;margin-left:3px}

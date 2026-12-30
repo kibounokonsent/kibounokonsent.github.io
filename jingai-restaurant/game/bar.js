@@ -104,7 +104,7 @@ const ballOpen = () => prog.night >= BALL.after8 || prog.cleared, ballNext = () 
 let hallP = null;
 const loadHall = () => hallP ||= Pack.load("hall").then(() => World.loadHall()).catch(() => { hallP = null });
 function enterHall(on) {
-  const was = World.hall; if (World.setHall(on) === was) return; bgm(); [P.bar, P.bottle].forEach(o => o && World.setRoom(o, "dining")); if (World.hall && !P.hallD) hallDress(); if (P.hallD) P.hallD.forEach(s => s.to = s.u.v.value = on ? 1 : 0); dress(); if (World.room === "dining") World.moveTo("dining", { cut: true });
+  const was = World.hall; if (World.setHall(on) === was) return; document.body.classList.toggle("ball", World.hall); bgm(); [P.bar, P.bottle].forEach(o => o && World.setRoom(o, "dining")); if (World.hall && !P.hallD) hallDress(); if (P.hallD) P.hallD.forEach(s => s.to = s.u.v.value = on ? 1 : 0); dress(); if (World.room === "dining") World.moveTo("dining", { cut: true });
 }
 /* いまの場所に合う曲をかける。城では楽団のワルツ、店では設定で選んだ曲。「曲なし」なら、城でもかけない */
 function bgm() { const t = store.get("tune", "waltz"); if (!World.hall || t === "none") return sound.setTune(t); sound.setTune(S?.last ? "last" : "ball"); if (!S?.last) sound.ready("last") }
@@ -120,11 +120,11 @@ function hallDress() {
 /* 踊る影：床の魔法陣の上を、二人ずつ組んで回る */
 function startDance() { const n = World.quality <= 1 ? 2 : 3, K = shuffle(["tall", "horn", "antler", "wide", "mask", "thin"]); S.dance = Array.from({ length: n * 2 }, (_, i) => { const sh = World.shade(K[i], "dining"); sh.G.scale.setScalar(.86); sh.fr = 1.2; sh.vis = 1; return { sh, p: Math.floor(i / 2) / n, s: i % 2 } }); S.danceT = 0; stepDance(0) }
 function stepDance(dt) {
-  const v = S.last ? 1.28 : 1; S.danceT += dt * v; const b = World.back; for (const { sh, p, s } of S.dance) { const a = S.danceT * .20 + p * 6.283, c = S.danceT * 1.75 + p * 4, X = Math.cos(a) * 3.0, Y = World.hall ? 14.4 + Math.sin(a) * 1.8 : b - 1.05 + Math.sin(a) * .42, o = (s ? 1 : -1) * .27, beat = Math.abs(Math.sin(S.danceT * 2.98)); sh.G.position.copy(W("dining", X + Math.cos(c) * o, Y + Math.sin(c) * o * .6, 0)); sh.G.position.y = .02 + beat * .035; sh.look = Math.cos(c) * (s ? -.6 : .6) }
+  const v = S.last ? 1.28 : 1; S.danceT += dt * v; World.danceT = S.danceT; const b = World.back; for (const { sh, p, s } of S.dance) { const a = S.danceT * .20 + p * 6.283, c = S.danceT * 1.75 + p * 4, X = Math.cos(a) * 3.0, Y = World.hall ? 14.4 + Math.sin(a) * 2.7 : b - 1.05 + Math.sin(a) * .42, o = (s ? 1 : -1) * .27, beat = Math.abs(Math.sin(S.danceT * 2.98)); sh.G.position.copy(W("dining", X + Math.cos(c) * o, Y + Math.sin(c) * o * .6, 0)); sh.G.position.y = .02 + beat * .035; sh.look = Math.cos(c) * (s ? -.6 : .6) }
 }
 /* 乾杯 */
 async function toastAll() {
-  const s = S, t = S.toast; S.mode = { kind: "serve", lock: true, tip: "" }; await World.moveTo("dining"); if (S !== s) return; const sn = t.sh = World.shade("satan", "dining"); sn.sig = "satan"; sn.u.uGold.value = 1; sn.G.position.copy(W("dining", 0, World.hall ? 6.4 : 5.0, 0)); sn.vis = 1; sn.fr = 2; sound.play("satan"); await wait(1100); if (S !== s) return sn.dispose();
+  const s = S, t = S.toast; S.mode = { kind: "serve", lock: true, tip: "" }; await World.moveTo("dining"); if (S !== s) return; const sn = t.sh = World.shade("satan", "dining"); sn.sig = "satan"; sn.u.uGold.value = 1; sn.G.position.copy(W("dining", 0, World.hall ? 3.3 : 5.0, 0)); sn.vis = 1; sn.fr = 2; sound.play("satan"); await wait(1100); if (S !== s) return sn.dispose();
   sn.mo = .3; sn.feel?.("", "host"); await talk(BALL.cheers); if (S !== s) return sn.dispose(); sn.mo = 0; for (let i = 0; i < 6; i++) setTimeout(() => S === s && sound.play("clink"), i * 130); World.flash(.9); for (let i = 0; i < 26; i++) World.puff(W("dining", (Math.random() - .5) * 6, 3.4 + Math.random() * 4.6, 1.2 + Math.random() * 1.6), { c: 0xffc060, add: 1, a: .7, z: .02, g: .05, l: 2.6, vy: .18 });
   const good = t.q / BALL.toast, v = Math.round(BALL.toastPay * (.5 + good * .5)); S.pay += v; coin("＋" + v); sound.play("coin"); t.done = 1; S.warm = good >= .7 ? 1 : 0; toast(S.warm ? "乾杯。席があたたまり、客が待ってくれる" : "乾杯。……すこし、量がそろっていない", 3000); sn.vis = 0; setTimeout(() => sn.dispose(), 2500); endMode(true); S.mode = null; S.next = S.t + 1.5; sig = "";
 }

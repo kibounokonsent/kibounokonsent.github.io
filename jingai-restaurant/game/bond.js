@@ -111,7 +111,7 @@ async function encoreEat(g, why, s) {
   const e = epOf(g.reg, g.bond); g.hide = false; sound.play("cutlery"); if (!why) { g.sh.act?.("eat", 1.9); await wait(1900) } else await wait(700); if (S !== s) return;
   if (why) { g.rank = "okay"; g.score = 70; g.sh.act?.("talk", 2.6); say(g, e.no, 5); g.until = S.t + 5.4 } else { g.sh.act?.("joy", 3); say(g, e.ok, 2.8); g.won = 1; s.bond = { k: g.reg, n: g.bond }; g.until = S.t + 7.6; setTimeout(() => S === s && !g.sh.dead && (g.sh.act?.("talk", 3), say(g, e.stay, 4.4)), 3000) } endMode(true);
 }
-function encoreLate(g) { const e = epOf(g.reg, g.bond); g.hide = false; g.rank = "okay"; g.score = 70; g.st = "eat"; g.sh.ang = g.sh.mo = 0; g.sh.act?.("talk", 2.6); say(g, e.late, 4); g.until = S.t + 4.4; sig = "" }
+function encoreLate(g) { const e = epOf(g.reg, g.bond); g.hide = false; g.rank = "okay"; g.score = 70; g.st = "eat"; g.not = "客が話している"; g.sh.ang = g.sh.mo = 0; g.sh.act?.("talk", 2.6); say(g, e.late, 4); g.until = S.t + 4.4; sig = "" }
 
 /* ---------- 閉店後の話 ---------- */
 function bondTale(k, n, done, replay) {

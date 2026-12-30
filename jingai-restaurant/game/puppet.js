@@ -181,7 +181,7 @@ const KEEL_RIG = (() => {
 })();
 
 /* サタン（店主）。座標は元の SVG の左上からの単位（横 317、縦 384.5）。部品は tools/satan
-   威圧感は、動かないことで出す：体はほとんど揺らさず、まっすぐ相手を見て、翼だけがゆっくり開く。手は、ずっと背中で組んでいる
+   威圧感は、動かないことで出す：体も髪も裾もしっぽも、ひとりでには揺れない。動くのは、まばたき・話す口・目の魔法陣・背中の煙と、気持ちが変わったときの翼だけ。手は、ずっと背中で組んでいる
    目の魔法陣は、虹彩の形で切り抜いて、まつ毛の下で回す（外の文字の輪と、まんなかの紋様は逆まわり）。描くところは world.js の puppet */
 const SATAN_RIG = (() => {
   const CX = 158.5, HIP = 170, D = Math.PI / 180, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => (x = cl(x)) * x * (3 - 2 * x), sin = Math.sin, cos = Math.cos;
@@ -193,8 +193,8 @@ const SATAN_RIG = (() => {
     const body = (x, y) => { const w = sm((310 - y) / 130), k = HIP - y, up = cl(k / 90); return [x + (P.sw * .4 + st * wk * 2) * w + (k > 0 ? sin(lean) * k : 0) + (x - CX) * br * .012 * sm(1 - Math.abs(y - 105) / 45) + (x - CX) * fw * .07 * up, y + (m.dy || 0) * up - br * .9 * up + (k > 0 ? (1 - cos(lean)) * k : 0) - Math.abs(st) * wk * 2 * w] };
     /* 翼：背中の付け根から開く。先へいくほど遅れてしなる。左右で、ほんのすこし拍子をずらす */
     const wing = (n, x, y) => {
-      const q = n[2] === "L" ? -1 : 1, U = n[1] === "U", rx = CX + q * (U ? 26 : 30), ry = U ? 82 : 122, [bx, by] = body(rx, ry), X = (x - rx) * q, Y = y - ry, d = cl(Math.hypot(X, Y) / 190), T = t * .62 - (U ? 0 : .7) - (q > 0 ? .35 : 0);
-      const a = (wg * (U ? 17 : 11) + 1.5 * sin(T) + d * d * (3.4 * sin(T - 1.1) - P.wlag * 9)) * D, s = 1 + .09 * wg, c = cos(a), z = sin(a), e = sin(t * 1.3 + X * .07 + y * .02) * .55 * d * d; return [bx + q * (X * s * c + Y * z) + e, by - X * s * z + Y * c];
+      const q = n[2] === "L" ? -1 : 1, U = n[1] === "U", rx = CX + q * (U ? 26 : 30), ry = U ? 82 : 122, [bx, by] = body(rx, ry), X = (x - rx) * q, Y = y - ry, d = cl(Math.hypot(X, Y) / 190);
+      const a = (wg * (U ? 17 : 11) - d * d * P.wlag * 9) * D, s = 1 + .09 * wg, c = cos(a), z = sin(a); return [bx + q * (X * s * c + Y * z), by - X * s * z + Y * c];
     };
     const [nx, ny] = body(CX, 66), hr = lean * .5 + P.hz * D, hc = cos(hr), hs = sin(hr), o = cl(P.o, 0, 1.05);
     const head = (x, y, d) => { const X = CX + (x - CX) * (1 - .05 * P.hx * P.hx) + P.hx * d * 2.5, Y = y + P.hy * d * 1.7, a = (X - CX) * (1 + fw * .07), b = (Y - 66) * (1 + fw * .07); return [nx + a * hc - b * hs, ny + a * hs + b * hc] };
@@ -206,13 +206,13 @@ const SATAN_RIG = (() => {
         else if (/^el/.test(n)) { const c = 1 - Math.min(1, o), k = 1 - Math.pow(cl(Math.abs(x - EYE[s]) / 6.2), 2); y += c * 1.75 * k }
         else if (n === "mouth") { y = 60.85 + (y - 60.85) * (1 + P.mo * 4.6) + P.mo * .35; x = 158.2 + (x - 158.2) * (1 - P.mo * .2) }
         else if (/^er/.test(n)) { /* 耳：ときどき、片方だけ動く */ const a = q * (P["e" + s] * -13 + (m.er || 0)) * D, X = x - (CX + q * 14), Y = y - 44; x = CX + q * 14 + X * cos(a) - Y * sin(a); y = 44 + X * sin(a) + Y * cos(a) }
-        else if (h[1] != null) { const k = cl((y - h[1]) / h[2]), z = k * k; x += (P.hair * 2.6 + sin(t * .95 + x * .1) * .45) * z * h[3] }
+        else if (h[1] != null) { const k = cl((y - h[1]) / h[2]), z = k * k; x += P.hair * 2.6 * z * h[3] }
         return head(x, y, h[0]);
       }
-      if (n === "hbL" || n === "hbR") { const k = cl((y - 44) / 120), a = head(x, y, -.6), b = body(x, y), q = sm((k - .15) / .5), z = k * k, w = Math.abs(x - CX) / 60; return [a[0] + (b[0] - a[0]) * q + (P.hair * 2.4 + P.slow * 2 + sin(t * .8 + (n === "hbL" ? 0 : .8)) * 1.3) * z * (.4 + w), a[1] + (b[1] - a[1]) * q] }
-      if (n === "tail") { const k = cl((y - 146) / 140), z = k * k, a = t * (.75 + (m.tl || 0) * .4) - k * 2.3; x += (sin(a) * (6 + 7 * (m.tl || 0)) + P.slow * 5) * z; y += cos(a) * 3 * z * cl((x - 200) / 60); return body(x, y) }
+      if (n === "hbL" || n === "hbR") { const k = cl((y - 44) / 120), a = head(x, y, -.6), b = body(x, y), q = sm((k - .15) / .5), z = k * k, w = Math.abs(x - CX) / 60; return [a[0] + (b[0] - a[0]) * q + (P.hair * 2.4 + P.slow * 2) * z * (.4 + w), a[1] + (b[1] - a[1]) * q] }
+      if (n === "tail") { const k = cl((y - 146) / 140), z = k * k, a = k * 2.3 - .6; x += (P.slow * 5 - sin(a) * (4 + 9 * (m.tl || 0))) * z; return body(x, y) }
       if (/^(lin|t[12][LR]|g[LR]|rd[LR])$/.test(n)) { /* 上着の裾：重い布。体が動いたあとから、ゆっくりついてくる。翼を開くと、風でふくらむ */
-        const k = cl((y - 150) / 190), z = k * k; x += (P.slow * 6 + sin(t * .7 - k * 1.8 + (x < CX ? 0 : .5)) * 1.7) * z + (x - CX) * (.05 * wg + .10 * P.gust + (m.ca || 0) * .06) * z; return body(x, y) }
+        const k = cl((y - 150) / 190), z = k * k; x += P.slow * 6 * z + (x - CX) * (.05 * wg + .10 * P.gust + (m.ca || 0) * .06) * z; return body(x, y) }
       if (n === "neck") { const [a, b] = body(x, y), [c, d] = head(x, y, 0), k = sm((78 - y) / 18); return [a + (c - a) * k, b + (d - b) * k] }
       if (/^leg/.test(n)) { const L = n[3] === "L", u = Math.max(0, L ? st : -st) * wk, k = cl((y - 170) / 210), p = body(x, y); return [p[0], p[1] - u * 14 * k * k] }
       return body(x, y);
@@ -220,14 +220,12 @@ const SATAN_RIG = (() => {
   }
   function step(p, s, look, dt, t) {
     const P = p.P, go = (k, v, r) => P[k] += (v - P[k]) * Math.min(1, dt * r); p.t += dt; p.at -= dt; if (p.at < 0) p.act = "";
-    const mv = p.say || s.mo > .02; FEEL.step(RIG, p, mv, dt * .55); const m = p.m; go("sw", sin(t * .4) * .5, 1.5); P.wk = s.wk || 0; P.ph = s.ph || 0; P.br = .5 - .5 * cos(t * 1.15);
+    const mv = p.say || s.mo > .02; FEEL.step(RIG, p, mv, dt * .55); const m = p.m; P.sw = 0; P.wk = s.wk || 0; P.ph = s.ph || 0; P.br = 0;
     /* 翼：ばねで開く。現れたときと、止めに入ったときは、いちど大きく開いてからおさまる */
     { const to = (m.wg || 0) + (p.act === "flare" ? 1.15 : 0), n = Math.max(1, Math.ceil(dt / .02)), h = Math.min(.1, dt) / n; for (let i = 0; i < n; i++) { p.wv += ((to - P.wing) * 15 - p.wv * 5.2) * h; P.wing += p.wv * h } P.wlag = cl(p.wv * .55, -1.4, 1.4); go("gust", Math.abs(p.wv) * .6, 3) }
     P.glow += ((p.act === "flare" ? 1 : m.gw || 0) - P.glow) * Math.min(1, dt * 2.5); P.spin += dt * (.5 + 1.9 * P.glow);
-    p.nl -= dt; if (p.nl < 0) { p.nl = 3.5 + Math.random() * 5; const w = Math.random() < .7; p.gx = w ? 0 : (Math.random() - .5) * .9; p.gz = (Math.random() - .5) * 2 }
-    const hx0 = P.hx; go("ex", cl(look * .8 + p.gx * 1.2 + (m.ex || 0), -1, 1), 7); go("ey", cl(.25 + (m.ey || 0), -1, 1), 5); go("hx", cl(look * .4 + p.gx * .5 + (m.hx || 0), -1, 1), 2); go("hy", -.15 + (p.say ? .10 * sin(t * 3.1) : 0) + (m.hy || 0), 3); go("hz", p.gz * .5 + (m.hz || 0), 2);
-    p.bl -= dt; if (p.bl < 0) p.bl = 4 + Math.random() * 6; P.o = (p.bl < .24 ? Math.abs(p.bl / .24 * 2 - 1) : 1) * cl(1 + (m.o || 0), .04, 1.05);
-    for (const k of ["L", "R"]) { p["t" + k] -= dt; if (p["t" + k] < 0) p["t" + k] = 5 + Math.random() * 9; go("e" + k, p["t" + k] < .16 ? 1 : 0, 20) }
+    const hx0 = P.hx; go("ex", cl(look * .8 + p.gx * 1.2 + (m.ex || 0), -1, 1), 7); go("ey", cl(.25 + (m.ey || 0), -1, 1), 5); go("hx", cl(look * .4 + p.gx * .5 + (m.hx || 0), -1, 1), 2); go("hy", -.15 + (m.hy || 0), 3); go("hz", (m.hz || 0) * .5, 2);
+    p.bl -= dt; if (p.bl < 0) p.bl = 6 + Math.random() * 7; P.o = (p.bl < .24 ? Math.abs(p.bl / .24 * 2 - 1) : 1) * cl(1 + (m.o || 0), .04, 1.05);
     p.sy -= dt; if (p.sy < 0) { p.up = !p.up; p.sy = .10 + Math.random() * .11; p.sv = p.up ? .45 + Math.random() * .5 : .05 + Math.random() * .15 } go("mo", mv ? p.sv : 0, 15);
     const f = -(P.hx - hx0) / Math.max(dt, .004) * .5 - (P.sw - p.sw0) / Math.max(dt, .004) * .25; p.sw0 = P.sw; const spr = (a, v, k, c, g) => { p[v] += (g - p[a] * k - p[v] * c) * dt; p[a] = cl(p[a] + p[v] * dt, -1.6, 1.6) }; spr("h", "hv", 40, 5, f * 18 - p.wv * 5); spr("c", "cv", 10, 2.6, f * 7 + s.vx * 14); P.hair = p.h; P.slow = p.c;
   }
@@ -245,7 +243,7 @@ const SATAN_RIG = (() => {
   }
   /* 気持ちごとの姿勢。wg＝翼の開き（0 がふだん、1 で大きく、-0.5 でたたむ）、gw＝目の魔法陣の光と速さ、dy＝背の伸び（-で高く）、fw＝身を乗り出す、ca＝裾のふくらみ */
   const FEELS = {
-    base: [{ fw: .5 }, { hz: -2, ex: .2, wg: .08, fw: .5 }, { hz: 2, le: -.6, wg: -.1, fw: .5 }],
+    base: [{ fw: .5 }],
     stern: [{ wg: .95, gw: 1, dy: -3.5, hy: -.3, fw: .5, ca: 1, tl: 1 }, { wg: .8, gw: 1, dy: -2, fw: .9, hy: .1, o: -.08, ca: 1, tl: 1 }],
     order: [{ wg: .3, gw: .35, hy: -.15, hz: 3, dy: -1.2, fw: .7 }, { wg: .2, gw: .3, hx: .3, ex: -.4, hz: -3, dy: -1, fw: .6 }],
     soft: [{ wg: -.4, hy: .45, o: -.3, hz: 4, dy: 1 }, { wg: -.3, hy: .3, o: -.36, hz: -4, le: -1, dy: .8 }],
