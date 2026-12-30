@@ -518,3 +518,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ph .tk.off[data-n="4"] ol::after,.ph .tk.off[data-n="3"] ol::after{content:"焼きかげんが違う";font:700 11px/1.3 var(--d);color:#fff6e6;background:#a81c2a;padding:0 3px}
 
 .mkt .rng{margin:4px 0 0;padding:6px 10px;border-block:1px solid #a8636055;text-align:center}.mkt .rng b{color:var(--stamp)}
+
+/* ふきだしが頭の上に入らないとき：byR＝顔の右、byL＝顔の左、byD＝あごの下。しっぽは、いつも客のほうへ */
+.lb.say.byR::after,.lb.say.byL::after{top:50%;margin:-8px 0 0;border:8px solid transparent}
+.lb.say.byR::after{left:auto;right:100%;margin-right:-3px;border-right-color:#e6d8bb;border-left:0}
+.lb.say.byL::after{left:100%;margin-left:-3px;border-left-color:#e6d8bb;border-right:0}
+.lb.say.byD::after{top:auto;bottom:100%;margin:0 0 -3px -8px;border:8px solid transparent;border-bottom-color:#e6d8bb;border-top:0}

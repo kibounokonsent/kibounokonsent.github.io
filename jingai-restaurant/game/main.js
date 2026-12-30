@@ -283,12 +283,18 @@ const slipNo = g => "№ " + String((S.night > 90 ? 11 : S.night + 1) * 100 + g.
 let toastT; function toast(s, ms = 2300) { const t = $("#toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms) }
 /* 3D の中の位置についてくる札 */
 const L = new Map();
-function lab(id, html, cls, pos) { let e = L.get(id); if (!e) { e = { el: document.createElement("div") }; labels.append(e.el); L.set(id, e) } if (e.h !== html) { e.el.innerHTML = html; e.h = html } if (e.c !== cls) { e.el.className = "lb " + cls; e.c = cls } e.pos = pos; e.seen = true }
+function lab(id, html, cls, pos, sh) { let e = L.get(id); if (!e) { e = { el: document.createElement("div") }; labels.append(e.el); L.set(id, e) } if (e.h !== html) { e.el.innerHTML = html; e.h = html } if (e.c !== cls) { e.el.className = "lb " + cls; e.c = cls; e.to = "" } e.pos = pos; e.sh = sh; e.seen = true }
+/* ふきだしの置き場所。頭の上に入りきらないときは、顔にかぶせず、顔の横（入るなら）か、あごの下に出す。戻り値は、しっぽの向き */
+function sayAt(e, x, top) {
+  const h = e.sh.headY(), g = e.sh.G.position, q = y => World.toScreen(V(g.x, g.y + y, g.z)), a = q(h * (e.sh.pup?.open ? 1.07 : 1)), b = q(h - .42), k = Math.abs(b.y - a.y), w = e.w / 2, side = k * .62 + w + 14, L = a.x - side - w > 6, R = a.x + side + w < innerWidth - 6, flo = $("#bar").offsetTop - 8;
+  if (L || R) { const r = R && (!L || a.x < innerWidth / 2); e.x = a.x + (r ? side : -side); e.y = clamp((a.y + b.y) / 2 + e.hh / 2, top, Math.max(top, flo)); return r ? "byR" : "byL" }
+  e.y = Math.max(top, Math.min(b.y + 12 + e.hh, flo)); e.x = x; return "byD";
+}
 function drawLabels() {
   L.forEach(e => e.seen = false); if (S && running) marks(); const T = [];
   L.forEach((e, id) => {
     if (!e.seen) { e.el.remove(); L.delete(id); return } const p = World.toScreen(e.pos), say = e.c === "say", on = p.ok || say && Math.abs(p.x / innerWidth - .5) < .5; e.el.style.display = on ? "" : "none"; e.box = null; if (!on) return;
-    if (e.m !== e.h + e.c + innerWidth) { e.w = e.el.offsetWidth; e.hh = e.el.offsetHeight; e.m = e.h + e.c + innerWidth } const w = e.w / 2 + 8; e.x = clamp(p.x, w, innerWidth - w); e.y = say ? Math.max(p.y, e.hh + (innerWidth < 700 && innerHeight > innerWidth ? 122 : 64)) : p.y;
+    if (e.m !== e.h + e.c + innerWidth) { e.w = e.el.offsetWidth; e.hh = e.el.offsetHeight; e.m = e.h + e.c + innerWidth } const w = e.w / 2 + 8; e.x = clamp(p.x, w, innerWidth - w); e.y = p.y; if (say) { const top = e.hh + (innerWidth < 700 && innerHeight > innerWidth ? Math.max(66, Math.round(hudEnd() * innerHeight)) + 14 : 64), to = p.y >= top ? "" : e.sh ? sayAt(e, e.x, top) : (e.y = top, ""); if (e.to !== to) { e.el.classList.remove("byL", "byR", "byD"); if (to) e.el.classList.add(to); e.to = to } }
     if (/^(tag|gn|gwrap)/.test(e.c)) { const g = e.c === "gwrap", up = g ? e.el.lastElementChild?.offsetHeight || 0 : 0; e.box = { w: Math.max(e.w, g ? 90 : 0), h: e.hh + up, o: e.c[1] === "n" ? 0 : g ? -up / 2 : 0, fix: g }; T.push(e) }
   });
   /* 近すぎる札は、下のほうを押し下げる（鍋の表示は動かさない） */
@@ -310,12 +316,12 @@ function marks() {
   if (r === "butchery" && !mv && !m && !phone && job("sharp") && S.edge < .8) lab("hone", "研ぐ", "tag" + (S.edge < .4 ? " need" : ""), W("butchery", -.52, 1.78, .95));
   if (m?.kind === "cut" && m.items) m.items.forEach((q, i) => lab("i" + i, "", "glint", q.o.position));
   for (const g of S.guests) {
-    if (!g.sh || g.sh.r !== r && !(r === "dining" && g.st === "walk")) continue; const p = gv(g).clone(); p.y += g.sh.headY() * (g.sh.bigv || 1) + .12;
-    if (g.say) { lab("s" + g.id, g.say, "say", p.add(V(0, .02, 0))); continue }
+    if (!g.sh || g.sh.r !== r && !(r === "dining" && g.st === "walk")) continue; const p = gv(g).clone(); p.y += g.sh.headY() * (g.sh.pup?.open ? 1.07 : 1) + .12;
+    if (g.say) { lab("s" + g.id, g.say, "say", p.add(V(0, .02, 0)), g.sh); continue }
     if (mv || m) continue; if (g.st === "wait" && r === "reception") lab("g" + g.id, "案内", "mark", p); if (g.st === "ask") lab("g" + g.id, "注文", "mark", p); if (g.st === "hold" && cupFor(g)) lab("g" + g.id, "杯", "mark", p); else if (g.st === "hold" && S.tray.some(i => i.kind === "dish")) lab("g" + g.id, "配膳", "mark", p);
   }
-  if (S.chat?.h && r === "dining" && !mv && !m && !S.chat.h.g?.say) { const h = S.chat.h, p = h.sh.G.position.clone(); p.y += h.sh.headY() + .14; lab("chat", S.chat.s, "say", p) }
-  { const q = S.lost; if (q && q.sh.r === r && q.st !== "gone") { const p = q.sh.G.position.clone(); p.y += q.sh.headY() + .12; if (q.say) lab("lost", q.say, "say", p); else if (!mv && !m && (q.st === "wait" || q.fear)) lab("lost", q.fear ? "なだめる" : "声をかける", "tag need", p) } }
+  if (S.chat?.h && r === "dining" && !mv && !m && !S.chat.h.g?.say) { const h = S.chat.h, p = h.sh.G.position.clone(); p.y += h.sh.headY() + .14; lab("chat", S.chat.s, "say", p, h.sh) }
+  { const q = S.lost; if (q && q.sh.r === r && q.st !== "gone") { const p = q.sh.G.position.clone(); p.y += q.sh.headY() + .12; if (q.say) lab("lost", q.say, "say", p, q.sh); else if (!mv && !m && (q.st === "wait" || q.fear)) lab("lost", q.fear ? "なだめる" : "声をかける", "tag need", p) } }
   if (mv && r !== "kitchen") return;
   if (r === "butchery" && !m && !phone) { const n = needCuts(); menuCuts().forEach(c => { const i = CUTK.indexOf(c); lab("p" + c, CUTS[c].name + (S.named?.cut === c && S.named.st === "hang" ? `<i class="nt">名札</i>` : ""), "tag hang" + (n.includes(c) ? " need" : " dim"), LP(c, i)) }); if (P.vials[0].visible) lab("vial", "血を合わせる", "tag" + (n.includes("blood") ? " need" : " dim"), W("butchery", VI(1.5), VY - .28, .97)) }
   if (m?.kind === "prep" && m.k === "mince" && !m.lock) m.bins.forEach((n, i) => n < 4 && lab("mb" + i, 4 - n, "tag need", W("kitchen", BD[0] + (i - 1) * .1, BD[1] + .1, .99)));
@@ -975,10 +981,10 @@ function snuff(n) {
     if (f.snuf) { f.snuf = 0; if (S.dark) f.out = true; else f.on = true }
     if (p && f.kind === "candle" && f.r === "dining" && f.on && Math.hypot(f.p.x - p.x, f.p.z - p.z) < .6) { f.on = false; f.snuf = 1; for (let i = 0; i < 4; i++) World.puff(f.p.clone(), { c: 0xcfc4b8, a: .3, z: .03, g: .16, l: 1.8 }) } });
 }
-const waxOpen = (g, on) => { if (g.sh.dead) return; World.morph(g.sh, on ? "waxo" : "wax"); g.sh.bigv = on ? 1.1 : .96; sound.play(on ? "tear" : "drop"); const p = gv(g).clone().add(V(0, g.sh.headY(), 0)); for (let i = 0; i < 6; i++) World.puff(p.clone().add(V((Math.random() - .5) * .3, -.1, .05)), { c: 0xe8d8b4, a: .3, z: .06, g: .25, l: 1.2 }) };
+const waxOpen = (g, on) => { if (g.sh.dead) return; World.morph(g.sh, on ? "waxo" : "wax"); if (on && g.st === "eat") g.sh.act?.("eat", 1.9); sound.play(on ? "tear" : "drop"); const p = gv(g).clone().add(V(0, g.sh.headY(), 0)); for (let i = 0; i < 6; i++) World.puff(p.clone().add(V((Math.random() - .5) * .3, -.1, .05)), { c: 0xe8d8b4, a: .3, z: .06, g: .25, l: 1.2 }) };
 function meetWax(g) {
-  const s = S, back = alone(g); tale({ room: "reception", near: 1, lines: WAX.first, act: k => waxOpen(g, k === "open") }, () => {
-    if (S !== s) return; back(); World.morph(g.sh, "wax"); game.classList.remove("off"); g.first = false; prog.wax = { n: 0, hot: 0 }; store.set("prog", prog); P.ice.visible = P.iced.visible = true; fit(); sig = ""; running = true; seatGuest(g) });
+  const s = S, back = alone(g); if (g.sh.pup) g.sh.pup.hold = 1; tale({ room: "reception", near: 1, lines: WAX.first, act: k => waxOpen(g, k === "open") }, () => {
+    if (S !== s) return; back(); World.morph(g.sh, "wax"); if (g.sh.pup) g.sh.pup.hold = 0; game.classList.remove("off"); g.first = false; prog.wax = { n: 0, hot: 0 }; store.set("prog", prog); P.ice.visible = P.iced.visible = true; fit(); sig = ""; running = true; seatGuest(g) });
 }
 /* はじめての会話：ほかの客にはいったん隠れてもらい、話す相手を真ん中に立たせる */
 function alone(g) {
@@ -1014,7 +1020,7 @@ async function seeRelic(n, d) {
 async function waxEat(g, it, why, s) {
   const hot = !isCold(it), w = prog.wax ||= { n: 0, hot: 0 }, tired = hot && (w.row || 0) + 1 >= WAX.limit, L = tired ? WAX.gone : hot ? pick(WAX.hot) : [why ? pick(WAX.off) : w.back ? WAX.thanks : pick(WAX.cold)]; w.row = hot && !tired ? (w.row || 0) + 1 : 0; w.back = 0; if (tired) { w.away = WAX.away; w.relic = 1 } w.n++; w.last = hot ? "hot" : "cold"; if (hot) w.hot++; g.tip = 0;
   if (it.p?.nm && S.named) { nmOf(it.p.nm).log.push("wax"); S.named.st = "gone"; S.named.end = "ロウソクの客に出した。……違う人だったのかもしれない。同じ名の札は、また届く" }
-  if (hot) { g.score = Math.min(g.score, 45); g.rank = "okay"; sound.play("sizzle"); g.sh.big = .9; const p = gv(g).clone().add(V(0, g.sh.headY() * .92, .04)); for (let i = 0; i < 14; i++) setTimeout(() => S === s && World.bit(p.clone().add(V((Math.random() - .5) * .16, -Math.random() * .1, 0)), V(0, -.05, .05), { c: 0xe8d8b4, s: .012, y: .76, l: 2.6 }), i * 130) } else if (why) { g.score = Math.min(g.score, 40); g.rank = "okay" } else { g.tip = WAX.tip; if (g.score >= 60) g.rank = "great" }
+  if (hot) { g.score = Math.min(g.score, 45); g.rank = "okay"; sound.play("sizzle"); g.sh.act?.("melt", tired ? 9 : 5); const p = gv(g).clone().add(V(0, g.sh.headY() * .92, .04)); for (let i = 0; i < 14; i++) setTimeout(() => S === s && World.bit(p.clone().add(V((Math.random() - .5) * .16, -Math.random() * .1, 0)), V(0, -.05, .05), { c: 0xe8d8b4, s: .012, y: .76, l: 2.6 }), i * 130) } else if (why) { g.score = Math.min(g.score, 40); g.rank = "okay" } else { g.tip = WAX.tip; if (g.score >= 60) g.rank = "great" }
   for (const [i, t] of L.entries()) { say(g, t, 3.4); if (i === 0) await wait(hot ? 2300 : 1300); else await wait(tired ? 3000 : 1500); if (S !== s) return }
   store.set("prog", prog); if (!hot || why) { waxOpen(g, true); await wait(1900); if (S !== s) return; waxOpen(g, false) } g.sh.big = 1; endMode(true); if (hot) toast("卓に、ロウのしずくが落ちている", 2800); g.until = S.t + 2.6;
 }
@@ -1157,6 +1163,7 @@ function step(dt) {
   { const c = G.find(g => g.cold && g.seat != null && /ask|hold|eat/.test(g.st)), n = c ? c.seat : -1; if (n !== (S.snuf ?? -1)) { S.snuf = n; snuff(n) } }
   for (const g of G) if (g.cold && g.st === "hold") { const a0 = anger(g); g.wt = Math.min(limit(g) * .78, g.wt + dt * (go1 || S.dark ? 0 : busyH ? .5 : 1)); const a = anger(g); [.4, .7].forEach((z, k) => { if (a0 < z && a >= z) say(g, WAX.wait[k], 4) }) }
   for (const g of G) if (g.st === "hold" && !g.cold && !S.dark && !g.mad) { const a0 = anger(g); g.wt += dt * (go1 ? 0 : busyH ? .5 : 1) * (S.wind <= 0 ? 1.7 : 1) * (has("cover") && matchDish(g) ? .35 : 1) * (coaching() ? .3 : 1); const a = anger(g); g.sh.ang = clamp((a - .5) / .5, 0, 1) * .55; g.sh.mo = a > .82 ? .3 : 0; for (const [z, k] of [[.55, "wait1"], [.82, "wait2"]]) if (a0 < z && a >= z) { say(g, pick((g.suva ? SUVA : LINES)[k]), 3); if (g.suva) g.sh.act(k === "wait1" ? "cold" : "talk", 2.6); sound.play("growl", World.room === "dining" ? .5 : .25); if (World.room !== "dining") toast(`${SEAT[g.seat]}の客が、${k === "wait1" ? "いらだっている" : "怒りだしそうだ"}`) } if (a >= 1 && !S.mode && !World.rig.path) { g.enc ? encoreLate(g) : rage(g, g.burst ? "left" : "late"); break } }
+  for (const g of G) if (g.cold && g.sh.pup && !g.sh.dead && !g.first) g.sh.pup.say = !!g.say && S.t < g.sayT - 1.1;
   for (const g of G) if (g.suva && !g.sh.dead) { g.sh.pup.say = !!g.say && S.t < g.sayT - 1.1; if (g.st === "hold" && !g.cooled && !has("cover")) { const d = matchDish(g); if (d && S.t - (d.at ?? S.t) > SUVA.warm) { g.cooled = 1; toast(SUVA.cooling) } } }
   for (const g of G) { if (g.say && g.sayT < S.t) g.say = null; if (g.st === "eat" && g.until && S.t > g.until) g.more ? again(g) : encoreReady(g) ? encore(g) : leave(g); if (g.st === "eat" && g.until && !g.not) g.sh.G.position.y = lift(g.sh) + Math.max(0, Math.sin(now * 6)) * -.02 }
   S.burners.forEach((b, i) => {
@@ -1220,7 +1227,7 @@ async function tale(st, done) {
   const face_ = {}; let kn = 0, kl = null, base = r; if (JSON.stringify(st.lines).includes('["keel"')) { const at = KEEL_AT[r], [tx, ty] = World.hall ? [0, 3.9] : World.TB[1], h = S?.keel; if (h) h.hid = 1; kl = World.shade("keel", r === "reception" ? "reception" : r); kl.G.position.copy(r === "dining" ? W(r, tx + (cast.some(c => c.k === "satan") ? 2.7 : 1.45), ty + .75, 0) : W(r, at[0] + (cast.some(c => c.k === "satan") ? -1 : 0), at[1], 0)); cast.push(kl) }
   show(`<button class="tale" aria-label="つぎへ"><div class="box"></div></button><div class="asks" hidden></div><button class="skip">とばす</button>`); const put = () => {
     const l = LN[i], A = $(".asks"); if (l.ask) { A.hidden = false; const n = prog.clues.length; A.innerHTML = l.ask.map((o, k) => (o.need || 0) <= n ? `<button data-k="${k}">${o.t}</button>` : `<button disabled>？？？<small>帳面の頁が、あと${o.need - n}枚</small></button>`).join(""); A.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const o = l.ask[+b.dataset.k]; if (o.end) { if (!prog.ends.includes(o.end)) { prog.ends.push(o.end); store.set("prog", prog) } S.end = o.end } o.on?.(); A.hidden = true; sound.play("pick"); LN = o.go; i = 0; put() }; return }
-    const [who, s] = l, box = $(".box"); box.className = "box" + (who ? who === "satan" ? " sa" : "" : " n"); box.innerHTML = (who ? `<b>${{ me: "主人公", guest: "影の客", satan: "サタン", keel: "キール・シャルメナ", beel: "ベルゼブブ", wax: "ロウソクの客", suva: "スヴァカ" }[who]}</b>` : "") + s; look(who); if (who === "satan") voice(cast.find(c => c.k === "satan"), s); st.talk?.(who, s); if (l[2]) st.act?.(l[2]) }, fin = () => { if (dim) World.setLevel(1); hide(); uncast(); done() };
+    const [who, s] = l, box = $(".box"); box.className = "box" + (who ? who === "satan" ? " sa" : "" : " n"); box.innerHTML = (who ? `<b>${{ me: "主人公", guest: "影の客", satan: "サタン", keel: "キール・シャルメナ", beel: "ベルゼブブ", wax: "ロウソクの客", suva: "スヴァカ" }[who]}</b>` : "") + s; look(who); if (who === "satan") voice(cast.find(c => c.k === "satan"), s); if (who === "wax") voice(S?.guests.find(g => g.cold && g.first)?.sh || cast.find(c => c.k === "wax"), s); st.talk?.(who, s); if (l[2]) st.act?.(l[2]) }, fin = () => { if (dim) World.setLevel(1); hide(); uncast(); done() };
   { const om = cast.some(c => c.sig), [tx, ty] = World.hall ? [0, 3.9] : World.TB[1]; const up = cast.some(c => c.k === "satan");   // サタンは、下から見上げる
     if (om) World.ST.omen = up ? r === "reception" ? [["reception", .06, -1.72, 1.2], ["reception", 0, -3.3, 1.46], 54] : [["dining", tx + .16, ty - .78, 1.22], ["dining", tx + .02, ty + .84, 1.42], 54] : r === "reception" ? [["reception", .08, -1.3, 1.46], ["reception", 0, -3.4, 1.46], 48] : [["dining", tx + .26, ty - 1.55, 1.44], ["dining", tx + .04, ty + .6, 1.26], 48]; World.ST.meet = [["reception", .06, -1.55, 1.46], ["reception", 0, -3.45, 1.5], 46]; base = om ? "omen" : st.near ? "meet" : r === "dining" && sh.length === 1 ? "table1" : r; const near = st.near && S?.guests.map(g => g.sh).find(h => h.r === "reception" && !h.hid), rest = cast.filter(c => c !== kl && !c.side); if (open && kl) { kl.vis = 0; kl.u.uIn.value = 0 }
     for (const w of ["keel", "satan", "beel", "guest", "wax", "suva"]) { const h = w === "keel" ? kl : w === "satan" || w === "beel" ? rest.find(c => c.k === w) : near || rest.find(c => !/^(satan|beel)$/.test(c.k)); if (h && (w === "keel" || tallView())) { World.ST["face_" + w] = frame(h, r, World.ST[base][0], { low: h.seat ? .82 : .9 }); face_[w] = 1 } }

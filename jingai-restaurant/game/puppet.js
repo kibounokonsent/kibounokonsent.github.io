@@ -256,3 +256,90 @@ const SATAN_RIG = (() => {
   const RIG = { pose, step, make, mesh, CX, H: 384.5, tall: 2.06, line: [.34, .008, .012], lineW: 1.15, aura: 1, FEELS, READ, KEYS: [...new Set(Object.values(FEELS).flat().flatMap(Object.keys))] };
   return RIG;
 })();
+
+/* ロウソクの客。座標は元の SVG の単位（横 107、縦 397.2）。部品は tools/wax
+   P.op＝頭の開き（0 閉じている、1 開いている）。ふだんの頭が、いちどふくらんでから割れ、ロウの角と芯が伸びる。
+   目も口もないので、気持ちは、うなずき・首かしげ・胸にあてた手・背筋で見せる。P.me＝溶けぐあい（熱い皿を食べたとき）。服の歯車は、時計のように、ひと刻みずつ回る */
+const WAX_RIG = (() => {
+  const CX = 52, HIP = 158, D = Math.PI / 180, NK = 72, RIM = 41, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => (x = cl(x)) * x * (3 - 2 * x), sin = Math.sin, cos = Math.cos, mix = (a, b, k) => a + (b - a) * k;
+  const rot = (x, y, cx, cy, r) => { const c = cos(r), s = sin(r), a = x - cx, b = y - cy; return [cx + a * c - b * s, cy + a * s + b * c] };
+  const SH = [27, 84], EL = [11, 148], WR = [56, 114], SR = [80, 84], ER = [102, 143], WB = [39, 149], GEAR = { wA: [28.3, 90.3, 1], wT: [51.25, 85.55, -1.6], wB: [31.45, 130.85, -1.4] };
+  /* 腕。角度は絵の上での向き（度。右が 0、下が 90）。絵のとおり＝話すときの姿勢（右手を胸に、左手を背に）。ほかの場面では、手首の行き先から肩と肘を決める */
+  const an = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) / D, le = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), L0 = [an(SH, EL), an(EL, WR), -65], R0 = [an(SR, ER), an(ER, WB), 202];
+  const ik = (S, a, b, W, q) => { const d = Math.min(le(S, W), a + b - .5), g = Math.atan2(W[1] - S[1], W[0] - S[0]) + q * Math.acos(cl((a * a + d * d - b * b) / (2 * a * d), -1, 1)), E = [S[0] + cos(g) * a, S[1] + sin(g) * a]; return [g / D, an(E, W)] };
+  const toL = (W, h) => { const [a, f] = ik(SH, le(SH, EL), le(EL, WR), W, 1); return [a - L0[0], f - L0[1], h - L0[2]] }, toR = (W, h) => { const [a, f] = ik(SR, le(SR, ER), le(ER, WB), W, -1); return [a - R0[0], (f + 360) % 360 - R0[1], h - R0[2]] };
+  const HL = { talk: [0, 0, 0], rest: toL([40, 157], 3), watch: toL([34, 164], -14), table: toL([37, 163], 2) };
+  const HR = { back: [0, 0, 0], hang: [78 - R0[0], 97 - R0[1], 90 - R0[2]], table: toR([70, 168], 184), cheek: [56 - R0[0], 243 - R0[1], 236 - R0[2]] };
+  function pose(P, t) {
+    const m = P.m || {}, fw = m.fw || 0, bo = (m.bo || 0) * Math.abs(sin(t * 6)), lean = (P.sw * .5 + (m.le || 0)) * D, br = P.br, wk = P.wk, st = sin(P.ph), me = P.me, tr = 0, op = P.op, open = op > .22, e = cl((op - .22) / .78, 0, 1.25), sq = open ? cl(1 - e * 2.2) : cl(op / .22);
+    const body = (x, y) => { const w = sm((330 - y) / 150), k = HIP - y, up = cl(k / 90); return [x + (P.sw * .5 + st * wk * 2) * w + (k > 0 ? sin(lean) * k : 0) + (x - CX) * br * .012 * sm(1 - Math.abs(y - 100) / 45) + (x - CX) * fw * .06 * up + tr * w, y + ((m.dy || 0) + me * 2.4 - bo) * up - br * .9 * up + (k > 0 ? (1 - cos(lean)) * k : 0) - Math.abs(st) * wk * 2.2 * w] };
+    const [nx, ny] = body(CX, NK), hr = lean * .5 + P.hz * D, hc = cos(hr), hs = sin(hr);
+    const head = (x, y, d) => { const X = CX + (x - CX) * (1 - .04 * P.hx * P.hx) * (1 + .05 * me) + P.hx * d * 2.6, Y = NK - (NK - y) * (1 - .10 * me) + P.hy * d * 2, a = (X - CX) * (1 + fw * .06), b = (Y - NK) * (1 + fw * .06); return [nx + a * hc - b * hs + tr, ny + a * hs + b * hc] };
+    /* ロウのたれ：下へいくほど、体の動きに遅れて揺れる。溶けると伸びる */
+    const drip = (x, y) => { const k = cl((y - 46) / 26), z = k * k; return [x + (P.hair * 2 + sin(t * .9 + x * .2) * .25) * z, y + (me * (6 + 3 * sin(x * .7)) + .5 + .5 * sin(t * .5 + x * .3)) * z] };
+    const swell = (x, y) => { const k = cl((RIM + 14 - y) / 34); return [CX + (x - CX) * (1 + sq * .12 * k), y - sq * 3.6 * k] };
+    const hid = () => head(CX, 60, 0);
+    const lm = (.7 * sin(t * .7) + (m.a1 || 0)) * D, la = P.ax[0] * D + lm, lf = P.ax[1] * D + lm + (.9 * sin(t * .7 - .8) + P.talk * 1.1 * sin(t * 1.5) + (m.a2 || 0)) * D, lh = P.ax[2] * D + lf - P.ax[1] * D + (1.2 * sin(t * .7 - 1.5) + P.talk * 1.8 * sin(t * 1.5 - .9) + (m.a3 || 0)) * D, ra = (P.ax[3] - .6 * sin(t * .7 + .6)) * D, rf = (P.ax[4] - .9 * sin(t * .7) * P.free) * D, rh = (P.ax[5] - 1.2 * sin(t * .7 - .7) * P.free) * D;
+    const at = (x, y, c, r, p) => { const [a, b] = rot(x, y, c[0], c[1], r); return [a + p[0] - c[0], b + p[1] - c[1]] };
+    const arm = (x, y) => at(x, y, SH, la, body(SH[0], SH[1])), fore = (x, y) => at(x, y, EL, lf, arm(EL[0], EL[1])), armR = (x, y) => at(x, y, SR, ra, body(SR[0], SR[1])), foreR = (x, y) => at(x, y, ER, rf, armR(ER[0], ER[1]));
+    const leg = (x, y, L) => { const u = Math.max(0, L ? st : -st) * wk, k = cl((y - 160) / 220), p = body(x, y); return [p[0], p[1] - u * 13 * k * k] };
+    return (n, x, y) => {
+      if (n === "hC") return open ? hid() : head(...swell(x, y), .2);
+      if (n === "cap") { if (open) return hid(); [x, y] = swell(...drip(x, y)); return head(x, y, .55) }
+      if (n === "wk") { if (open) return hid(); const k = cl((30 - y) / 13); x += (P.hair * 1.4 + 0) * k; y -= sq * 3.6; return head(x, y + me * 2.5 * k, .45) }
+      if (n === "hO") return open ? head(...swell(x, y), .2) : hid();
+      if (n === "cO") { if (!open) return hid(); if (y >= RIM) { [x, y] = swell(...drip(x, y)); return head(x, y, .55) }
+        /* ロウの角：縁から外へひらく。先は遅れて、海のもののようにゆらめく */
+        const h = (RIM - y) / RIM, q = x < CX ? -1 : 1, f = Math.abs(x - CX) / 37, w = t * 1.3 + (q > 0 ? 1.1 : 0), b = P.bite; x = CX + (x - CX) * mix(1 - .72 * h, 1, e) * (1 + .1 * sq) + q * (sin(w - h * 2.6) * 1.5 + b * -7 * h) * h * e; y = RIM - (RIM - y) * mix(.08, 1, e) * (1 - .12 * b) + sin(w * 1.25 - f * 3 + 1) * 1.3 * f * h * e; return head(x, y, .5) }
+      if (n === "in") { if (!open) return hid(); /* 芯：なかから伸びる。食べるときは、前へ突き出す */ const h = cl((45 - y) / 44), b = P.bite, a = t * 1.7 - h * 2.8; x = CX + .7 + (x - CX - .7) * mix(.4, 1, e) + (sin(a) * 1.9 + sin(t * 2.6 - h * 4) * .6) * h * e; y = 45 - (45 - y) * Math.max(0, e) * (1 + .03 * sin(t * 1.9) + .14 * b); return head(x, y, .35 + b * .2) }
+      if (GEAR[n]) { const [cx, cy, s] = GEAR[n], [a, b] = rot(x, y, cx, cy, P.tick * 45 * D * s), p = body(cx, cy); return [a + p[0] - cx, b + p[1] - cy] }
+      if (n === "uL") return arm(x, y);
+      if (n === "fo") return fore(x, y);
+      if (n === "ha" || n === "th") { const k = cl(Math.hypot(x - WR[0], y - WR[1]) / 42); return at(x, y, WR, lh + ((m.fg || 0) * k + sin(t * .9 - k * 2) * 1.2 * k) * D, fore(WR[0], WR[1])) }
+      if (n === "uR") return armR(x, y);
+      /* 左腕は、背にまわしているとき（bf bh）と、体の前に出しているとき（bF bH）で、重なりの順がちがう */
+      if (n === "bf" || n === "bF") return (n === "bF") === !!P.lay ? foreR(x, y) : hid();
+      if (n === "bh" || n === "bH") { if ((n === "bH") !== !!P.lay) return hid(); const k = cl(Math.hypot(x - WB[0], y - WB[1]) / 42); return at(x, y, WB, rh + sin(t * .9 - k * 2 + 1) * 1.6 * k * P.free * D, foreR(WB[0], WB[1])) }
+      if (n === "tie") { const k = cl((y - 84) / 26); x += P.slow * 2.2 * k * k; return body(x, y) }
+      if (n === "vL" || n === "sh") { const k = cl((y - 148) / 34); x += P.slow * 1.5 * k * k; return body(x, y) }
+      if (/^[sgt][LR]$/.test(n)) return leg(x, y, n[1] === "L");
+      return body(x, y);
+    };
+  }
+  const st0 = a => sin(a || 0);
+  function step(p, s, look, dt, t) {
+    const P = p.P, mv = !!p.say, go = (k, v, r) => P[k] += (v - P[k]) * Math.min(1, dt * r); p.t += dt; p.at -= dt; if (p.at < 0) p.act = ""; FEEL.step(RIG, p, mv, dt * .8); const m = p.m;
+    go("sw", sin(t * .41) * .35, 1.5); go("talk", mv ? 1 : 0, 4); go("me", p.act === "melt" ? 1 : m.me || 0, p.act === "melt" ? 1.1 : .7); P.wk = s.wk || 0; P.ph = s.ph || 0; P.br = .5 - .5 * cos(t * 1.1);
+    { const to = p.open ? 1 : 0, n = Math.max(1, Math.ceil(dt / .02)), h = Math.min(.1, dt) / n; for (let i = 0; i < n; i++) { p.ov += ((to - P.op) * (to ? 26 : 24) - p.ov * (to ? 8.2 : 9.4)) * h; P.op = cl(P.op + p.ov * h, 0, 1.22) } }
+    /* 食べる：開いているあいだ、二度ほど、ぐっとかぶりつく */
+    go("bite", p.act === "eat" && P.op > .8 ? Math.pow(cl(sin(t * 2.6) * 1.1), 2) : 0, 6);
+    { const f = t * .8, k = Math.floor(f), u = cl((f - k) * 7); P.tick = k + u * u * (3 - 2 * u) + .10 * sin(u * Math.PI) }
+    /* 腕：人と話すあいだは絵の姿勢。立って待つときは、右手をみぞおちの下に、左手を背に（腕は垂らさない）。熱いと、溶けた頭にそっと左手をそえる（ひかえめな人なので、どの動きも小さく、ゆっくり）。席では卓に手を重ね、ひまなときは懐中時計を見たり、立ったまま手を組んだりする */
+    p.tk = mv || p.hold ? 3.2 : p.tk - dt; p.it -= dt; const sit = !!s.seat; if (p.it < 0) { const k = p.idle; p.idle = k ? "" : Math.random() < .6 ? "watch" : sit ? "" : "table"; p.it = k ? 5 + Math.random() * 6 : 3.6 + Math.random() * 2 }
+    const hot = p.act === "melt" && p.at > 0, chat = p.tk > 0 && !hot, go_ = P.wk > .2, eat = p.act === "eat" || P.op > .3; if (chat || hot || go_ || eat) { p.idle = ""; p.it = Math.max(p.it, 2.5) }
+    const l = hot || chat ? "talk" : eat && sit ? "table" : p.idle || (sit ? "table" : "rest"), r = hot ? "cheek" : chat ? "back" : sit || p.idle === "table" ? "table" : "back", fr = r === "back" ? 0 : 1, near = Math.abs(P.ax[4] - HR.hang[1]) < 26; if (fr !== P.lay && near) P.lay = fr; const A = [...HL[l], ...(fr !== P.lay ? HR.hang : HR[r])];
+    if (l === "rest") { A[0] += st0(P.ph) * 1.5 * P.wk; A[1] += st0(P.ph) * 2 * P.wk }
+    { const n = Math.max(1, Math.ceil(dt / .02)), h = Math.min(.1, dt) / n; for (let q = 0; q < n; q++) for (let i = 0; i < 6; i++) { const k = [13, 11, 13][i % 3]; p.av[i] += ((A[i] - P.ax[i]) * k - p.av[i] * 1.9 * Math.sqrt(k)) * h; P.ax[i] += p.av[i] * h } } go("free", r === "back" ? 0 : 1, 3);
+    const wt = p.idle === "watch" && !chat && !hot ? 1 : 0; go("peek", wt, 3);
+    p.nl -= dt; if (p.nl < 0) { p.nl = 3 + Math.random() * 4; const w = Math.random() < .6; p.gx = w ? 0 : (Math.random() - .5) * .6; p.gz = (Math.random() - .5) * 2.4 }
+    const hx0 = P.hx; go("hx", cl((look * .6 + p.gx) * (1 - P.peek) + P.peek * .3 + (m.hx || 0), -1, 1), 3); go("hy", (mv ? .14 * sin(t * 1.8) : 0) + P.bite * .8 + P.peek * 1.3 + (m.hy || 0), 6); go("hz", p.gz * .5 + (mv ? .6 * sin(t * 1.1) : 0) + (m.hz || 0) + P.bite * 1.5 + P.peek * 7, 4);
+    const f = -(P.hx - hx0) / Math.max(dt, .004) * .5; const spr = (a, v, k, c, g) => { p[v] += (g - p[a] * k - p[v] * c) * dt; p[a] = cl(p[a] + p[v] * dt, -1.6, 1.6) }; spr("h", "hv", 50, 5, f * 20 + (P.hz - p.z0) / Math.max(dt, .004) * -.4 + s.vx * 10); p.z0 = P.hz; spr("c", "cv", 14, 2.8, f * 6 + s.vx * 14); P.hair = p.h; P.slow = p.c;
+  }
+  const make = () => ({ P: { hx: 0, hy: 0, hz: 0, br: 0, sw: 0, talk: 0, op: 0, me: 0, bite: 0, tick: 0, hair: 0, slow: 0, wk: 0, ph: 0, ax: [0, 0, 0, 0, 0, 0], lay: 0, free: 0, peek: 0 }, av: [0, 0, 0, 0, 0, 0], tk: 0, hold: 0, idle: "", it: 4, open: 0, ov: 0, t: 0, act: "", at: 0, nl: 2, gx: 0, gz: 0, z0: 0, h: 0, hv: 0, c: 0, cv: 0, m: {}, mv: {}, em: "base", eh: 0 });
+  function mesh(A) {
+    const V = [], uv = [], ix = [], gl = []; for (const [n, x, y, w, h, ax, ay, aw, ah] of A.parts.flatMap(q => q[0] === "co" ? [q, ...["bh", "bf"].map((k, i) => [["bH", "bF"][i], ...A.parts.find(o => o[0] === k).slice(1)])] : [q])) { const cell = /^(cO|in|cap)$/.test(n) ? 3.4 : /^w/.test(n) ? 7 : 9, nx = Math.max(2, Math.min(24, Math.ceil(w / cell))), ny = Math.max(2, Math.min(24, Math.ceil(h / cell))), b = V.length; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = i / nx, c = j / ny; V.push([n, x + w * a, y + h * c]); uv.push((ax + aw * a) / A.aw, 1 - (ay + ah * c) / A.ah); gl.push(0) } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = b + j * (nx + 1) + i; ix.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2) } } return { V, uv, ix, gl };
+  }
+  /* 気持ちごとの姿勢。a1 a2 a3＝胸にあてた手の、肩・肘・手首（度。+で胸からおりる）、fg＝指、dy＝腰を落とす、me＝溶けぐあい */
+  const FEELS = {
+    base: [{}, { hz: 3.5, le: .5 }, { hz: -3, a2: 2, a3: -3 }],
+    bow: [{ le: 6, fw: 1, hy: 1, a2: 5, a3: 3, dy: 2 }, { le: 5, fw: .8, hy: .9, hz: 3, a2: 3, dy: 1.6 }],
+    glad: [{ hy: .3, hz: 3.5, a2: -2, le: 1.5, fw: .3 }, { hy: .4, hz: -3, a3: -3, le: 1.5, fw: .3 }],
+    shy: [{ hy: .7, hz: -4, hx: -.2, a3: 3, dy: 1.6, le: -.8 }, { hy: .6, hz: 4, hx: .25, a2: -2, dy: 1.4, le: .8 }],
+    hot: [{ hy: .5, hz: -4, le: -1.5, dy: 1, me: .7 }, { hy: .6, hz: 4, le: 1.2, dy: 1.2, me: .7 }],
+    sad: [{ hy: .9, hz: 3.5, dy: 2.6, le: 1, a3: 3, me: .25 }, { hy: .9, hz: -4, dy: 2.4, le: -1, me: .25 }],
+    ask: [{ hz: 4.5, hx: .2, fw: .3, a3: -3 }, { hz: -4.5, hx: -.2, fw: .3, a3: 3 }]
+  };
+  const READ = [["hot", /熱っ/], ["sad", /溶けてしまい|すみません|休みます|いいんです|違うよう|帰ったほう|かまいませんので|大丈夫/], ["glad", /おいしい|覚えていて|溶けずに|よかった|来て、|食べるんですよ/], ["bow", /ありがとう|おや|こんばんは|お願い|ごちそうさま|しまっておき/], ["shy", /言いだせ|できれば|お手数|おどろかせ|せっかく|待つのは/], ["ask", /か[。？]|ますか|よく、聞かれ/]];
+  const RIG = { pose, step, make, mesh, CX, H: 397.2, tall: 1.975, FEELS, READ, KEYS: [...new Set(Object.values(FEELS).flat().flatMap(Object.keys))] };
+  return RIG;
+})();
