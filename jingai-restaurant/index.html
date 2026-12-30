@@ -17,9 +17,9 @@
 <meta name="twitter:title" content="人外レストラン｜設定・資料集">
 <meta name="twitter:description" content="サタンが作り出した、人外たちのためのレストラン。深夜営業の資料集へようこそ。">
 <meta name="twitter:image" content="ogp.png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -273,6 +273,11 @@ a.tool{text-decoration:none}
 }
 #credit{position:fixed;inset:0;margin:auto;width:min(460px,88vw);height:fit-content;max-height:92vh;overflow:auto;z-index:3;padding:14px 22px 18px;text-align:center;background:rgba(14,6,6,.96);border:1px solid rgba(207,167,101,.45);color:#efe2c6;font-size:15px;line-height:1.7}#credit .tool{margin-top:14px}#credit[hidden]{display:none}#credit dt{margin-top:8px;font-size:13px;color:#d8b06a}#credit dd{margin:0}
 @media (max-height:480px) and (orientation:landscape){#start{grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding-inline:28px}#start h2{grid-area:1/1;margin:0;font-size:min(8.4vw,64px)}#start .take{grid-area:1/2;margin:0;zoom:.78}#start .start-row{grid-area:2/1/3/3;margin:0}}
+/* 題字（コンセントのロゴ） */
+#start h2 .logo{display:block;width:min(80vw,680px,92vh);height:auto;margin:auto;filter:drop-shadow(0 3px 3px #0009) drop-shadow(0 0 22px #000c)}#start h2{letter-spacing:0;padding-left:0;transform:translateY(9vh)}#start h2 small{margin-top:-.1em}
+@media (max-width:700px){#start h2{transform:translateY(6vh)}}
+.brand b img{display:block;height:1.15em;width:auto}
+@media (max-height:480px) and (orientation:landscape){#start h2 .logo{width:min(48vw,400px)}#start h2{transform:translateY(4vh)}}
 </style>
 </head>
 <body>
@@ -281,7 +286,7 @@ a.tool{text-decoration:none}
 
 <div class="app" id="app">
   <header class="topbar">
-    <div class="brand"><button id="home" aria-label="人外レストラン（開店画面へ）"><b>人外レストラン</b></button><span class="clock" id="clock">深夜営業</span></div>
+    <div class="brand"><button id="home" aria-label="人外レストラン（開店画面へ）"><b><img src="img/logo-text.svg" width="330" height="54" alt=""></b></button><span class="clock" id="clock">深夜営業</span></div>
     <div class="search-wrap">
       <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
       <label class="sr" for="q">資料を探す</label>
@@ -324,14 +329,14 @@ a.tool{text-decoration:none}
 
 <!-- 開始画面 -->
 <section id="start" aria-label="開店">
-  <h2>人外レストラン<small>深夜営業</small></h2>
+  <h2><img class="logo" src="img/logo-dark.svg" width="330" height="115" alt="人外レストラン"><small>深夜営業</small></h2>
   <button class="take" id="take"><span class="paper">
     <span class="row"><b>No.0001</b></span>
     <span class="row"><span>品名</span><span>――</span></span>
     <span class="row"><span>来店客</span><span>人外</span></span>
     <span class="cta">伝票を受け取る</span></span></button>
   <div class="start-row"><button class="tool" id="start-sound" aria-pressed="true">店内の音：あり</button><a class="tool" id="start-game" data-game>ゲームで遊ぶ</a><button class="tool" id="start-credit" aria-expanded="false" aria-controls="credit">クレジット</button></div>
-  <dl id="credit" hidden><dt>原作・世界観・キャラクター</dt><dd>コンセント</dd><dt>サイトの制作・3Dの店内・音</dt><dd>Claude（Anthropic）</dd><dt>書体</dt><dd>しっぽり明朝 B1、Zen Old Mincho、Cormorant SC<br>（SIL Open Font License）</dd><dt>道具</dt><dd>Blender</dd><dd><button class="tool" id="credit-x">閉じる</button></dd></dl>
+  <dl id="credit" hidden><dt>原作・世界観・キャラクター・題字</dt><dd>コンセント</dd><dt>サイトの制作・3Dの店内・音</dt><dd>Claude（Anthropic）</dd><dt>書体</dt><dd>しっぽり明朝 B1、Zen Old Mincho、Cormorant SC<br>（SIL Open Font License）</dd><dt>道具</dt><dd>Blender</dd><dd><button class="tool" id="credit-x">閉じる</button></dd></dl>
 </section>
 
 <script>
@@ -425,13 +430,22 @@ const DOCS=[
    body:["このレストランは、サタンが作り出したものである。店は地獄の底にある。","訪れるのは人外、すなわち怪物たち。彼らはここで食事をとる。"],
    open:["サタンがこの店を作った理由","いつから営業しているか"],rel:["satan","hero","guests","overview"]},
   {id:"satan",cat:"world",pic:"satan",title:"サタン",no:"W-002",summary:"このレストランを作り出した存在。",
-   body:["人外レストランを作り出した存在。","怒った客が主人公に迫ると、あいだに入って抑える。ただし、その分は主人公の給料から差し引く。"],open:["姿・性格"],rel:["origin","hero","guests"]},
+   body:["人外レストランを作り出した存在。","怒った客が主人公に迫ると、あいだに入って抑える。ただし、その分は主人公の給料から差し引く。","身長は193cm。四枚の翼と、獣の耳、巻いたツノを持つ。瞳には魔法陣が浮かんでいる。"],open:["性格"],rel:["origin","hero","guests"]},
+  {id:"castle",cat:"world",pic:"castle",title:"サタンの城",no:"W-003",summary:"ルシファーがサタンにくれた城。人外舞踏会が開かれる。",
+   body:["ルシファーがサタンに贈った城。レストランとは別の場所にあり、城の広間は、赤を基調に紫の光が差す。","ここで、サタンが悪魔たちの集まり「人外舞踏会」を開く。広間の席に着いた悪魔たちが、料理と飲み物をつぎつぎに頼む。","舞踏会は、サタンが店を去る少し前に開かれる。物語の変わり目にあたる夜である。"],
+   open:["城のある場所","贈られたいきさつ"],rel:["satan","guests","dish"]},
   {id:"hero",cat:"creature",pic:"hero",title:"主人公",no:"C-001",summary:"弱気な人外。客たちに料理を提供する。",
-   fields:[["種別","人外"],["性格","弱気"],["役割","客に料理を提供する"],["名前",null],["外見",null],["食性",null]],
+   fields:[["種別","人外"],["性格","弱気"],["役割","客に料理を提供する"],["身長","157cm"],["名前",null],["外見",null],["食性",null]],
    body:["レストランで働き、訪れる人外たちに料理を出す。","接客に失敗すると客を怒らせてしまうが、サタンが抑えるので、食べられることはない。その分は給料から引かれる。"],rel:["guests","kitchen","dish","overview"]},
-  {id:"guests",cat:"creature",pic:"guests",title:"来店する人外たち",no:"C-000",summary:"店を訪れて食事をする客。個別の記録は未登録。",
-   fields:[["種別","人外（怪物）"],["目的","食事"],["個別記録","0 件"]],
-   body:["レストランを訪れ、食事をする人外たち。","料理が遅い、焦げている、生焼け、注文と違う。そうしたことがあると怒りだす。","「若い男がいい」「老人がいい」など、肉の好みを持つ客もいる。","一体ごとの記録（特徴・生態・食性・性格）は、設定が決まりしだい個別の記事として追加する。"],rel:["hero","dining","dish"]},
+  {id:"guests",cat:"creature",pic:"guests",title:"来店する人外たち",no:"C-000",summary:"店を訪れて食事をする客たち。",
+   fields:[["種別","人外（怪物）"],["目的","食事"],["個別記録","1 件（スヴァカ）"]],
+   body:["レストランを訪れ、食事をする人外たち。なかには、元は人間だった者もいる。","人をいたぶって楽しむような者は、少ない。ただし、刹那の奈落は堕落した魂の行き先でもあり、生前の憎しみから人を見下している者もいる。","料理が遅い、焦げている、生焼け、注文と違う。そうしたことがあると怒りだす。","「若い男がいい」「老人がいい」など、肉の好みを持つ客もいる。","一体ごとの記録（特徴・生態・食性・性格）は、設定が決まりしだい個別の記事として追加する。"],rel:["suvaka","hero","dining","dish"]},
+  {id:"keel",cat:"creature",pic:"keel",title:"キール・シャルメナ",no:"C-002",summary:"店のシェフで、主人公の同僚。怪物であることを誇っている。",
+   fields:[["種別","人外（怪物）"],["身長","182cm"],["役割","シェフ"],["一人称","オレ"],["家族","弟がひとり"]],
+   body:["店のシェフで、主人公の同僚。シェフ帽とツノが目印。","恐ろしい怪物であることに誇りを持っていて、人を脅かすのが好き。","荒っぽく、よく悪口を言い、「キキキッ」と笑う。面倒くさがりで、人には厳しく、自分には優しい。","弟がいるが、気にしていない。"],open:["弟の名前と居場所","店で働くようになったいきさつ"],rel:["hero","kitchen","dish"]},
+  {id:"suvaka",cat:"creature",pic:"suvaka",title:"スヴァカ",no:"C-003",summary:"店を訪れる客。蜘蛛の悪魔で、もとは人間。",
+   fields:[["種別","蜘蛛の悪魔（元人間）"],["身長","188cm"],["役割","店の客"],["苦手","寒さ"],["蘇らせた者","ベルゼブブ"]],
+   body:["店を訪れる客のひとり。蜘蛛の悪魔で、腕が六本ある。","もとは人間だった。家族と雪山でスキーをしていたとき、猛吹雪ではぐれ、雪崩に巻き込まれて命を落とした。","その後、ベルゼブブの手によって、蜘蛛の悪魔としてよみがえった。","いまの姿を気に入っていて、悪いことだとは思っていない。むしろ、ベルゼブブには感謝している。","雪山での最期が原因なのか、寒さを極端に嫌っている。"],open:["人間だったころの名前","はぐれた家族のその後"],rel:["guests","dining","castle"]},
   {id:"reception",cat:"facility",title:"受付",no:"F-01",summary:"レストランの受付。",scene:"reception",
    body:["レストランにある受付。"],open:["用途の詳細","内装・設備"],rel:["guests","dining","origin"]},
   {id:"dining",cat:"facility",title:"客席",no:"F-02",summary:"人外の客が食事をとる場所。",scene:"dining",
@@ -441,8 +455,9 @@ const DOCS=[
   {id:"butchery",cat:"facility",title:"解体所",no:"F-04",summary:"血まみれの解体所。料理に使う肉を切り分ける。",scene:"butchery",
    body:["レストランにある解体所。料理に使う人の肉を、部位ごとに切り分ける。","床も壁も血にまみれている。切り離した手足や骨は、それぞれ別にまとめて置かれている。","肉のもとは、壊された世界の死骸。サタンの契約者、破壊之王が世界を壊すと、そこの死骸がひとりでにサタンのもとへ流れてくる。"],open:["設備・道具"],rel:["kitchen","dish"]},
   {id:"dish",cat:"menu",pic:"dish",title:"料理について",no:"M-000",summary:"人肉を使った料理を、人外の客に提供する。",
-   body:["この店の料理には人肉が使われる。","客である人外たちに向けてつくられる料理である。"],
-   open:["料理ごとの名前・材料・レシピ","客ごとの好みとの対応"],rel:["kitchen","butchery","guests"]},
+   body:["この店の料理には人肉が使われる。","刹那の奈落には、美しき世界の牛のような、おいしい動物がいない。似た怪物の家畜はいるが、味はかなり落ちる。手に入る肉のなかで、いちばんおいしいのが人の肉である。","魂のない獣は、扉を通じて刹那の奈落へ送ることもできない。人とちがって脆く、奈落では肉体が崩れてしまうためである。","料理の名は、彼らなりの人のまねである。人を見下してつけたものではない。"],
+   fields:[["もも","ももロースト・赤ワインのジュ／もも肉のタルタル"],["かた","かた肉のドーブ"],["あばら","骨つきあばらのグリエ"],["きも","フォワのソテー・香草風味"],["ほほ","ほほ肉のブルゴーニュ風"],["ほね","骨のブイヨン"],["ロース","ロースのエントレコート／ロースのコートレットサンド"],["血","血のチェルニナ"],["飲み物","サン・ルージュ（若い血）／サン・ヴュー（古い血）／サン・ムスー（泡の血）"]],
+   open:["くわしいレシピ","客ごとの好みとの対応"],rel:["kitchen","butchery","guests"]},
   {id:"overview",cat:"guide",pic:"overview",title:"ゲーム概要",no:"G-001",summary:"地獄の底で、人外の客に料理を出すレストランゲーム。",
    fields:[["舞台","地獄の底のレストラン"],["遊び方","注文を聞き、肉を切り、調理して運ぶ"],["操作","クリックかタップ。画面をなぞると見回せる"]],
    body:["訪れる人外たちに、人肉を使った料理を提供するレストランゲーム。","客は人外ばかりで、ホラーと血の表現がある。遅い、焦げている、生焼け、注文と違う。そんな料理を出すと、客は怒って迫ってくる。","物語が進むごとに、やることが増えていく。"],
@@ -490,7 +505,7 @@ const picOf=d=>d.pic||d.scene||CATS[d.cat].scene||"dining";
 function renderHead(d){
   return `<button class="mobile-back" id="mback">一覧へ戻る</button><h1>${d.title}</h1><p><b>${d.no}</b><span>${CAT_FULL[d.cat]}</span><span>確定設定のみ</span></p>`;
 }
-const GAME_CARD=`<a class="game-card" href="${GAME_URL}"><img src="img/game-s.webp" alt="" loading="lazy" width="960" height="540"><span><b>ゲームで遊ぶ</b><small>試作版。料理の名前や客の姿、せりふは仮のもの。血の表現があります</small></span></a>`;
+const GAME_CARD=`<a class="game-card" href="${GAME_URL}"><img src="img/game-s.webp" alt="" loading="lazy" width="960" height="540"><span><b>ゲームで遊ぶ</b><small>試作版。客の姿やせりふは仮のもの。血の表現があります</small></span></a>`;
 function renderDoc(d){
   const fields=d.fields?`<dl class="fields">${d.fields.map(([k,v])=>`<dt>${k}</dt><dd>${v===null?'<span class="unset-v">未記入</span>':v}</dd>`).join("")}</dl>`:"";
   const list=d.list?`<h2>確認事項</h2><ol>${d.list.map(x=>`<li>${x}</li>`).join("")}</ol>`:"";
@@ -534,7 +549,7 @@ q.addEventListener("input",()=>{drawStops();drawList(false);app.classList.remove
 
 /* ---------- 店内の絵 ----------
    LIT：絵の中の灯りの位置 [横%, 縦%, 大きさ%]。FOCUS：狭い画面で中央に置く横位置（%） */
-const LIT={"start":[[50.35,13.71,7.1],[43.83,15.09,6.9],[56.77,15.23,6.9],[40.42,18.5,6.5],[59.94,18.71,6.5],[48.01,68.6,6.4],[52.25,68.6,6.4],[50.13,66.83,6.4],[41.06,22.17,6.0],[59.07,22.35,6.0],[44.76,24.78,5.6],[55.23,24.88,5.6],[49.98,25.73,5.5],[19.01,73.18,5.2]],"origin":[[31.39,28.03,5.7],[34.72,28.11,5.6],[81.73,29.21,5.4],[84.72,29.28,5.3],[55.27,55.77,3.6],[56.68,54.59,3.6],[58.09,55.75,3.6]],"satan":[[7.56,6.09,10.9],[14.07,6.15,10.9],[59.95,65.95,5.4],[64.3,65.95,5.4],[62.12,64.13,5.4]],"reception":[[75.01,22.42,12.5]],"dining":[[34.49,55.41,7.1],[37.38,52.98,7.1],[40.2,55.19,7.0],[30.49,-4.53,6.4],[44.75,-2.99,6.2],[37.74,-2.69,6.1],[72.97,56.67,5.0],[17.83,21.34,4.7],[20.73,21.47,4.7],[50.89,22.8,4.4],[53.36,22.91,4.3],[76.24,23.92,4.1],[78.4,24.01,4.0]],"guests":[[63.96,25.6,18.2],[57.03,19.29,17.8],[50.45,24.94,17.3],[9.92,28.18,8.4]],"dish":[],"kitchen":[[24.95,7.59,8.7],[82.5,83.85,6.9],[64.62,66.89,6.5],[74.99,66.67,6.4],[94.96,66.25,6.2]],"hero":[[29.45,16.55,9.7]],"overview":[[26.78,59.99,11.5]],"butchery":[[67.28,35.03,9.3]]};
+const LIT={"start":[[50.35,13.71,7.1],[43.83,15.09,6.9],[56.77,15.23,6.9],[40.42,18.5,6.5],[59.94,18.71,6.5],[48.01,68.6,6.4],[52.25,68.6,6.4],[50.13,66.83,6.4],[41.06,22.17,6.0],[59.07,22.35,6.0],[44.76,24.78,5.6],[55.23,24.88,5.6],[49.98,25.73,5.5],[19.01,73.18,5.2]],"origin":[[31.39,28.03,5.7],[34.72,28.11,5.6],[81.73,29.21,5.4],[84.72,29.28,5.3],[55.27,55.77,3.6],[56.68,54.59,3.6],[58.09,55.75,3.6]],"reception":[[75.01,22.42,12.5]],"dining":[[34.49,55.41,7.1],[37.38,52.98,7.1],[40.2,55.19,7.0],[30.49,-4.53,6.4],[44.75,-2.99,6.2],[37.74,-2.69,6.1],[72.97,56.67,5.0],[17.83,21.34,4.7],[20.73,21.47,4.7],[50.89,22.8,4.4],[53.36,22.91,4.3],[76.24,23.92,4.1],[78.4,24.01,4.0]],"guests":[[63.96,25.6,18.2],[57.03,19.29,17.8],[50.45,24.94,17.3],[9.92,28.18,8.4]],"dish":[],"kitchen":[[24.95,7.59,8.7],[82.5,83.85,6.9],[64.62,66.89,6.5],[74.99,66.67,6.4],[94.96,66.25,6.2]],"hero":[[29.45,16.55,9.7]],"overview":[[26.78,59.99,11.5]],"butchery":[[67.28,35.03,9.3]]};
 const FOCUS={start:50,origin:58,satan:62,reception:62,dining:74,guests:56,dish:63,kitchen:42,hero:58,overview:58,butchery:66};
 const stage=$("#stage"),shots={};let shotNow="";
 function fit(el,id){

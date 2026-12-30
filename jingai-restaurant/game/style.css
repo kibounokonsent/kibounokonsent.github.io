@@ -9,7 +9,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #cv:active{cursor:grabbing}
 /* 画面の縁を落とし、ごく薄い粒子を重ねる */
 #lens{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 72% at 50% 46%,transparent 45%,rgba(4,1,2,.62) 100%)}
-#lens::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#lens::after{content:"";position:absolute;inset:0;opacity:.03;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.4 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #game{position:fixed;inset:0;pointer-events:none}
 #game.off{visibility:hidden}
 #labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .tale .box{position:absolute;left:50%;bottom:max(4vh,18px);transform:translateX(-50%);width:min(860px,calc(100% - 28px));min-height:148px;padding:22px 30px;background:var(--slip);color:var(--sink);font-size:20px;line-height:1.85;box-shadow:0 16px 40px #000b}
 .tale .box b{display:block;font:700 15px/1.4 var(--d);color:var(--stamp);margin-bottom:4px}
 .tale .box.n{background:rgba(18,9,9,.93);color:var(--ivory);border:1px solid var(--gold-dim)}
-.tale .box::after{content:"";position:absolute;right:20px;bottom:18px;border:7px solid transparent;border-top-color:var(--stamp);border-bottom:0;animation:bob 1.2s infinite}
+.tale .box::after{content:"";position:absolute;right:20px;bottom:18px;border:7px solid transparent;border-top-color:var(--stamp);border-bottom:0;animation:bob 1.2s steps(2) infinite}
 .skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-height:44px;padding:0 18px;background:rgba(18,9,9,.9);border:1px solid var(--gold-dim);border-radius:3px;z-index:3}
 .res{position:absolute;inset:0;overflow:auto;display:grid;place-items:center;padding:20px 14px;background:rgba(8,4,4,.42)}
 .sheet{width:min(560px,100%);padding:30px clamp(20px,5vw,40px) 30px;background:var(--slip);color:var(--sink);box-shadow:0 20px 50px #000c;animation:serve .6s var(--e)}
@@ -410,3 +410,96 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ph .choose.talk{padding:10px;gap:6px}.ph .choose.talk .kh img{width:52px;height:52px}.ph .choose.talk .kh p{font-size:16px}.ph .choose.talk>button{min-height:54px;padding:4px 8px}.ph .choose.talk>button b{font-size:14px}
 @media (max-height:480px) and (orientation:landscape){#coach{top:52px!important;right:auto!important;width:min(330px,42vw)!important}.ph .choose.talk .kh img{width:38px;height:38px}.ph .choose.talk{width:min(430px,58vw);left:auto;right:10px;margin:0;transform:none}.ph .choose.talk .kh img{margin:0}.ph .choose.talk>button small{font-size:11px}}
 .gearname{position:fixed;left:50%;top:14vh;translate:-50% 0;z-index:40;padding:12px 40px 14px;text-align:center;color:#ffe6ae;font:500 16px/1.5 var(--b);background:linear-gradient(90deg,#0000,#120707e6 22%,#120707e6 78%,#0000);animation:cin .5s;pointer-events:none}.gearname b{display:block;font:800 28px/1.4 var(--d);color:#ffd36b}
+
+/* キールと話す、の魔法陣 */
+#stn .kl .sg{flex:none;display:block;width:46px;height:46px;color:#e6c4ff;background:radial-gradient(#7a3fa0aa,#1a0a22 68%);border-radius:50%;filter:drop-shadow(0 0 5px #b465ff)}#stn .kl .sg svg{display:block;width:100%;height:100%}.sg .rn{transform-origin:50px 50px;animation:sgr 48s linear infinite;animation-delay:var(--d)}@keyframes sgr{to{transform:rotate(360deg)}}#stn .kl:has(i) .sg{color:#ffe08a;filter:drop-shadow(0 0 7px #ffb53c)}
+.ph #stn .kl .sg{width:38px;height:38px}@media (prefers-reduced-motion:reduce){.sg .rn{animation:none}}
+/* スマホの伝票：好みと焼き加減は、席の名と同じ段に出す（下の段だと切れる） */
+.ph .tk li:not(.ok) em{position:absolute;right:6px;top:5px;margin:0;padding:0 4px;font:700 11.5px/1.4 var(--d);letter-spacing:-.02em;color:#fff6e6;background:#a81c2a;border-radius:2px}.ph .tk li:not(.ok) em.cold{background:#2f6076}
+.ph .full .tk b{font-size:12px;letter-spacing:-.07em}.ph .tk:has(p),.ph .full .tk:has(p){padding-top:8px}.ph .tk p{font-size:11px;line-height:1.25}
+.ph .full .tk{min-width:76px}.ph .full .tk.vip:has(p){min-width:102px;flex:1.35 1 0;padding-inline:6px}
+@media (orientation:portrait){.ph .toe{top:calc(112px + env(safe-area-inset-top));scale:.82;transform-origin:0 0}}
+.ph .full .tk li:not(.ok) em{font-size:10.5px;padding:0 2px;right:4px}.ph .full .tk u::after{font-size:10.5px;letter-spacing:-.03em}.ph .full .tk u{left:5px}
+
+/* 色のついた客の札 */
+.rc .fc{width:100%;height:auto;align-self:start}.tk em.warm{color:#fff;background:#c2571a;padding:0 6px}.ph .tk li:not(.ok) em.warm{background:#c2571a}.ph .tk[data-n="4"]:has(em.warm) ol::after{content:"熱いうちに出す"}
+
+/* 題字（コンセントのロゴ）。紙の上は logo.svg、暗い画面は logo-dark.svg */
+.logo img{display:block;height:auto}#load h1.logo img{width:min(420px,72vw);margin:auto}.title .card h1.logo{margin:0;padding:0}.card h1.logo img{width:74%;margin:0 auto;mix-blend-mode:multiply}.card h1.logo+.hrs{margin-top:-4px}
+@media (max-height:480px) and (orientation:landscape){.title .card h1.logo{grid-area:1/1/4/2;width:250px;margin:0;align-self:center}.card h1.logo img{width:100%}}
+
+.shop h3 small{margin-left:10px;font:500 14px/1 var(--d);color:#7d1420}.shop .pn{margin:2px 0 14px;font-size:14.5px;line-height:1.7;color:#5a3a28}
+
+/* 読み込み画面：魔方陣の外の輪だけが、ゆっくり回る（logo-ring.svg が輪、logo-core.svg が中身と文字） */
+#load h1.turn{position:relative;width:min(420px,72vw);margin:12px auto 0}#load h1.turn img{position:relative;width:100%}#load h1.turn .rg{position:absolute;left:30.058%;top:-9.498%;width:39.96%;height:auto;animation:lgr 24s linear infinite;will-change:transform}@keyframes lgr{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){#load h1.turn .rg{animation:none}}
+
+/* デバッグの画面（debug.js） */
+.dbgr{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:8px 0 12px!important}.dbgr.two{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.dbgr button{min-height:48px;line-height:1.35!important}.dbgr small{display:block;font:400 12px/1.3 var(--d);opacity:.8}.dbgs{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}.dbgs label{display:flex;align-items:center;gap:8px;font:700 15px var(--d)}.dbgs select{min-height:44px;padding:0 10px;font:16px var(--d);color:inherit;background:#efe4cc;border:1px solid #9c7648;border-radius:0}#b-dbg[hidden]{display:none}
+
+/* キールと話す箱：横長の画面では、キールの右に置く */
+@media (min-aspect-ratio:1/1){.choose.talk{left:auto!important;right:max(18px,3vw)!important;margin:0!important;transform:none!important;width:min(560px,52vw)!important}}
+
+/* キールと向かい合っているあいだは、上の説明を引っこめる（頭にかぶらないように） */
+.hint{transition:opacity .25s}.facing .hint{opacity:0;pointer-events:none}
+/* 横長の画面では、せりふの箱が右下の台のボタンにかからない幅に */
+@media (orientation:landscape) and (min-height:481px){.facing #satan{max-width:max(340px,calc(100vw - 670px))}}
+
+/* 設定のつまみ */
+.sl{display:grid;grid-template-columns:6em auto 1fr auto;align-items:center;gap:10px;min-height:46px;font-size:16px}.sl i{font-style:normal;font-size:13px;color:#6b4a34}.sl span{font-weight:700;font-family:var(--d)}
+.sl input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(#5a3a28,#5a3a28) center/100% 3px no-repeat;cursor:pointer;touch-action:pan-y}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid #4a0a10;background:radial-gradient(circle at 36% 32%,#d8495a,#8c1420 62%,#5a0a12);box-shadow:0 2px 4px #0007}
+.sl input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:2px solid #4a0a10;background:radial-gradient(circle at 36% 32%,#d8495a,#8c1420 62%,#5a0a12)}
+.sl input:focus-visible{outline:2px solid #a81c2a;outline-offset:-6px}#p-set small{display:block;font-size:12px;opacity:.8}
+@media (max-width:420px){.sl{grid-template-columns:5em auto 1fr auto;gap:7px}}
+
+/* 遠火の術：使えるときは紫に光る。休んでいるあいだは、残りの秒 */
+.sv .g{position:relative}.sv.mg{border-image:none;border:1px solid #b98be0;box-shadow:0 0 0 1px #2a1040,0 0 16px #9b5cff99;background:#1d0f2b}.sv.mg .g::after{content:"";position:absolute;inset:-1px;border-radius:50%;box-shadow:inset 0 0 0 2px #c79bff,0 0 12px #9b5cff;animation:mgp 1s ease-in-out infinite alternate;pointer-events:none}@keyframes mgp{to{opacity:.35}}
+.mgc{position:absolute;right:-2px;bottom:-2px;min-width:22px;padding:0 4px;background:#2a1040;color:#e2ccff;border:1px solid #9b6cd0;font:700 13px/18px var(--d);text-align:center;pointer-events:none}
+.cast{position:absolute;inset:-14px;pointer-events:none;animation:cst .9s ease-out forwards;color:#d9b3ff}.cast svg{width:100%;height:100%}@keyframes cst{0%{transform:scale(.3) rotate(-90deg);opacity:0}30%{opacity:1}to{transform:scale(1.7) rotate(60deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sv.mg .g::after,.cast{animation-duration:.01s}}
+/* スマホでキールと話すとき：選択肢は短く、下に寄せて、キールを広く見せる */
+.choose.talk em{display:none;font-style:normal}
+.ph .choose.talk .kh img,.ph .choose.talk>button small,.ph .choose.talk>button em~b,.ph .choose.talk>button b:has(+em){display:none}.ph .choose.talk em{display:block;font:700 15px/1.3 var(--d)}
+.ph .choose.talk{padding:6px 8px 8px;gap:6px;border-image-width:14px}.ph .choose.talk .kh p{font-size:16px;line-height:1.45}.ph .choose.talk .kh b{display:inline;font-size:13px;margin-right:.7em}.ph .choose.talk>button{min-height:44px;padding:2px 6px;display:grid;place-items:center}.ph .choose.talk .no{min-height:44px;padding:2px 6px}
+@media (orientation:portrait){.ph:has(.choose.talk) #bar{visibility:hidden}.ph:has(.choose.talk) .choose.talk{bottom:calc(10px + env(safe-area-inset-bottom))}}
+@media (max-width:700px) and (orientation:portrait){.sv .gauge{width:44px;height:44px;margin:1px}}
+.gearname b{white-space:nowrap}.ph .choose.talk em{letter-spacing:0;white-space:nowrap;font-size:14.5px}
+
+/* 飲み物 */
+.dk{position:absolute;right:6px;bottom:9px;display:inline-flex;align-items:center;gap:2px;padding:1px 6px 1px 3px;font:700 13px/20px var(--d);font-style:normal;color:#4a1a10;background:#f6ecd6;border:1px solid #a4703a;box-shadow:0 1px 2px #0005}.dk svg,.cup svg{width:13px;height:19px;fill:none;stroke:#5a3a2a;stroke-width:1.5;stroke-linecap:round}.dk .w,.cup .w{stroke:none;fill:#a01528}.old .w{fill:#7a3418}.fizz .w{fill:#d45a5a}.dk.ok{opacity:.55;text-decoration:line-through}
+#tray .it.cup{display:grid;justify-items:center;align-content:center;gap:2px}#tray .it.cup svg{width:24px;height:34px;stroke:#efe0c2;stroke-width:1.1}
+.pourbar.cup{overflow:visible;bottom:calc(var(--bar) + 12px + env(safe-area-inset-bottom))}.pourbar.cup.old i{background:#6a2a14}.pourbar.cup.fizz i{background:#a82c38}.pourbar.cup b{z-index:2}.pourbar.cup u{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(115deg,#1a0d08 0 5px,#3a2214 5px 9px);opacity:.9}.pourbar.cup s{position:absolute;top:0;bottom:0;background:radial-gradient(circle at 4px 5px,#fff8 1.5px,#0000 2px) 0 0/9px 9px,#d99a92}
+.choose.cask em{font-style:normal;color:#8c1420;font-weight:700}
+
+.rcp small{display:block;margin-top:2px;font-size:13px;opacity:.75}
+#rooms.r3{grid-template-columns:repeat(3,minmax(0,1fr))!important}#pad.four{grid-template-columns:repeat(4,minmax(0,1fr))}#pad.four .pc{font-size:12.5px;min-height:44px;padding-inline:2px}#pad.four .pc small{font-size:10px;letter-spacing:-.05em;line-height:1.2}
+.full .tk b.lg{font-size:12px!important;letter-spacing:-.07em!important}@media (max-width:700px) and (orientation:portrait){.full .tk b.lg{font-size:10.5px!important;letter-spacing:-.09em!important}}
+@media (max-width:560px){.rcp{gap:8px;padding-inline:10px!important}.rcp img{width:104px}.rcp b{font-size:16px}}
+.wait{position:absolute;left:0;right:0;top:44%;text-align:center;font:700 18px var(--d);color:#ecd9b4;letter-spacing:.08em}
+.full .tk.vip q{display:none}.full .tk.vip s{top:3px!important;right:8px!important;font-size:11px}
+
+/* 記録の引き継ぎ */
+.sheet textarea.code{display:block;width:100%;margin:8px 0;padding:10px 12px;border:1px solid #8a6a4c;border-radius:2px;background:#fffaf0;color:#2a1810;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;resize:vertical;box-sizing:border-box;user-select:text;-webkit-user-select:text}.sheet textarea.code:focus-visible{outline:3px solid #8c1521;outline-offset:1px}.sheet .pn.bad{margin:4px 0;color:#8c1521;font-weight:700}.sheet .pn.bad:empty{display:none}.sheet .cmp th,.sheet .cmp td{padding:7px 8px;text-align:left}.sheet .cmp th{font:700 15px var(--d)}
+#s-save small{display:block;margin-top:3px;font-size:14px}.sheet .row:has(#s-save),.sheet .row:has(#sv-read),.sheet .row:has(#sv-bak){margin-bottom:14px}
+
+/* 常連との話 */
+.rc .bond{margin-top:8px;border-top:1px dashed #a98a68}.rc .bond:empty{display:none}.rc .bond button{display:inline-block;margin:0 8px 2px 0;padding:3px 10px;min-height:32px;border:1px solid #8c1521;background:none;color:#8c1521;font:700 14.5px var(--d);cursor:pointer}.rc .bond button:hover:not(:disabled){background:#8c1521;color:#fff3dc}.rc .bond button:disabled{border-color:transparent;padding-left:0;cursor:default}
+.it.thr{color:#d9cdea;border-color:#8f5fa6}.it.thr svg{width:34px;height:34px;flex:none}
+.silk{position:fixed;top:0;width:0;height:var(--y);pointer-events:none;z-index:9;animation:silk 2.2s cubic-bezier(.5,0,.7,.4) both}.silk::before{content:"";position:absolute;left:-.75px;top:0;bottom:0;width:1.5px;background:linear-gradient(#e9e0f600,#e9e0f6cc 20%,#fff)}.silk img{position:absolute;left:-44px;bottom:-34px;width:88px}
+@keyframes silk{0%{transform:translateY(-100%)}30%{transform:none}42%{transform:translateY(5px)}100%{transform:translateY(-115%)}}
+@media (prefers-reduced-motion:reduce){.silk{animation:none;opacity:.8}}
+@media (min-width:900px) and (min-aspect-ratio:1/1){#over.side .asks{left:auto;right:5vw;width:min(400px,34vw);transform:none}}
+.it.thr{background:linear-gradient(#3a2150,#1f1030);border:1px solid #a47cc0;color:#f1e8fb}.it.thr svg{position:absolute;left:50%;top:44%;transform:translate(-50%,-62%);width:min(46px,56%);height:auto}.it.thr span{color:#f1e8fb;background:none;text-shadow:none;line-height:1.3;white-space:normal}
+/* サタンの言葉だけは、焦げて黒くなった紙に出る */
+.tale .box.sa:not(.n),#satan.sa{border:14px solid transparent;border-image:url(img/ui_edgek.webp) 16/16px round;background:radial-gradient(ellipse at 50% 45%,#0000 50%,#0005) padding-box,url(img/ui_laidk.webp) padding-box,#2b1213 padding-box;color:#efdccb;box-shadow:none;filter:drop-shadow(0 14px 22px #000c)}
+.tale .box.sa:not(.n) b,#satan.sa b{color:#e0483f;border-bottom-color:#b3262c88}
+.tale .box.sa::after{border-top-color:#c8362f}
+/* 影をつけた要素の中身が毎こま変わると、影も毎こま作り直しになって重い */
+.gauge,#stn .kl .sg,#stn .kl:has(i) .sg{filter:none}
+#stn .kl .sg{box-shadow:0 0 7px #b465ff99}
+#stn .kl:has(i) .sg{box-shadow:0 0 9px #ffb53cbb}
+.sg .rn{animation-timing-function:steps(240)}
+/* 「標準」より上では、画面の粒子と影を元のまま出す */
+[data-q="2"] #lens::after,[data-q="3"] #lens::after{opacity:.09;mix-blend-mode:overlay}
+[data-q="2"] .gauge,[data-q="3"] .gauge{filter:drop-shadow(0 0 1px #d8b071) drop-shadow(0 3px 7px #000d)}
+[data-q="2"] .sv .gauge,[data-q="3"] .sv .gauge{filter:none}

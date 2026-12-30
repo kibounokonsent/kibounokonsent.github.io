@@ -6,10 +6,10 @@
    ============================================================ */
 const World = (() => {
   const T = THREE, V = (x, y, z) => new T.Vector3(x, y, z);
-  const OFF = { reception: [0, 0], dining: [0, 0], dining2: [0, 0], kitchen: [7.7, .55], butchery: [14.2, .55] };
-  const BOX = { reception: [-3.4, -5.4, 3.4, .25, 3.6], dining: [-4.6, .12, 4.6, 8, 3.9], dining2: [-4.6, .12, 4.6, 9.8, 3.9], kitchen: [-2.9, 0, 2.9, 4.7, 3.3], butchery: [-3.3, 0, 3.3, 5.9, 3.5] };
-  const PANO = { reception: [0, -2.4, 1.5], dining: [0, 2.6, 1.5], dining2: [0, 4.9, 1.6], kitchen: [0, 1.6, 1.5], butchery: [0, 2.0, 1.5] };
-  const EXPO = { reception: 2.05, dining: 2.1, dining2: 2.1, kitchen: 1.55, butchery: 1.7 };
+  const OFF = { hall: [0, 60], reception: [0, 0], dining: [0, 0], dining2: [0, 0], kitchen: [7.7, .55], butchery: [14.2, .55] };
+  const BOX = { hall: [-9, -4.6, 9, 27.6, 12.4], reception: [-3.4, -5.4, 3.4, .25, 3.6], dining: [-4.6, .12, 4.6, 8, 3.9], dining2: [-4.6, .12, 4.6, 9.8, 3.9], kitchen: [-2.9, 0, 2.9, 4.7, 3.3], butchery: [-3.3, 0, 3.3, 5.9, 3.5] };
+  const PANO = { hall: [0, 5.5, 1.7], reception: [0, -2.4, 1.5], dining: [0, 2.6, 1.5], dining2: [0, 4.9, 1.6], kitchen: [0, 1.6, 1.5], butchery: [0, 2.0, 1.5] };
+  const EXPO = { hall: 2.7, reception: 2.05, dining: 2.1, dining2: 2.1, kitchen: 1.55, butchery: 1.7 };
   const W = (r, x, y, z) => V(OFF[r][0] + x, z, -(OFF[r][1] + y));
   const ORDER = ["reception", "dining", "kitchen", "butchery"];
   const mobile = matchMedia("(pointer:coarse)").matches;
@@ -18,14 +18,26 @@ const World = (() => {
   const PN = 4;
 
   /* ---------- 読み込み ---------- */
-  const bytes = k => Uint8Array.from(atob(PACK[k]), c => c.charCodeAt(0));
-  function image(k) { return new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = "data:image/webp;base64," + PACK[k] }) }
+  const uri = (u, type = "image/webp") => { let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return `data:${type};base64,${btoa(s)}` };
+  function image(k) { return new Promise((ok, ng) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ng; im.src = uri(PACK[k]) }) }
   async function texture(k, o = {}) {
     const t = new T.Texture(await image(k)); t.colorSpace = o.srgb ? T.SRGBColorSpace : T.NoColorSpace; t.flipY = o.flip !== false;
     t.wrapS = o.wx || T.ClampToEdgeWrapping; t.wrapT = o.wy || T.ClampToEdgeWrapping; t.generateMipmaps = !o.nm; t.minFilter = o.nm ? T.LinearFilter : T.LinearMipmapLinearFilter; t.anisotropy = o.an || 1; t.needsUpdate = true; delete PACK[k]; return t;
   }
-  const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder);
-  const glb = k => new Promise((ok, ng) => loader.parse(bytes(k).buffer, "", g => { delete PACK[k]; ok(g.scene) }, ng));
+  /* 形のデータ（tools/pack/enc.mjs の書きかた）をほどく。頭に目録（JSON）、つづけて meshopt で詰めた頂点と面 */
+  const MO = T.MeshoptDecoder;
+  async function glb(k) {
+    await MO.ready; const b = PACK[k], hl = b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24, H = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))), at = ([o, n]) => b.subarray(4 + hl + o, 4 + hl + o + n), G = new T.Group(); delete PACK[k];
+    for (const h of H) {
+      const g = new T.BufferGeometry(); for (const [a, [c, t, o, n, lo, sc]] of Object.entries(h.a)) {
+        const st = t === "q" && c === 3 ? 8 : 4, raw = new Uint8Array(h.v * st), f = new Float32Array(h.v * c); MO.decodeVertexBuffer(raw, h.v, st, at([o, n]));
+        if (t === "q") { const u = new Uint16Array(raw.buffer), w = st / 2; for (let i = 0; i < h.v; i++) for (let j = 0; j < c; j++) f[i * c + j] = lo[j] + u[i * w + j] * sc[j] } else if (t === "n") { const u = new Int8Array(raw.buffer); for (let i = 0; i < h.v; i++) for (let j = 0; j < 3; j++) f[i * 3 + j] = u[i * 4 + j] / 127 } else for (let i = 0; i < h.v; i++) for (let j = 0; j < c; j++) { const v = raw[i * 4 + j] / 255; f[i * c + j] = v * v }
+        g.setAttribute(a, new T.BufferAttribute(f, c));
+      }
+      const ix = new Uint8Array(h.i * 4); MO.decodeIndexBuffer(ix, h.i, 4, at(h.ix)); const u = new Uint32Array(ix.buffer); g.setIndex(new T.BufferAttribute(h.v < 65536 ? new Uint16Array(u) : u, 1)); const m = new T.Mesh(g); m.name = h.n; G.add(m);
+    }
+    return G;
+  }
 
   /* ---------- 質感：すべてこの一つで描く ---------- */
   const vs = `
@@ -137,10 +149,10 @@ const World = (() => {
     const m = MATS[name] || { c: [.5, .5, .5], r: .5, m: 0, e: 0, tile: 0 }, R = rooms[r], d = {}, tile = m.tile && o.lm;
     if (o.lm) d.LM = 1; if (o.vc) d.VC = 1; if (tile) d.TILE = 1; if (o.cut) d.CUT = 1;
     if (m.e) { d.EMIT = 1; if (name === "frost") d.RAIN = 1 } else if (m.m > .5 || name === "mirror") d.METAL = 1; else if (m.r < .5) d.GLOSS = 1;
-    if (o.lm && name === "check") d.FLOOR = ".9"; if (o.lm && name === "bfl") d.FLOOR = ".8"; if (o.lm && name === "kfl") d.FLOOR = ".45";
-    const mt = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, defines: d, side: o.cut || !/^(paper|check|ktile|btile|kfl|bfl|ceil|plaster)$/.test(name) ? T.DoubleSide : T.FrontSide, uniforms: {
+    if (o.lm && /^(check|hfl)$/.test(name)) d.FLOOR = ".9"; if (o.lm && name === "bfl") d.FLOOR = ".8"; if (o.lm && name === "kfl") d.FLOOR = ".45";
+    const mt = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, defines: d, side: o.cut || !/^(paper|check|hfl|ktile|btile|kfl|bfl|ceil|plaster)$/.test(name) ? T.DoubleSide : T.FrontSide, uniforms: {
       uMap: { value: tile ? tex["t_" + name] : null }, uTile: { value: m.tile || 1 }, uCol: { value: tile ? new T.Color(1, 1, 1) : new T.Color(...m.c) }, uTint: { value: new T.Color(1, 1, 1) }, uRough: { value: name === "mirror" ? .16 : Math.max(.05, m.r) }, uGl: { value: Math.min(m.e, 6) * (name === "shade" ? .8 : 1) },
-      uExp: { value: EXPO[r] }, uLM: { value: o.lm ? R.lm : null }, uEnv: { value: R.env }, uB0: { value: R.b0 }, uB1: { value: R.b1 }, uC: { value: R.c }, uPP: { value: R.pp }, uPC: { value: R.pc }, uCut: { value: new T.Vector2(-9, 9) }, uFd: { value: 0 }, uW: { value: r.startsWith("dining") ? new T.Vector2(1.0, 2.6) : new T.Vector2(.7, 1.9) }, ...shared } });
+      uExp: { value: EXPO[r] }, uLM: { value: o.lm ? R.lm : null }, uEnv: { value: R.env }, uB0: { value: R.b0 }, uB1: { value: R.b1 }, uC: { value: R.c }, uPP: { value: R.pp }, uPC: { value: R.pc }, uCut: { value: new T.Vector2(-9, 9) }, uFd: { value: 0 }, uW: { value: r === "hall" ? new T.Vector2(1.6, 9.2) : r.startsWith("dining") ? new T.Vector2(1.0, 2.6) : new T.Vector2(.7, 1.9) }, ...shared } });
     mt.toneMapped = true; return mt;
   }
   const glass = new T.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: .14, depthWrite: false });
@@ -149,7 +161,7 @@ const World = (() => {
     const R = rooms[r] = { g: new T.Group(), pp: Array.from({ length: PN }, () => V(0, -50, 0)), pc: Array.from({ length: PN }, () => V(0, 0, 0)), fl: [] };
     const b = BOX[r], a0 = W(r, b[0], b[3], 0), a1 = W(r, b[2], b[1], b[4]); R.b0 = a0; R.b1 = a1; R.c = W(r, ...PANO[r]);
     [R.lm, R.env] = await Promise.all([texture(r + "_lm.webp", { flip: false, nm: 1 }), texture(r + "_env.webp", { wx: T.RepeatWrapping })]);
-    const s = await glb(r + ".glb"), list = []; s.traverse(o => o.isMesh && list.push(o));
+    const s = await glb(r + ".m"), list = []; s.traverse(o => o.isMesh && list.push(o));
     for (const o of list) {
       let n = o.name || o.parent.name; n = n.replace(/_\d+$/, ""); const lm = !!o.geometry.attributes.uv1;
       o.material = /glass|crystal/.test(n) ? glass : material(n, r, { lm }); o.userData.n = n; R[n] = o;
@@ -168,10 +180,23 @@ const World = (() => {
     for (const e of eyes) if (e.r === "dining" && back(e.m.position)) e.m.position.z += dz;
     A.fl.forEach(f => { f.r = "off"; f.g.visible = false; if (f.f) f.f.visible = false }); B.fl.forEach(f => f.r = "dining"); scene.remove(A.g); scene.add(B.g); B.g.visible = A.g.visible; B.on = A.on; PL.dining = PLD[+b]; seats(TBS[+b]); World.back = b ? 9.8 : 8; return big;
   }
+  /* 人外舞踏会の城。客席（dining）を、まるごと別の場所の広間に入れかえる。座標の原点ごと移すので、W("dining", …) と書いたものは、そのまま広間に出る */
+  let hall = false, HR = null, KEEP = null;
+  const HTB = [[-3.85, 5.4], [-1.95, 5.4], [1.95, 5.4], [3.85, 5.4], [-4.6, 9], [-2.4, 9], [2.4, 9], [4.6, 9]], PLH = [[-2.9, 5.45, 1.2, .08], [2.9, 5.45, 1.2, .08], [0, 6.4, 4.7, 2.2], [0, 13.8, 4.6, 2.2]];
+  async function loadHall() {
+    if (HR) return; for (const k of Object.keys(PACK).filter(k => /^t_h/.test(k))) tex[k.replace(".webp", "")] = await texture(k, { srgb: true, wx: T.MirroredRepeatWrapping, wy: T.MirroredRepeatWrapping, an: 8 });
+    await loadRoom("hall"); const R = rooms.hall; addDust("hall", 170); R.dust.visible = false; R.dust.scale.setScalar(Q.dust ? 1 : 0); delete rooms.hall; scene.remove(R.g); R.fl.forEach(f => { f.r = "off"; f.g.visible = false; if (f.f) f.f.visible = false }); HR = R;
+  }
+  function setHall(b) {
+    b = !!b && !!HR; if (b === hall) return hall; const A = rooms.dining, B = b ? HR : KEEP; if (b) KEEP = A; hall = World.hall = b; A.fl.forEach(f => { f.r = "off"; f.g.visible = false; if (f.f) f.f.visible = false }); B.fl.forEach(f => f.r = "dining"); if (A.dust) A.dust.visible = false;
+    rooms.dining = B; scene.remove(A.g); scene.add(B.g); B.g.visible = A.g.visible; B.on = A.on; if (B.dust) B.dust.visible = !!A.on; OFF.dining = b ? OFF.hall : [0, 0]; PL.dining = b ? PLH : PLD[+big]; World.back = b ? 27.6 : big ? 9.8 : 8; seats(b ? HTB : TBS[+big]); return hall;
+  }
+  /* 広間の立ち位置。縦長の画面では、両脇の卓まで入るように、うしろへさがる */
+  const hallView = () => { const t = innerHeight > innerWidth; return t ? [["dining", 0, -3.4, 1.6], ["dining", 0, 8, 2.3], 60] : [["dining", 0, .1, 1.5], ["dining", 0, 7, 2.15], 60] };
   /* 手元で動かす物。種（元の形）を持っておき、use() で部屋の光に合わせた写しを作る */
-  async function loadAsset(k) { const s = await glb("a_" + k + ".glb"), L = []; s.updateMatrixWorld(true); s.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); const [part, n] = (o.name || o.parent.name).split("|"); L.push({ g, part, n: (n || part).replace(/_\d+$/, "") }) } }); asset[k] = L }
+  async function loadAsset(k) { const s = await glb("a_" + k + ".m"), L = []; s.updateMatrixWorld(true); s.traverse(o => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); const [part, n] = (o.name || o.parent.name).split("|"); L.push({ g, part, n: (n || part).replace(/_\d+$/, "") }) } }); asset[k] = L }
   /* 絵のタッチを薄める物。1＝食べ物（ほとんど、そのままの質感）、.5＝手で触れる道具 */
-  const lite = k => /^(raw|dish|hang|i)_|^(yolk|breads|slice|sprig|bonebox|eggbowl)$/.test(k) ? 1 : /^(pan|pot|fryer|spoon|sauceboat|herbpot|saltbox|crumbtray|board|vial|cloche|cleaver|saw|tinbox|eggshell|pail|icebox|iceboxd)$/.test(k) ? .5 : 0;
+  const lite = k => /^(raw|dish|hang|i)_|^(yolk|breads|slice|sprig|bonebox|eggbowl)$/.test(k) ? 1 : /^(pan|pot|fryer|spoon|sauceboat|herbpot|saltbox|crumbtray|board|vial|cloche|cleaver|saw|tinbox|eggshell|pail|icebox|iceboxd|wbottle|bar)$/.test(k) ? .5 : 0;
   function use(k, r, o = {}) {
     const G = new T.Group(); G.userData.mats = [];
     for (const a of asset[k]) { const m = material(a.n, r, { vc: !!a.g.attributes.color && !(MATS[a.n]?.m > .5), cut: o.cut }), e = new T.Mesh(a.g, m); e.name = a.part; if (lite(k)) { e.userData.lite = [lite(k), r, k]; e.layers.enable(4) } m.uniforms.uCol.value.setRGB(...(MATS[a.n]?.c || [.6, .6, .6])); G.userData.mats.push(m); G.add(e) }
@@ -208,29 +233,99 @@ const World = (() => {
   function bit(p, v, o = {}) { const m = new T.Mesh(o.geo || new T.BoxGeometry(o.s ?? .006, o.s ?? .006, o.s ?? .006), new T.MeshBasicMaterial({ color: o.c ?? 0xffffff })); m.position.copy(p); m.userData = { v, y: o.y ?? 0, l: o.l ?? 3, stay: o.stay }; scene.add(m); bits.push(m); return m }
 
   /* ---------- 影の客：2D の絵を立てる ---------- */
-  const figTex = {};
+  const figTex = {}, figBox = {};
   /* ぼかし。Safari の canvas では filter が使えないので自前で行う（箱ぼかし三回） */
   function blur(src, w, h, r) {
     let a = src, n = 2 * r + 1; for (let pass = 0; pass < 3; pass++) for (const [L, S, step, jump] of [[h, w, 1, w], [w, h, w, 1]]) { const o = new Float32Array(a.length); for (let l = 0; l < L; l++) { const b = l * jump; let s = 0; for (let i = -r; i <= r; i++) if (i >= 0 && i < S) s += a[b + i * step]; for (let i = 0; i < S; i++) { o[b + i * step] = s / n; if (i - r >= 0) s -= a[b + (i - r) * step]; if (i + r + 1 < S) s += a[b + (i + r + 1) * step] } } a = o } return a;
   }
   async function loadFig(k) {
-    const svg = figure(k, true), im = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) });
+    const svg = figure(k, true), src = FIG[k].img, im = await new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = src || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) }); if (FIG[k].rig) await loadRig(FIG[k].rig);
     // R：形、G：ぼかした形（縁の向きを出すため）
-    const w = 512, h = 768, c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data, A = new Float32Array(w * h); for (let i = 0; i < A.length; i++) A[i] = px[i * 4 + 3];
-    const B = blur(A, w, h, 12), C = blur(A, w, h, 3), d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = A[i]; d[i * 4 + 1] = B[i]; d[i * 4 + 2] = C[i]; d[i * 4 + 3] = 255 }
+    const w = Pack.lite ? 256 : 512, h = w * 1.5, c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, w, h); const px = g.getImageData(0, 0, w, h).data, A = new Float32Array(w * h); for (let i = 0; i < A.length; i++) A[i] = px[i * 4 + 3];
+    let ty = h, wx = 0; for (let i = 0; i < A.length; i++) if (A[i] > 128) { ty = Math.min(ty, i / w | 0); wx = Math.max(wx, Math.abs(i % w - w / 2)) } figBox[k] = [1 - ty / h, wx * 2 / w];   // 絵の上の端（ツノの先まで）と幅
+    const hw = w / 2, hh = h / 2, Q = new Float32Array(hw * hh); for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) { const i = y * 2 * w + x * 2; Q[y * hw + x] = (A[i] + A[i + 1] + A[i + w] + A[i + w + 1]) / 4 }   // ぼかしは半分の大きさで求めて、なめらかに引きのばす
+    const up = q => { const o = new Float32Array(w * h); for (let y = 0; y < h; y++) { const fy = Math.max(0, Math.min(hh - 1, (y - .5) / 2)), y0 = fy | 0, y1 = Math.min(hh - 1, y0 + 1), ty = fy - y0; for (let x = 0; x < w; x++) { const fx = Math.max(0, Math.min(hw - 1, (x - .5) / 2)), x0 = fx | 0, x1 = Math.min(hw - 1, x0 + 1), tx = fx - x0, a = q[y0 * hw + x0] * (1 - tx) + q[y0 * hw + x1] * tx, b = q[y1 * hw + x0] * (1 - tx) + q[y1 * hw + x1] * tx; o[y * w + x] = a + (b - a) * ty } } return o };
+    const B = up(blur(Q, hw, hh, Pack.lite ? 3 : 6)), C = blur(A, w, h, Pack.lite ? 2 : 3), d = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { d[i * 4] = A[i]; d[i * 4 + 1] = B[i]; d[i * 4 + 2] = C[i]; d[i * 4 + 3] = 255 }
     const t = new T.DataTexture(d, w, h); t.flipY = true; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.needsUpdate = true; figTex[k] = t;
   }
+  /* 部品に分けた絵（スヴァカ）。puppet.js の骨で、毎こま網の目を動かす */
+  const rigT = new Map();
+  async function loadRig(A) { const i = new Image(); await new Promise((ok, ng) => { i.onload = ok; i.onerror = ng; i.src = A.atlas }); let src = i; if (mobile) { const c = document.createElement("canvas"); c.width = A.aw * .8 | 0; c.height = A.ah * .8 | 0; c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); src = c } const t = new T.Texture(src); t.colorSpace = T.NoColorSpace; t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; rigT.set(A, t) }
+  const IGN = "float ign(vec2 p){return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715))));}";
+  /* まわりの線。影絵を小さな絵に一度だけ描き、板一枚がそのまわりを見て線を引く（十二枚ずらして重ねるより、ずっと軽い） */
+  /* 煙のもやの種。64×64のむらを、毎こま計算せずに使い回す */
+  let nzT = null; const noiseT = () => { if (nzT) return nzT; const d = new Uint8Array(64 * 64 * 4); for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = Math.random() * 256; d[i + 3] = 255 } nzT = new T.DataTexture(d, 64, 64); nzT.wrapS = nzT.wrapT = T.RepeatWrapping; nzT.minFilter = nzT.magFilter = T.LinearFilter; nzT.needsUpdate = true; return nzT };
+  let lineCam = null; const LQ = () => Q.ol > 6 ? 1 : 0;
+  function liner(g, tex, u, R, web) {   // web＝蜘蛛の巣のような半透明の部品。薄い紫の線にする
+    if (!lineCam) lineCam = new T.OrthographicCamera(-1, 1, 1, -1, -5, 5); const sc = new T.Scene(), sm = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendEquation: T.MaxEquation, blendSrc: T.OneFactor, blendDst: T.OneFactor, uniforms: { m: { value: tex } }, vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "uniform sampler2D m;varying vec2 u;void main(){float a=texture2D(m,u,-.5).a;if(a<.02)discard;gl_FragColor=vec4(a);}" })); sm.frustumCulled = false; sc.add(sm);
+    const B = { x0: 0, x1: 0, y0: 0, y1: 0 }, un = { m: { value: null }, uIn: u.uIn, uLv: shared.uLv, uLn: u.uLn, uAng: u.uAng, uSit: u.uSit, bx: { value: new T.Vector4() }, r: { value: .0068 * (R.lineW || 1) * (web ? .55 : 1) } };
+    const mk = n => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: un, defines: web ? { N: n, WEB: 1 } : { N: n }, vertexShader: "uniform vec4 bx;varying vec2 p;void main(){p=mix(bx.xy,bx.zw,uv);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.,1.);}", fragmentShader: `uniform sampler2D m;uniform float uIn,uLv,uAng,r;uniform vec3 uLn;uniform vec2 uSit;uniform vec4 bx;varying vec2 p;${IGN}
+      void main(){vec2 k=1./(bx.zw-bx.xy),t=(p-bx.xy)*k;float a=0.;for(int i=0;i<N;i++){float w=float(i)*6.2832/float(N);a=max(a,texture2D(m,t+vec2(cos(w),sin(w))*r*k).r);}
+#ifdef WEB
+      vec3 lc=vec3(.66,.48,.92);float lo=.05,al=smoothstep(.05,.35,a)*.62;
+#else
+      vec3 lc=uLn;float lo=.12,al=smoothstep(.12,.72,a);
+#endif
+      if(a<lo||uIn<.985&&ign(gl_FragCoord.xy)>uIn*1.02)discard;gl_FragColor=vec4(lc*(.25+.75*min(1.,uLv))*mix(vec3(1.),vec3(1.2,.28,.2),uAng)*smoothstep(.1,1.,uIn),al*mix(1.,smoothstep(.34,.66,p.y+uSit.y),uSit.x));
+      #include <colorspace_fragment>
+      }` }), ms = [mk(8), mk(16)], quad = new T.Mesh(new T.PlaneGeometry(1, 1), ms[1]); quad.frustumCulled = false; quad.renderOrder = 3; quad.geometry.boundingSphere = new T.Sphere(V(0, 0, -.02), 4);   /* 並べ替えのときだけ、絵のすぐ後ろとして扱う */ quad.layers.set(1); quad.keep = 1; let rt = null, tk = 0;
+    const paint = () => { const a = g.attributes.position.array, n = a.length, ix = web && g.index.array; let x0 = 9, x1 = -9, y0 = 9, y1 = -9, F = B.x1 === B.x0; for (let j = 0, N = ix ? ix.length : n / 3; j < N; j++) { const i = (ix ? ix[j] : j) * 3, x = a[i], y = a[i + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+      const e = .06; x0 -= e; y0 -= e; x1 += e; y1 += e; if (F) { B.x0 = x0; B.x1 = x1; B.y0 = y0; B.y1 = y1 } else if (x0 < B.x0 || x1 > B.x1 || y0 < B.y0 || y1 > B.y1) { B.x0 = Math.min(B.x0, x0 - .08); B.x1 = Math.max(B.x1, x1 + .08); B.y0 = Math.min(B.y0, y0 - .08); B.y1 = Math.max(B.y1, y1 + .08) }   // 広がるときだけ枠を変える（線がちらつかないように）
+      const hi = LQ(), d = Q.ss ? 520 : hi ? 340 : 210, w = Math.min(2048, Math.ceil((B.x1 - B.x0) * d / 32) * 32), h = Math.min(1600, Math.ceil((B.y1 - B.y0) * d / 32) * 32); if (!rt) { rt = new T.WebGLRenderTarget(w, h, { depthBuffer: false, generateMipmaps: false }); un.m.value = rt.texture } else if (rt.width !== w || rt.height !== h) rt.setSize(w, h); quad.material = ms[hi];
+      un.bx.value.set(B.x0, B.y0, B.x1, B.y1); lineCam.left = B.x0; lineCam.right = B.x1; lineCam.top = B.y1; lineCam.bottom = B.y0; lineCam.updateProjectionMatrix(); const c = renderer.getClearColor(new T.Color()), ca = renderer.getClearAlpha(), ac = renderer.autoClear, tm = renderer.toneMapping; renderer.setClearColor(0, 0); renderer.autoClear = true; renderer.toneMapping = T.NoToneMapping; renderer.setRenderTarget(rt); renderer.render(sc, lineCam); renderer.setRenderTarget(null); renderer.setClearColor(c, ca); renderer.autoClear = ac; renderer.toneMapping = tm };
+    return { quad, paint: () => { if (u.uIn.value > .01 && renderer && !World.dry) paint() }, free() { rt?.dispose(); rt = null; sm.material.dispose(); ms.forEach(m => m.dispose()); quad.geometry.dispose() } };
+  }
+  function puppet(A, u) {
+    const R = A.by || SUVA_RIG, q = R.mesh(A), g = new T.BufferGeometry(), n = q.V.length; g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage)); g.setAttribute("uv", new T.Float32BufferAttribute(q.uv, 2)); g.setAttribute("gl", new T.Float32BufferAttribute(q.gl, 1)); g.setIndex(q.ix); if (q.ci) g.setAttribute("ci", new T.Float32BufferAttribute(q.ci, 3));
+    const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, defines: q.ci ? { CIR: 1 } : {}, uniforms: { m: { value: rigT.get(A) }, c1: { value: new T.Vector4(...(A.cir?.c_out || [0, 0, 0, 0])) }, c2: { value: new T.Vector4(...(A.cir?.c_in || [0, 0, 0, 0])) }, uSp: { value: new T.Vector2() }, uIn: u.uIn, uL: u.uL, uK: u.uK, uAng: u.uAng, uSit: u.uSit, uLv: shared.uLv, uT: shared.uT, uB: { value: 1 }, uTone: { value: V(...(A.tone || [1, 1, 1])) } }, vertexShader: `attribute float gl;varying vec2 u;varying vec3 p;varying float g,w;
+#ifdef CIR
+attribute vec3 ci;varying vec3 C;
+#endif
+void main(){u=uv;
+#ifdef CIR
+C=ci;
+#endif
+g=max(gl,0.);w=gl<-.5?1.:0.;p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `uniform sampler2D m;uniform vec3 uTone;uniform vec2 uSit;uniform float uIn,uAng,uLv,uT,uB;uniform vec3 uL[3],uK[3];varying vec2 u;varying vec3 p;varying float g,w;${IGN}
+#ifdef CIR
+varying vec3 C;uniform vec4 c1,c2;uniform vec2 uSp;float cir(vec4 r,float a){float s=sin(a),c=cos(a);vec2 q=vec2(c*C.x-s*C.y,s*C.x+c*C.y);if(max(abs(q.x),abs(q.y))>.99)return 0.;q=q*.5+.5;return texture2D(m,vec2(r.x+q.x*r.z,r.y-q.y*r.w),-.8).a;}
+#endif
+      void main(){
+#ifdef CIR
+        if(C.z>1.5){float r=dot(C.xy,C.xy);if(uSp.y<.02||r>1.)discard;float e=exp(-r*22.)*.75+exp(-r*5.)*.16*(1.-r)+exp(-C.y*C.y*900.-C.x*C.x*4.)*.35*(1.-r);gl_FragColor=vec4(vec3(1.,.10,.06)*e*uSp.y*uIn,0.);return;}
+#endif
+      vec4 c=texture2D(m,u,-.5);if(c.a<.004)discard;c*=1.+w*min(.8,1./c.a-1.);if(uIn<.985&&ign(gl_FragCoord.xy)>uIn*1.02)discard;vec3 a=pow(min(c.rgb/max(c.a,.004),1.),vec3(2.2));
+        vec3 l=vec3(.80,.74,.84)*(.16+.84*min(uLv,1.));for(int i=0;i<3;i++){vec3 d=uL[i]-vec3(p.x,p.y-1.15,0.);l+=uK[i]*vec3(1.,1.35,2.4)*.20/(dot(d,d)+1.1);}
+        l=min(l,vec3(1.16,1.06,1.06))*mix(uTone,vec3(1.),g);vec3 o=a*mix(l,vec3(1.5),g*.75);o=mix(o,o*vec3(1.7,.35,.4),uAng*.7);o+=vec3(1.,.03,.05)*g*uAng*.5;
+#ifdef CIR
+        if(abs(C.z)>.5){float k=min(1.,1.35*max(cir(c1,uSp.x),cir(c2,-.62*uSp.x)));float rr=length(C.xy);o+=vec3(.9,.03,.02)*exp(-rr*rr*2.2)*(.10+.45*uSp.y);o=mix(o,vec3(1.5+1.2*uSp.y,.05+.16*uSp.y,.04+.08*uSp.y),k);}
+#endif
+        o*=smoothstep(.1,1.,uIn);gl_FragColor=vec4(o,1.);
+        #include <colorspace_fragment>
+        gl_FragColor=vec4(gl_FragColor.rgb*c.a,c.a)*mix(1.,smoothstep(.34,.66,p.y+uSit.y),uSit.x);}` })); m.frustumCulled = false; m.renderOrder = 3; m.layers.set(1);
+    /* まわりの線：同じ網の目を、すこしずつずらして先に描く。背中の蜘蛛の巣（back）は、その線よりさらに後ろに置く */
+    const gb = q.back && new T.BufferGeometry(); if (gb) { for (const k in g.attributes) gb.setAttribute(k, g.attributes[k]); gb.setIndex(q.back) }
+    g.boundingSphere = new T.Sphere(V(0, 0, 0), 4); if (gb) gb.boundingSphere = g.boundingSphere;   // 前後の並べ替えは、立っている場所だけで決める
+    const ol = new T.Group(), ln = liner(g, rigT.get(A), u, R), lb = gb && liner(gb, rigT.get(A), u, R, 1); ol.add(ln.quad); if (lb) { lb.quad.renderOrder = 2.98; ol.add(lb.quad) } if (gb) { const b = new T.Mesh(gb, m.material); b.frustumCulled = false; b.renderOrder = 2.99; b.layers.set(1); b.keep = 1; ol.add(b) }
+    /* 瘴気（サタン）：背中から立ちのぼる黒い煙。縁だけが、熾火のように赤い */
+    let au = null; if (R.aura) { au = new T.Mesh(new T.PlaneGeometry(4.6, 3.5), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT: shared.uT, uIn: u.uIn, g: { value: 0 }, sit: u.uSit, nz: { value: noiseT() } }, vertexShader: "varying vec2 u;varying float y;void main(){u=uv;y=position.y+1.42;gl_Position=projectionMatrix*modelViewMatrix*vec4(position.x,y,position.z,1.);}", fragmentShader: `uniform float uT,uIn,g;uniform vec2 sit;uniform sampler2D nz;varying vec2 u;varying float y;float n(vec2 q){return texture2D(nz,q/64.).r;}
+      void main(){vec2 p=(u-.5)*vec2(2.,2.);float w=n(vec2(u.x*5.+n(vec2(u.x*3.,u.y*3.-uT*.3))*1.6,u.y*4.-uT*.42))*.62+n(vec2(u.x*12.,u.y*9.-uT*.85))*.38;float r=length(p*vec2(1.,.92+.25*p.y))+(w-.5)*(.75+.3*u.y);float a=smoothstep(.98,.34,r)*(.80+.14*g);float e=smoothstep(.98,.80,r)*smoothstep(.50,.74,r)*(.35+.65*w);
+      a*=smoothstep(0.,.10,u.x)*smoothstep(1.,.90,u.x)*smoothstep(1.,.90,u.y)*smoothstep(0.,.10,u.y)*uIn*mix(1.,smoothstep(.30,.8,y+sit.y),sit.x);gl_FragColor=vec4(vec3(.004,.0008,.0016)+vec3(.30,.012,.008)*e*(.55+1.1*g),a);
+      #include <colorspace_fragment>
+      }` })); au.position.z = -.02; au.frustumCulled = false; au.renderOrder = 2.95; au.layers.set(1); au.keep = 1 }
+    const S0 = R.make(), k = (R.tall || 2.05) / R.H, pos = g.attributes.position; let last = null; S0.mesh = new T.Group(); { const top = new T.Mesh(g, m.material); top.frustumCulled = false; top.renderOrder = 3; top.layers.set(1); if (au) S0.mesh.add(au); S0.mesh.add(ol, top) } S0.step = (s, dt) => { const x = s.G.position; if (s.warp) { last = null; s.warp = 0 } s.vx = last ? cl2(((x.x - last.x) * Math.cos(s.G.rotation.y) - (x.z - last.z) * Math.sin(s.G.rotation.y)) / Math.max(dt, .004), 1.5) : 0; last = x.clone(); R.step(S0, s, s.look || 0, dt, clock + s.bob); if (R.line) { const lv = .25 + .75 * Math.min(1, shared.uLv.value), z = (.72 + .12 * Math.sin(clock * 1.6) + .2 * S0.P.glow) * Math.min(1.5, 1 / lv); u.uLn.value.set(...R.line).multiplyScalar(z) } if (au) au.material.uniforms.g.value = S0.P.glow; if (q.ci) m.material.uniforms.uSp.value.set(S0.P.spin, S0.P.glow * Math.min(1, S0.P.o)); const f = R.pose(S0.P, clock + s.bob), a = pos.array; for (let i = 0; i < n; i++) { const v = q.V[i], w = f(v[0], v[1], v[2]); a[i * 3] = (w[0] - R.CX) * k; a[i * 3 + 1] = (R.H - w[1]) * k; a[i * 3 + 2] = 0 } pos.needsUpdate = true; S0.fresh = 1 }; S0.ol = ol; S0.ln = { paint() { ln.paint(); lb?.paint() } }; S0.free = () => { ln.free(); lb?.free(); g.dispose(); gb?.dispose(); m.material.dispose(); ol.children.forEach(e => e.material.dispose?.()); au?.geometry.dispose(); au?.material.dispose() }; return S0;
+  }
+  const cl2 = (x, k) => Math.max(-k, Math.min(k, x));
   const FH = 1.98, FW = 1.32;   // 絵の高さ・幅（m）
   function shade(k, r) {
-    const f = FIG[k], u = { uA: { value: figTex[k] }, uT: shared.uT, uIn: { value: 0 }, uL: { value: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] }, uK: { value: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] }, uE0: { value: new T.Vector2(f.eyes[0][0] / 400, 1 - f.eyes[0][1] / 600) }, uE1: { value: f.eyes[1] ? new T.Vector2(f.eyes[1][0] / 400, 1 - f.eyes[1][1] / 600) : new T.Vector2(9, 9) }, uBl: { value: 1 }, uGlow: { value: 0 }, uAng: { value: 0 }, uMo: { value: 0 }, uGold: { value: 0 }, uEc: { value: V(1.5, 1.08, .51) }, uS: { value: Math.random() * 50 }, uFade: { value: .16 } };
+    const f = FIG[k], u = { uA: { value: figTex[k] }, uT: shared.uT, uIn: { value: 0 }, uL: { value: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] }, uK: { value: [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)] }, uE0: { value: new T.Vector2(f.eyes[0][0] / 400, 1 - f.eyes[0][1] / 600) }, uE1: { value: f.eyes[1] ? new T.Vector2(f.eyes[1][0] / 400, 1 - f.eyes[1][1] / 600) : new T.Vector2(9, 9) }, uBl: { value: 1 }, uGlow: { value: 0 }, uAng: { value: 0 }, uMo: { value: 0 }, uGold: { value: 0 }, uEc: { value: V(1.5, 1.08, .51) }, uS: { value: Math.random() * 50 }, uFade: { value: .16 }, uLv: shared.uLv, uLn: { value: V(.62, .46, .27) }, uSit: { value: new T.Vector2(0, 0) } };
     const g = new T.PlaneGeometry(FW, FH, 1, 1); g.translate(0, FH / 2, 0);
     const vsF = `varying vec2 u;varying vec3 p;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);p=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`;
     const noise = `float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}vec2 wob(vec2 u,float t,float s){float k=.006+.05*pow(1.-u.y,3.);return u+vec2(n(vec2(u.x*7.+s,u.y*9.-t*.9))-.5,n(vec2(u.x*8.-s,u.y*7.-t*.7+9.))-.5)*k*2.;}`;
-    const body = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: u, vertexShader: vsF, fragmentShader: `uniform sampler2D uA;uniform float uT,uIn,uBl,uGlow,uS,uFade,uAng,uMo,uGold;uniform vec3 uEc,uL[3],uK[3];uniform vec2 uE0,uE1;varying vec2 u;varying vec3 p;${noise}
+    const body = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: u, vertexShader: vsF, fragmentShader: `uniform sampler2D uA;uniform float uT,uIn,uBl,uGlow,uS,uFade,uAng,uMo,uGold;uniform vec2 uSit;uniform float uLv;uniform vec3 uLn,uEc,uL[3],uK[3];uniform vec2 uE0,uE1;varying vec2 u;varying vec3 p;${noise}
       float eye(vec2 e){vec2 q=vec2(abs(u.x-.5),u.y)-e;q.y/=max(.08,uBl);return smoothstep(.0125,.004,length(q*vec2(1.,1.5)*1.));}
       float gl(vec2 e){vec2 q=vec2(abs(u.x-.5),u.y)-e;return exp(-length(q*vec2(1.,1.5))*38.);}
       float ex(float i){vec2 c=vec2(.5+(h(vec2(i,uS))-.5)*.34,uE0.y-.10-.34*h(vec2(uS,i+3.)));vec2 q=(u-c)*vec2(1.,1.5);float bl=smoothstep(.0,.12,abs(sin(uT*.8+i*2.3)));q.y/=max(.1,bl);return smoothstep(.0105,.003,length(q));}
-      void main(){vec2 w=wob(u+vec2(sin(u.y*70.+uT*31.),0.)*.004*uAng*uAng,uT,uS);vec3 a=texture2D(uA,w).rgb;float A=a.r*smoothstep(0.,uFade,u.y)*uIn;
+      void main(){vec2 w=wob(u+vec2(sin(u.y*70.+uT*31.),0.)*.004*uAng*uAng,uT,uS);vec3 a=texture2D(uA,w).rgb;float fw=max(fwidth(a.b),.012),ft=smoothstep(0.,uFade,u.y)*mix(1.,smoothstep(.34,.66,p.y),uSit.x),A=smoothstep(.5-fw,.5+fw,a.b)*ft*uIn,LN=smoothstep(.17-fw,.17+fw,a.b)*ft*uIn;
         vec2 e=vec2(.007,.0047);vec2 gr=vec2(texture2D(uA,w+vec2(e.x,0.)).g-texture2D(uA,w-vec2(e.x,0.)).g,texture2D(uA,w+vec2(0.,e.y)).g-texture2D(uA,w-vec2(0.,e.y)).g);
         vec2 nn=-gr*vec2(1.,1.)/(length(gr)+.02);float rim=smoothstep(.95,.40,a.g)*smoothstep(.0,.03,length(gr));
         vec3 c=vec3(.0018,.0006,.001)+vec3(.0045,.001,.0018)*n(w*vec2(9.,14.)+uT*.12);
@@ -241,23 +336,27 @@ const World = (() => {
         float tt=abs(fract(mq.x*62.)-.5)*2.;float gap=op*(1.-pow(abs(mq.x)/mw,2.));float teeth=step(gap*(.25+.75*tt),abs(my)+gap*.12);float show=smoothstep(.02,.2,uMo);c=mix(c,mix(vec3(.10,.004,.004),vec3(.62,.46,.26),teeth),mth*show*uIn);
         float X=0.;if(uAng>.02){for(int i=0;i<7;i++)X=max(X,ex(float(i))*smoothstep(float(i)*.1,float(i)*.1+.2,uAng));}
         vec3 ec=mix(uEc,vec3(1.7,.10,.04),uAng);c=mix(c,ec,max(E,X*a.r)*uIn);c+=vec3(1.,.05,.02)*rim*uAng*.55;c+=vec3(1.,.50,.13)*rim*uGold*(.55+.12*n(vec2(uT*3.,u.y*4.)));
-        gl_FragColor=vec4(c,max(A,E*uIn));
+        c=mix(uLn*(.25+.75*min(1.,uLv))*mix(vec3(1.),vec3(1.2,.28,.2),uAng),c,clamp(max(A,E*uIn)/max(LN,.001),0.,1.));gl_FragColor=vec4(c,max(LN,E*uIn));
         #include <colorspace_fragment>
       }` }));
     /* 床に落ちる影と、壁の大きな影 */
     const sm = (o, lod) => new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: T.DoubleSide, uniforms: { uA: u.uA, uB: { value: figTex[k] }, uMix: { value: 0 }, uO: { value: o }, uIn: u.uIn, uT: shared.uT, uS: u.uS }, vertexShader: vsF, fragmentShader: `uniform sampler2D uA,uB;uniform float uMix,uO,uIn,uT,uS;varying vec2 u;varying vec3 p;${noise}void main(){vec2 w=wob(u,uT,uS+3.);float a=mix(texture2D(uA,w,${lod}).g,texture2D(uB,w,2.).b,uMix);float f=smoothstep(0.,.12,u.x)*smoothstep(1.,.88,u.x)*smoothstep(1.,.9,u.y);gl_FragColor=vec4(.012,.003,.005,a*uO*uIn*mix(1.,f,step(.5,uMix)));}` });
     const floor = new T.Mesh(g.clone(), sm(.62, "3.")), wall = new T.Mesh(g.clone(), sm(0, "2."));
     const G = new T.Group(); G.add(body); scene.add(G, floor, wall); body.renderOrder = 3; body.layers.set(1); floor.renderOrder = 1; wall.renderOrder = 1;
-    const s = { k, G, body, floor, wall, u, r, seat: 0, ang: 0, mo: 0, big: 1, vis: 1, bl: Math.random() * 5, headY: () => FH * (1 - Math.min(...f.half.map(p => p[1])) / 600) * G.scale.y, bob: Math.random() * 9, lean: 0, wallO: 0, wallY: 0, dispose() { for (const o of [G, floor, wall]) scene.remove(o); s.dead = true; shades.delete(s) } };
+    const s = { k, G, body, floor, wall, u, r, seat: 0, ang: 0, mo: 0, big: 1, vis: 1, bl: Math.random() * 5, top: () => (f.rig ? s.headY() : FH * figBox[k][0] * G.scale.y), wide: () => FW * figBox[k][1] * G.scale.x, headY: () => FH * (1 - Math.min(...f.half.map(p => p[1])) / 600) * G.scale.y, bob: Math.random() * 9, lean: 0, wallO: 0, wallY: 0, dispose() { for (const o of [G, floor, wall]) scene.remove(o); s.pup?.free?.(); s.dead = true; shades.delete(s) } };
+    if (f.rig) { body.material.visible = false; s.pup = puppet(f.rig, u); thin(s); body.add(s.pup.mesh); s.act = (k, t = 2.5) => { s.pup.act = k; s.pup.at = t }; const Q = f.rig.by || SUVA_RIG; s.feel = (t, em) => FEEL.pick(Q, s.pup, em || FEEL.read(Q, t)) }
     shades.add(s); return s;
   }
   const shades = new Set(), tmp = V(0, 0, 0), qi = new T.Quaternion();
   function stepShade(s, dt) {
-    if (FIG[s.k].blank) s.mo = s.ang = 0; const p = s.G.position, a = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); s.G.rotation.y = a; s.G.rotation.z = Math.sin(clock * .7 + s.bob) * .012;
+    if (FIG[s.k].blank) s.mo = s.ang = 0; const p = s.G.position, a = Math.atan2(cam.position.x - p.x, cam.position.z - p.z); s.G.rotation.y = a; /* 歩み：進んだ分だけ足を運ぶ。一歩ごとに沈んで、左右に揺れる */
+    { if (s.warp) s.lp = null; const q = s.lp || (s.lp = p.clone()), d = Math.min(.3, Math.hypot(p.x - q.x, p.z - q.z)); q.copy(p); s.ph = (s.ph || 0) + d * Math.PI / .58; s.wk = (s.wk || 0) + ((d > dt * .25 ? 1 : 0) - (s.wk || 0)) * Math.min(1, dt * 7); if (s.wk < .02) s.ph = 0 }
+    s.G.rotation.z = Math.sin(clock * .7 + s.bob) * (s.pup ? .003 : .012) + Math.sin(s.ph) * s.wk * (s.pup ? .012 : .035); s.body.position.y = s.pup ? 0 : Math.abs(Math.sin(s.ph)) * .035 * s.wk;
     const br = 1 + Math.sin(clock * 1.3 + s.bob) * .008; s.body.scale.set(1 / br, br, 1); s.body.rotation.x = s.lean;
     s.u.uAng.value += (s.ang - s.u.uAng.value) * Math.min(1, dt * 3); s.u.uMo.value += (s.mo - s.u.uMo.value) * Math.min(1, dt * 8); s.bigv = (s.bigv ?? 1) + (s.big - (s.bigv ?? 1)) * Math.min(1, dt * 4); s.body.scale.multiplyScalar(s.bigv);
-    s.u.uIn.value += (s.vis - s.u.uIn.value) * Math.min(1, dt * 2.6); s.bl -= dt; if (s.bl < 0) s.bl = 2.5 + Math.random() * 5; s.u.uBl.value = s.bl < .14 ? .05 : 1; s.floor.visible = !s.seat;
-    // 近い炎を三つ選んで縁を照らす
+    s.u.uIn.value += (s.vis - s.u.uIn.value) * Math.min(1, dt * (s.fr || 2.6)); if (s.pup && (rooms[s.r]?.on || s.warp)) s.pup.step(s, dt); s.warp = 0; s.bl -= dt; if (s.bl < 0) s.bl = 2.5 + Math.random() * 5; s.u.uBl.value = s.bl < .14 ? .05 : 1; s.u.uSit.value.set(s.seat ? 1 : 0, p.y); s.floor.visible = !s.seat && !s.hid; s.G.visible = !s.hid && !!rooms[s.r]?.on;
+    if (!s.G.visible) { s.floor.visible = s.wall.visible = false; return }
+    // 近い炎を三つ選んで縁を照らす（炎は動かないので、ときどき選びなおす）
     const L = flames.filter(f => f.r === s.r && f.lv > .05).map(f => [f, f.p.distanceToSquared(tmp.set(p.x, 1.2, p.z))]).sort((x, y) => x[1] - y[1]).slice(0, 3); qi.setFromAxisAngle(V(0, 1, 0), -a);
     for (let i = 0; i < 3; i++) { const f = L[i]?.[0], l = s.u.uL.value[i], k = s.u.uK.value[i]; if (!f) { k.set(0, 0, 0); continue } l.copy(f.p).sub(tmp.set(p.x, p.y + 1.15, p.z)).applyQuaternion(qi); const e = (f.kind === "bulb" ? 2.6 : 1.25) * f.lv * f.k; k.set(e, e * .43, e * .13) }
     if (!s.seat && L[0]) { const f = L[0][0].p, d = Math.atan2(p.x - f.x, p.z - f.z); s.floor.position.set(p.x, .022, p.z); s.floor.rotation.set(0, 0, 0); s.floor.quaternion.setFromEuler(new T.Euler(-Math.PI / 2, 0, d + Math.PI, "YXZ")); s.floor.rotation.order = "YXZ"; s.floor.rotation.set(-Math.PI / 2, d + Math.PI, 0); s.floor.scale.set(1, .62 + .02 * L[0][0].k, 1) }
@@ -274,15 +373,16 @@ const World = (() => {
 
   /* ---------- 血のあと：下の色に掛け合わせて重ねる。縁は濃く、まんなかは厚く、濡れたところは光る ---------- */
   const noMirror = [], btex = {};
+  const BLOODS = [["hand", 6], ["hand", 7], ["spat", 5], ["drip", 4], ["pool", 8], ["spat", 9], ["drag", 6], ["pool", 1], ["pool", 3], ["drag", 2], ["drag", 1], ["spat", 2], ["drip", 1], ["drip", 2], ["pool", 6], ["spat", 7], ["drag", 3], ["drip", 3], ["drag", 4], ["hand", 4], ["drag", 5], ["pool", 11], ["spat", 21], ["spat", 30]];   // main.js で使う形と種。先に少しずつ作っておく
   function bloodTex(kind, seed) {
-    const key = kind + seed; if (btex[key]) return btex[key]; let sd = seed * 7919 + 17; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, n = 512, c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d", { willReadFrequently: true }); g.fillStyle = "#000"; g.fillRect(0, 0, n, n); g.globalCompositeOperation = "lighter";
+    const key = kind + seed; if (btex[key]) return btex[key]; let sd = seed * 7919 + 17; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, n = 512, z = Pack.lite ? 256 : 512, c = document.createElement("canvas"); c.width = c.height = z; const g = c.getContext("2d", { willReadFrequently: true }); g.scale(z / n, z / n); g.fillStyle = "#000"; g.fillRect(0, 0, n, n); g.globalCompositeOperation = "lighter";
     const dot = (x, y, r, a = 1, sx = 1, rot = 0) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(sx, 1); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(255,255,255,${a})`); q.addColorStop(.55, `rgba(255,255,255,${a * .62})`); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore() };
     if (kind === "pool") { for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = Math.sqrt(R()) * 120; dot(256 + Math.cos(a) * d * 1.25, 256 + Math.sin(a) * d, 40 + R() * 62, .5) } for (let i = 0; i < 70; i++) { const a = R() * 6.28, d = 150 + R() * 100; dot(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, 3 + R() * R() * 15, .9) } }
     if (kind === "spat") { const cx = 256, cy = 330; for (let i = 0; i < 620; i++) { const a = -Math.PI / 2 + (R() + R() - 1) * 1.9, d = Math.pow(R(), .6) * 250, r = 1.3 + Math.pow(R(), 9) * 15 * (1 - d / 330); dot(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * 1.6, 1, 1 + d / 260, a) } for (let i = 0; i < 12; i++) dot(cx + (R() - .5) * 120, cy - R() * 90, 14 + R() * 26, .42); for (let i = 0; i < 9; i++) { const x = cx + (R() - .5) * 260; let y = cy - 120 + R() * 150; const L = 60 + R() * 190, w = 4 + R() * 5; for (let k = 0; k < L; k += 3) dot(x + Math.sin(k * .05) * 1.6, y + k, w * (1 - .45 * k / L), .7); dot(x, y + L, w * 1.5, 1) } }
     if (kind === "drip") { for (let x = 6; x < n; x += 7) { const L = 40 + 90 * R() + (R() < .3 ? 260 * R() : 0), w = 7 + R() * 5; for (let y = 0; y < L; y += 4) dot(x + Math.sin(y * .03 + x) * 2, y, w * (y < 40 ? 1.5 : 1 - .4 * y / L), .55); dot(x, L, w * 1.2, .9) } }
     if (kind === "drag") { for (let j = 0; j < 46; j++) { const y0 = 256 + (R() - .5) * 210, a = .25 + R() * .55, w = 5 + R() * 13, x0 = R() * 70, x1 = 380 + R() * 130; for (let x = x0; x < x1; x += 5) if (R() > .13) dot(x, y0 + Math.sin(x * .011) * 26, w, a * .5 * (1 - .55 * x / 512)) } }
     if (kind === "hand") { const F = [[-62, -30, -118, -70], [-34, -70, -58, -172], [0, -78, -4, -200], [34, -72, 46, -184], [62, -50, 92, -138]]; for (let i = 0; i < 16; i++) dot(256 + (R() - .5) * 90, 300 + (R() - .5) * 90, 34 + R() * 20, .34); for (const [a, b, c2, d] of F) for (let k = 0; k <= 14; k++) if (R() > .1) dot(256 + a + (c2 - a) * k / 14, 300 + b + (d - b) * k / 14, 17 + (k > 11 ? 4 : 0), .5); for (let j = 0; j < 7; j++) { const x = 200 + R() * 110, L = 60 + R() * 130; for (let y = 0; y < L; y += 4) dot(x, 335 + y, 8 * (1 - .6 * y / L), .4) } }
-    const px = g.getImageData(0, 0, n, n).data, d = new Uint8Array(n * n * 4); for (let i = 0; i < n * n; i++) { d[i * 4] = px[i * 4]; d[i * 4 + 3] = 255 } const t = new T.DataTexture(d, n, n); t.flipY = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return btex[key] = t;
+    const px = g.getImageData(0, 0, z, z).data, d = new Uint8Array(z * z * 4); for (let i = 0; i < z * z; i++) { d[i * 4] = px[i * 4]; d[i * 4 + 3] = 255 } const t = new T.DataTexture(d, z, z); t.flipY = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return btex[key] = t;
   }
   /* at：中心、size：[横, 縦]、face："z" 床・台、"y" 奥の壁、"x" 右の壁、"-x" 左の壁 */
   function blood(r, kind, at, size, face, o = {}) {
@@ -414,39 +514,49 @@ const World = (() => {
   }
 
   /* ---------- カメラ：歩いて移動する ---------- */
+  /* 主人公の身長は 157cm。人と向きあう場所では、目の高さ（約 1.46m）から見る。厨房と解体所は、手もとが見やすい高さのまま */
   const ST = {
-    reception: [["reception", .1, -.85, 1.56], ["reception", 0, -4.4, 1.22], 56], dining: [["dining", 0, .7, 1.62], ["dining", 0, 4.7, 1.12], 56], kitchen: [["kitchen", 0, .92, 1.72], ["kitchen", 0, 3.7, .98], 56], butchery: [["butchery", .24, .36, 1.64], ["butchery", .2, 3.4, 1.46], 58],
+    reception: [["reception", .1, -.85, 1.46], ["reception", 0, -4.4, 1.22], 56], dining: [["dining", 0, .7, 1.5], ["dining", 0, 4.7, 1.12], 56], kitchen: [["kitchen", 0, .92, 1.72], ["kitchen", 0, 3.7, .98], 56], butchery: [["butchery", .24, .36, 1.64], ["butchery", .2, 3.4, 1.46], 58],
     cut: [["butchery", -.46, 1.3, 1.6], ["butchery", .02, 1.96, .96], 40], plate: [["kitchen", .1, 1.5, 1.6], ["kitchen", .22, 2.34, .93], 46], title: [["dining", -1.5, .75, 1.35], ["dining", .7, 5.6, 1.5], 52]
   };
   [0, -.52, -1.04].forEach((x, i) => ST["fin" + i] = [["kitchen", x + .1, 1.6, 1.5], ["kitchen", x + .06, 2.36, .96], 45]);
-  const TBS = [[[-2.35, 3.7], [.1, 5.35], [2.45, 3.9]], [[-2.35, 3.7], [-1.3, 6.55], [2.45, 3.9], [1.5, 6.8]]], TB = []; function seats(L) { TB.length = 0; TB.push(...L); ST.dining = big ? [["dining", 0, .62, 1.72], ["dining", 0, 5.2, 1.06], 58] : [["dining", 0, .7, 1.62], ["dining", 0, 4.7, 1.12], 56];
-  TB.forEach(([x, y], i) => { ST["table" + i] = [["dining", x + .28, y - 1.5, 1.42], ["dining", x, y + .75, 1.12], 50]; ST["plate" + i] = [["dining", x + .16, y - 1.38, 1.56], ["dining", x, y + .32, .95], 50] }) }
+  const TBS = [[[-2.35, 3.7], [.1, 5.35], [2.45, 3.9]], [[-2.35, 3.7], [-1.3, 6.55], [2.45, 3.9], [1.5, 6.8]]], TB = []; function seats(L) { TB.length = 0; TB.push(...L); ST.dining = hall ? hallView() : big ? [["dining", 0, .62, 1.52], ["dining", 0, 5.2, 1.06], 58] : [["dining", 0, .7, 1.5], ["dining", 0, 4.7, 1.12], 56];
+  TB.forEach(([x, y], i) => { ST["table" + i] = [["dining", x + .22, y - 1.18, 1.42], ["dining", x, y + .75, 1.2], 47]; ST["plate" + i] = [["dining", x + .16, y - 1.38, 1.56], ["dining", x, y + .32, .95], 50] }) }
   seats(TBS[0]);
   const BURN = [-.95, -.32, .32, .95, 1.95]; BURN.forEach((x, i) => ST["burn" + i] = [["kitchen", x * .8, 3.0, 1.62], ["kitchen", x, 4.12, 1.0], 48]);
-  const HALL = { "reception>dining": [["reception", 0, .1, 1.58]], "dining>kitchen": [["dining", 2.4, 1.45, 1.6], ["dining", 4.7, 1.75, 1.6], ["kitchen", -1.4, 1.2, 1.62]], "kitchen>butchery": [["kitchen", 1.4, 1.2, 1.62], ["kitchen", 3.0, 1.2, 1.6], ["butchery", -1.9, 1.0, 1.6]] };
+  const HALL = { "reception>dining": [["reception", 0, .1, 1.47]], "dining>kitchen": [["dining", 2.4, 1.45, 1.5], ["dining", 4.7, 1.75, 1.52], ["kitchen", -1.4, 1.2, 1.62]], "kitchen>butchery": [["kitchen", 1.4, 1.2, 1.62], ["kitchen", 3.0, 1.2, 1.6], ["butchery", -1.9, 1.0, 1.6]] };
   const rig = { p: V(0, 1.5, 0), t: V(0, 1.2, -3), fov: 56, path: null, k: 1, yaw: 0, pit: 0, my: 0, mp: 0, dyaw: 0, dpit: 0, st: "reception", bob: 0, shake: 0 };
   const roomOf = s => ST[s][0][0];
-  let calm = true, veil = null, veilT = 0;   // calm：いまの絵が薄れて、つぎの場所が現れる。画面は流れない
-  function snap() {
-    if (World.dry) return; veil = veil || document.getElementById("blink"); if (!veil) return; const c = renderer.domElement, k = Math.min(1, 900 / Math.max(c.width, c.height)), w = Math.round(c.width * k), h = Math.round(c.height * k); if (veil.width !== w || veil.height !== h) { veil.width = w; veil.height = h }
-    render(); veil.getContext("2d").drawImage(c, 0, 0, w, h); veilT = 1; veil.style.opacity = 1;
+  let calm = true;   // calm：画面を流さず、いまの絵に墨がにじんで、つぎの場所が現れる
+  const ink = { k: 1, d: .5, m: null }; let inkV = 1;   // inkV＝墨の切り替えの速さ（0＝墨なし）
+  /* dir：1＝右へ、-1＝左へ掃く（となりの部屋へ移るとき）、0＝真ん中からにじむ（同じ部屋の中） */
+  function snap(dir = 0) {
+    if (World.dry || !szKey || !inkV) return; if (ink.new) { if (dir) { ink.m.uniforms.dir.value = dir; ink.d = .9 } return } const c = renderer.domElement;   // 同じこまで続けて呼ばれたら、はじめの絵を残す（写しなおすと、移ったあとの絵になって墨が見えない）
+    if (!ink.m) { ink.sc = new T.Scene(); ink.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); ink.m = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, toneMapped: false, uniforms: { t: { value: null }, k: { value: 0 }, dir: { value: 0 }, as: { value: 1 }, sd: { value: 0 } }, vertexShader: "varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }", fragmentShader: `
+      precision highp float; varying vec2 v; uniform sampler2D t; uniform float k,dir,as,sd; float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y); }
+      void main(){ vec2 p=vec2(v.x*as,v.y); float a=abs(dir); vec2 q=mix(p*5.,vec2(p.x*2.2,p.y*13.),a)+sd; float z=n(q)*.55+n(q*2.3+7.)*.28+n(q*6.1)*.17; float g=mix(length((v-.5)*vec2(min(as,1.6),1.))*.95,dir>0.?v.x:1.-v.x,a); float m=mix(g*.62+z*.5,g*.74+z*.36,a);
+        float e=k*1.34-.16,w=.36-.10*k; float old=smoothstep(e+w,e+w+.012,m),wet=smoothstep(e,e+w*.55,m); vec3 c=mix(vec3(.022,.008,.010),texture2D(t,v).rgb,old); gl_FragColor=vec4(c,max(old,wet)); }` }); const q = new T.Mesh(new T.PlaneGeometry(2, 2), ink.m); q.frustumCulled = false; ink.sc.add(q) }
+    render(true); if (!ink.t || ink.w !== c.width || ink.h !== c.height) { ink.t?.dispose(); ink.w = c.width; ink.h = c.height; ink.t = new T.FramebufferTexture(c.width, c.height); ink.t.minFilter = ink.t.magFilter = T.LinearFilter } renderer.copyFramebufferToTexture(ink.t);
+    const u = ink.m.uniforms; u.t.value = ink.t; u.dir.value = dir; u.as.value = c.width / c.height; u.sd.value = Math.random() * 40; ink.k = 0; ink.new = 1; ink.lag = 2; ink.d = dir ? .9 : .74; mirN = 99; bgN = 99;
   }
-  function stepVeil(dt) { if (veilT <= 0) return; veilT = Math.max(0, veilT - dt / .3); veil.style.opacity = veilT * veilT * (3 - 2 * veilT) }
+  function stepVeil(dt) { if (ink.k >= 1) return; if (ink.new) { ink.new = 0; return } if (ink.lag > 0) { ink.lag--; dt = Math.min(dt, .012) } ink.k = Math.min(1, ink.k + Math.min(dt, .045) * inkV / ink.d) }   // 移った先を描く重いこまで、墨が飛ばないように
+  function wash() { if (ink.k >= 1 || !ink.t) return; const u = ink.k; ink.m.uniforms.k.value = u + .1 * Math.sin(u * 6.2832) * -.6; const a = renderer.autoClear; renderer.autoClear = false; renderer.render(ink.sc, ink.cam); renderer.autoClear = a }
   /* その場で向きを変える。calm なら首を振らずに切りかえる */
   function turnTo(y, p = 0) { if (calm && Math.hypot(y - rig.yaw, p - rig.pit) > .03) { snap(); rig.yaw = y; rig.pit = p } rig.dyaw = y; rig.dpit = p }
   function moveTo(st, o = {}) {
+    World.onView?.(st); if (hall && st === "dining") ST.dining = hallView();
     const a = roomOf(rig.st), b = roomOf(st), P = [rig.p.clone()]; let i = ORDER.indexOf(a), j = ORDER.indexOf(b); const pass = [];
     if (o.cut) { rig.st = st; rig.p.copy(W(...ST[st][0])); rig.t.copy(W(...ST[st][1])); rig.fov = ST[st][2]; rig.path = rig.gl = null; rig.yaw = rig.pit = rig.dyaw = rig.dpit = 0; cur = b; vis([b]); return Promise.resolve() }
     World.moved = clock; rig.gl = null;
-    if (calm) {
+    if ((calm || hall && roomOf(rig.st) !== roomOf(st)) && !o.go) {
       const to = W(...ST[st][0]); if (rig.path) rig.path.done(); if (rig.st === st && to.distanceTo(rig.p) < .02) { rig.path = null; return Promise.resolve() }
-      snap(); const hops = i !== j ? 1 : 0; rig.st = st; cur = b; rig.p.copy(to); rig.t.copy(W(...ST[st][1])); rig.fov = ST[st][2]; rig.yaw = rig.pit = rig.dyaw = rig.dpit = 0; vis([b]); World.onCut?.(); if (hops) { World.onStep?.(); setTimeout(() => World.onStep?.(), 170) }
-      return new Promise(done => { rig.path = { still: 1, hops, k: 0, d: .3, done } });
+      const hops = i !== j ? 1 : 0; snap(hops ? (j > i ? 1 : -1) : 0); rig.st = st; cur = b; rig.p.copy(to); rig.t.copy(W(...ST[st][1])); rig.fov = ST[st][2]; rig.yaw = rig.pit = rig.dyaw = rig.dpit = 0; vis([b]); World.onCut?.(); if (hops) { World.onStep?.(); setTimeout(() => World.onStep?.(), 170) }
+      return new Promise(done => { rig.path = { still: 1, hops, k: 0, d: hops ? .4 : .32, done } });
     }
     while (i !== j) { const n = i < j ? i + 1 : i - 1, key = i < j ? ORDER[i] + ">" + ORDER[n] : ORDER[n] + ">" + ORDER[i], h = HALL[key].map(q => W(...q)); if (i > j) h.reverse(); P.push(...h); pass.push(ORDER[n]); i = n }
     P.push(W(...ST[st][0])); const from = rig.t.clone(), hops = pass.length; let len = 0; for (let k = 1; k < P.length; k++) len += P[k].distanceTo(P[k - 1]);
     const curve = P.length > 2 ? new T.CatmullRomCurve3(P, false, "centripetal") : new T.LineCurve3(P[0], P[P.length - 1]); if (rig.path) rig.path.done();
-    return new Promise(done => { rig.path = { curve, from, to: W(...ST[st][1]), f0: rig.fov, f1: ST[st][2], k: 0, d: hops ? Math.min(4.2, 1.5 + len * .27) : Math.max(1.1, o.d ?? 0), hops, done, step: 0 }; rig.st = st; cur = b; vis([a, b, ...pass]) });
+    return new Promise(done => { rig.path = { curve, from, to: W(...ST[st][1]), f0: rig.fov, f1: ST[st][2], k: 0, d: hops ? Math.min(4.2, 1.5 + len * .27) : o.go || Math.max(1.1, o.d ?? 0), hops, done, step: 0 }; rig.st = st; cur = b; vis([a, b, ...pass]) });
   }
   /* 立ったまま、p のほうへゆっくり向く（p がなければ、もとの向きへ）。会話で、話している相手を見るときに使う */
   function glance(p, k = 1) {
@@ -455,7 +565,7 @@ const World = (() => {
   }
   /* その場で p の方を向く角度 */
   function yawTo(p, lim = 1.1, now) { const a = Math.atan2(rig.t.x - rig.p.x, -(rig.t.z - rig.p.z)), b = Math.atan2(p.x - rig.p.x, -(p.z - rig.p.z)); let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; d = T.MathUtils.clamp(d, -lim, lim); if (now) rig.yaw = rig.dyaw = d; else turnTo(d) }
-  function vis(L) { if (L.includes("reception") || L.includes("dining")) L = [...L, "reception", "dining"]; for (const r of ORDER) { const on = L.includes(r); rooms[r].g.visible = on; rooms[r].dust && (rooms[r].dust.visible = on); rooms[r].on = on } }
+  function vis(L) { if (!hall && (L.includes("reception") || L.includes("dining"))) L = [...L, "reception", "dining"]; for (const r of ORDER) { const on = L.includes(r); rooms[r].g.visible = on; rooms[r].dust && (rooms[r].dust.visible = on); rooms[r].on = on } }
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   const look = V(0, 0, 0), dir = V(0, 0, 0), side = V(0, 0, 0);
   function stepCam(dt) {
@@ -504,20 +614,34 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
 
   /* ---------- 始まり ---------- */
   let mir, mcam, tick = null;
+  /* 絵のタッチをかけるときは、背景の下絵のほうで縁をなめらかにするので、画面そのものには要らない（人は半透明の絵なので効かない） */
+  function plainFx() { try { const v = JSON.parse(localStorage.getItem("jr3-fx2")); return v === "" || v === "none" } catch (e) { return false } }
+  const open = () => requestAnimationFrame(loop);   // 題名の支度ができてから、描きはじめる
   async function init(cv, prog) {
-    renderer = new T.WebGLRenderer({ canvas: cv, antialias: !mobile, powerPreference: "high-performance" }); renderer.toneMapping = T.AgXToneMapping; renderer.toneMappingExposure = 1; renderer.setClearColor(0x030102); renderer.info.autoReset = true;
+    renderer = new T.WebGLRenderer({ canvas: cv, antialias: !mobile && plainFx(), powerPreference: "high-performance" }); renderer.toneMapping = T.AgXToneMapping; renderer.toneMappingExposure = 1; renderer.setClearColor(0x030102); renderer.info.autoReset = true;
     scene = new T.Scene(); cam = new T.PerspectiveCamera(56, 1, .04, 40); scene.add(cam); mkTex();
     mir = new T.WebGLRenderTarget(512, 512, { samples: 0 }); mcam = new T.PerspectiveCamera(); shared.uMirror.value = null;
+    await Pack.load("title");
     const jobs = []; let n = 0; const add = p => { jobs.push(p); p.then(() => prog(++n / jobs.length * .98)) };
     for (const k of Object.keys(PACK).filter(k => k.startsWith("t_"))) add(texture(k, { srgb: true, wx: /paper/.test(k) ? T.RepeatWrapping : T.MirroredRepeatWrapping, wy: /paper/.test(k) ? T.RepeatWrapping : T.MirroredRepeatWrapping, an: 8 }).then(t => tex[k.replace(".webp", "")] = t));
-    for (const k of Object.keys(PACK).filter(k => k.startsWith("a_"))) add(loadAsset(k.slice(2, -4))); for (const k of Object.keys(FIG)) add(loadFig(k)); await Promise.all(jobs);
-    for (const r of ORDER) { await loadRoom(r); prog(.98) } addDust("dining", 130); addDust("reception", 90); addDust("butchery", 60); addDust("kitchen", 50);
-    size(); addEventListener("resize", size); moveTo("title", { cut: true }); requestAnimationFrame(loop);
+    /* まだ読んでいない部屋の席だけ、とっておく */
+    for (const r of ORDER) if (r !== "dining") rooms[r] = { g: new T.Group(), pp: Array.from({ length: PN }, () => V(0, -50, 0)), pc: Array.from({ length: PN }, () => V(0, 0, 0)), fl: [], on: false };
+    add(loadFig("antler")); await Promise.all(jobs); add(loadRoom("dining")); await jobs.at(-1); addDust("dining", 130);
+    size(); addEventListener("resize", size); moveTo("title", { cut: true });
   }
-  let q = mobile ? 1.25 : 1.6;
+  /* 画面の重さの段階。q＝景色の細かさ、cq＝客の細かさ、mir＝床の映りこみ、bg＝景色を描きなおす間（こま）、R＝筆の細かさ、ol＝輪郭線の回数、fps＝こま数の上限（0＝なし） */
+  /* ss＝画面より細かく描いて縮める倍率（「きれい」だけ） q＝背景の細かさ cq＝人の細かさ mp・cp＝背景と画面の画素数の上限（百万） ms＝背景のふちのなめらかさ R＝筆の大きさ */
+  const QL = [{ q: .6, cq: 1, mp: .45, cp: 1, ms: 0, mir: 0, R: 2, ol: 6, dust: 0, fps: 24 }, { q: .8, cq: 1.25, mp: .7, cp: 1.7, ms: 0, mir: 0, R: 2, ol: 6, dust: 0, fps: 30 }, { q: 1.1, cq: 1.75, mp: 2.6, cp: 6, ms: 4, mir: 1, R: 3, ol: 12, dust: 1, fps: 0, st: 3 }, { q: 1.5, cq: 2, ss: 1.5, mp: 4.5, cp: 9, ms: 4, mir: 1, R: 4, ol: 12, dust: 1, fps: 0, st: 2 }];
+  let qn = 2, qa = true, Q = QL[2], q = Q.q, cq = Q.cq; const thin = s => s.pup?.ol.children.forEach((e, i) => e.visible = e.keep || Q.ol > 6 || !(e.nth % 2));
+  /* n＝段階、auto＝重いときに自動で下げてよいか */
+  function setQuality(n, auto) {
+    qa = !!auto; n = Math.max(0, Math.min(3, n)); const ch = n !== qn || !szKey; qn = n; document.documentElement.dataset.q = n; Q = QL[n]; q = Q.q; cq = Q.cq; slow = 0; if (!ch || !renderer) return; noMir = !Q.mir; if (noMir) mir?.setSize(4, 4); if (fx.mm && fx.R !== Q.R) { fx.mm.dispose(); fx.R = Q.R; fx.mm = fx.M(FXM(Q.R)) }
+    for (const r of ORDER) if (rooms[r]?.dust) rooms[r].dust.scale.setScalar(Q.dust ? 1 : 0); shades.forEach(thin); szKey = ""; size();
+  }
+  const bg = { on: false, bad: false };   // cq＝客を描く細かさの上限
   /* canvas の大きさを変えると、中身が消えて真っ黒になる。変わるときだけ変え、すぐに描きなおす */
   let szKey = "";
-  function size() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, fx.k ? Math.min(q, 1.1) : q), key = [w, h, pr].join(); if (key === szKey || !w || !h) return; const first = !szKey; szKey = key; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; shift = 0; cam.clearViewOffset(); cam.updateProjectionMatrix(); renderer.getDrawingBufferSize(shared.uRes.value); const s = mobile ? .3 : .5; if (!noMir) mir.setSize(Math.round(shared.uRes.value.x * s), Math.round(shared.uRes.value.y * s)); mirN = 99; if (!first && !World.dry) { stepCam(0); render() } }
+  function size() { const w = innerWidth, h = innerHeight, lim = m => Math.sqrt(m * 1e6 / Math.max(1, w * h)), dp = Math.max(devicePixelRatio, Q.ss || 0), bp = Math.min(dp, q, lim(Q.mp)), pr = fx.k ? Math.max(bp, Math.min(dp, cq, lim(Q.cp))) : bp, key = [w, h, pr, bp, !!fx.k].join(); if (key === szKey || !w || !h) return; const first = !szKey; szKey = key; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; shift = 0; cam.clearViewOffset(); cam.updateProjectionMatrix(); renderer.getDrawingBufferSize(shared.uRes.value); bg.on = !!fx.k && !bg.bad; bgN = 99; if (bg.on) shared.uRes.value.set(Math.floor(w * bp), Math.floor(h * bp)); const s = mobile ? .3 : .5; if (!noMir) mir.setSize(Math.round(shared.uRes.value.x * s), Math.round(shared.uRes.value.y * s)); mirN = 99; if (!first && !World.dry) { stepCam(0); render() } }
   let shift = 0, mirN = 99, mirR = "";
   let last = 0, slow = 0, noMir = false, held = false;
   function frame(dt) {
@@ -528,16 +652,44 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
     for (let i = puffs.length; i--;) { const p = puffs[i]; p.t += dt; const k = p.t / p.l; if (k >= 1) { scene.remove(p.s); p.s.material.dispose(); puffs.splice(i, 1); continue } p.v.y -= p.gr * dt; p.s.position.addScaledVector(p.v, dt); p.s.scale.setScalar(p.z + p.g * k); p.s.material.opacity = p.a * Math.sin(Math.PI * Math.min(1, k * 1.05)) * (.35 + .65 * level) }
     for (let i = bits.length; i--;) { const b = bits[i], d = b.userData; d.l -= dt; if (!d.rest) { d.v.y -= 3.2 * dt; b.position.addScaledVector(d.v, dt); b.rotation.x += dt * 6; if (b.position.y < d.y) { b.position.y = d.y; d.rest = true } } if (d.l < 0 && !d.stay) { scene.remove(b); bits.splice(i, 1) } }
     const rc = rooms.dining; if (rc.shellac && rc.on) { if (!rc.rec) { rc.rec = new T.Group(); const b = new T.Box3().setFromObject(rc.shellac).getCenter(V(0, 0, 0)); rc.g.worldToLocal(b); rc.rec.position.copy(b); rc.g.add(rc.rec); for (const m of [rc.shellac, rc.label]) if (m) rc.rec.attach(m) } rc.rec.rotation.y -= dt * 8.17 * (World.spin ?? 1) }
-    if (!World.dry) render();
+    if (!World.dry) { for (const s of shades) if (s.pup?.ln && s.G.visible) s.pup.ln.paint(); render() }
   }
-  function render() {
-    cam.layers.enableAll(); const mr = (mobile ? 3 : 2) * (/kitchen|butchery/.test(cur) ? 3 : 1); if (!noMir && (rig.path || cur !== mirR || ++mirN >= mr)) { mirN = 0; mirR = cur; // 床に映る店内。動いていないときは、数こまに一度だけ描く
+  /* 景色（奥行きつき）は下絵に取ってあるので、カメラも手もとも止まっているあいだは毎こま描かない。客と炎は毎こま重ねる */
+  let bgN = 99, bgP = [0, 0, 0, 0, 0, 0, 0, 0];
+  function stale() { const e = cam.matrixWorld.elements, L = [e[12], e[13], e[14], e[8], e[9], e[10], cam.fov, shift]; let d = 0; for (let i = 0; i < 8; i++) { d += Math.abs(L[i] - bgP[i]); bgP[i] = L[i] } return d > 1e-5 }
+  function render(all) { draw(all); wash() }
+  /* 景色の描き直しは重いので、止まっているあいだは一こまに一つずつ、八こまほどに分けて進める。
+     一こまに全部やると、重いこまと軽いこまが交互に来て、画面がかくつく（マウスまでつられて止まる） */
+  const jb = { n: 0, hi: false, sig: "" }; let STRIP = 4;
+  const aidSig = () => { const a = World.aid; return a ? a.sel.map(o => o.id).join() + "|" + a.need.map(o => o.id).join() : "" };
+  const glint = () => World.aid && (World.aid.sel.length || World.aid.need.length);
+  function job() {
+    if (jb.n === 0) STRIP = Q.st || 4;   // 軽い段ほど、こまかく分ける
+    let k = jb.n++; if (noMir || ++jb.m % 3) { if (k === 0) k = jb.n++ } else if (k === 0) return mirror();
+    if (k === 1) { cam.layers.set(0); back0(); if (!bg.on) jb.n = 0; return } if (k === 2) { jb.hi = glint(); return paint(jb.hi, "pre") }
+    if (k < 3 + STRIP) { paint(jb.hi, k - 3); if (k === 2 + STRIP) { const o = bg.o; bg.o = bg.n; bg.n = o } return } if (k >= 3 + STRIP) jb.n = 0;
+  }
+  function draw(all) {
+    cam.updateMatrixWorld(); const mv = stale(), sg = aidSig(), same = sg === jb.sig; jb.sig = sg; if (bg.on && bg.t && !all && !mv && !World.live && same && bgN < 90) { job(); if (bg.on) { cam.layers.enableAll(); lay(); return over1() } } bgN = 0; jb.n = 0; jb.m = 0; World.drawn = (World.drawn || 0) + 1;
+    cam.layers.enableAll(); if (!noMir && (cur !== mirR || ++mirN >= (/kitchen|butchery/.test(cur) ? 6 : 3))) mirror();
+    const hi = glint(); if (!fx.k && !hi) return renderer.render(scene, cam);
+    cam.layers.set(0); if (bg.on) back0(); else { renderer.render(scene, cam); paint(hi) } if (bg.on) { bg.on = !bg.bad; paint(hi) } over1();   // 客と炎は、描きなおした絵の上に、そのままの姿で重ねる（奥行きは残っている）
+  }
+  /* 床に映る店内 */
+  function mirror() { mirN = 0; mirR = cur; cam.layers.enableAll();
       mcam.copy(cam, false); const e = cam.matrixWorld.clone(), R = new T.Matrix4().makeScale(1, -1, 1); cam.updateMatrixWorld(); mcam.matrixAutoUpdate = false; mcam.matrixWorldAutoUpdate = false; mcam.matrixWorld.multiplyMatrices(R, cam.matrixWorld); mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert(); mcam.projectionMatrix.copy(cam.projectionMatrix);
-      const hide = []; for (const r of ORDER) for (const n of ["check", "carpet", "trim", "kfl", "bfl"]) { const m = rooms[r][n]; if (m && m.visible) { m.visible = false; hide.push(m) } } for (const m of noMirror) if (m.visible) { m.visible = false; hide.push(m) } for (const s of shades) { s.floor.userData.v = s.floor.visible; s.floor.visible = false }
+      const hide = []; for (const r of ORDER) for (const n of ["check", "hfl", "carpet", "trim", "kfl", "bfl"]) { const m = rooms[r][n]; if (m && m.visible) { m.visible = false; hide.push(m) } } for (const m of noMirror) if (m.visible) { m.visible = false; hide.push(m) } for (const s of shades) { s.floor.userData.v = s.floor.visible; s.floor.visible = false }
       const tm = renderer.toneMapping; shared.uMirror.value = null; renderer.setRenderTarget(mir); flip(true); renderer.clear(); renderer.render(scene, mcam); flip(false); renderer.setRenderTarget(null); hide.forEach(m => m.visible = true); for (const s of shades) s.floor.visible = s.floor.userData.v; shared.uMirror.value = mir.texture;
-    }
-    const hi = World.aid && (World.aid.sel.length || World.aid.need.length); if (!fx.k && !hi) return renderer.render(scene, cam);
-    cam.layers.set(0); renderer.render(scene, cam); paint(hi); renderer.autoClear = false; cam.layers.set(1); renderer.render(scene, cam); renderer.autoClear = true; cam.layers.enableAll();   // 客と炎は、描きなおした絵の上に、そのままの姿で重ねる（奥行きは残っている）
+  }
+  function over1() { renderer.autoClear = false; cam.layers.set(1); renderer.render(scene, cam); renderer.autoClear = true; cam.layers.enableAll() }
+  /* 仕上がった下絵を、奥行きごと画面へ写す */
+  function lay() { if (!fx.mc) fx.mc = new T.ShaderMaterial({ vertexShader: FXV, fragmentShader: "precision highp float; varying vec2 v; uniform sampler2D t; uniform highp sampler2D z; void main(){ gl_FragColor=vec4(texture2D(t,v).rgb,1.); gl_FragDepth=texture2D(z,v).r; }", depthFunc: T.AlwaysDepth, depthTest: true, depthWrite: true, toneMapped: false, uniforms: { t: { value: null }, z: { value: null } } }); fx.mc.uniforms.z.value = bg.t.depthTexture; fx.mc.uniforms.t.value = bg.o.texture; fx.q.material = fx.mc; renderer.setRenderTarget(null); renderer.autoClear = false; renderer.render(fx.sc, fx.cam); renderer.autoClear = true }
+  /* 店の中を、画面より粗い下絵に描く。客はあとから、画面と同じ細かさで重ねる（奥行きも下絵から写す） */
+  function back0() {
+    const w = shared.uRes.value.x, h = shared.uRes.value.y; if (!bg.t || bg.w !== w || bg.h !== h || bg.ms !== Q.ms) {
+      bg.t?.depthTexture?.dispose(); bg.t?.dispose(); bg.o?.dispose(); bg.n?.dispose(); bg.w = w; bg.h = h; const d = new T.DepthTexture(w, h, T.UnsignedIntType); d.format = T.DepthFormat; d.minFilter = d.magFilter = T.NearestFilter;
+      bg.t = new T.WebGLRenderTarget(w, h, { depthTexture: d, samples: mobile ? 0 : Q.ms }); bg.ms = Q.ms; bg.t.isXRRenderTarget = true; bg.t.texture.colorSpace = T.SRGBColorSpace; bg.t.texture.internalFormat = "RGBA8"; bg.t.texture.generateMipmaps = false; bg.o = new T.WebGLRenderTarget(w, h, { depthBuffer: false }); bg.n = new T.WebGLRenderTarget(w, h, { depthBuffer: false }); }
+    renderer.setRenderTarget(bg.t); renderer.clear(); renderer.render(scene, cam); if (bg.ok == null) { const G = renderer.getContext(); bg.ok = G.checkFramebufferStatus(G.FRAMEBUFFER) === G.FRAMEBUFFER_COMPLETE; if (!bg.ok) { bg.bad = true; bg.on = false; renderer.setRenderTarget(null); szKey = ""; size(); return } } renderer.setRenderTarget(null);
   }
   /* ---------- 絵のタッチ ----------
      描き終えた画面を一枚の絵として受けとり、筆や版画の調子に描きなおす。文字や札（HTML）にはかからない
@@ -580,14 +732,31 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
     if (!fx.m) fx.m = new T.WebGLRenderTarget(4, 4, { samples: mobile ? 0 : 4, depthBuffer: false }); fx.m.setSize(w, h); const L = [[], []]; [World.aid?.sel || [], World.aid?.need || []].forEach((a, i) => a.forEach(o => o.visible && o.traverse(m => { if (m.isMesh && m.name !== "sh" && !m.material.transparent) { m.layers.enable(2 + i); L[i].push(m) } })));
     const draw = (n, m) => { cam.layers.set(n); scene.overrideMaterial = m; renderer.render(scene, cam) }; renderer.setRenderTarget(fx.m); renderer.setClearColor(0, 1); renderer.clear(); renderer.autoClear = false; L.forEach((a, i) => { if (!a.length) return; draw(2 + i, maskM[i]); a.forEach(m => m.layers.disable(2 + i)) }); if (fx.k) draw(4, liteM); scene.overrideMaterial = null; renderer.autoClear = true; renderer.setRenderTarget(null); renderer.setClearColor(0x030102);
   }
-  function paint(hi) {
-    const w = shared.uRes.value.x, h = shared.uRes.value.y; if (!fx.sc) { fx.sc = new T.Scene(); fx.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fx.q = new T.Mesh(new T.PlaneGeometry(2, 2)); fx.q.frustumCulled = false; fx.sc.add(fx.q); const M = f => new T.ShaderMaterial({ vertexShader: FXV, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, g: { value: null }, px: { value: new T.Vector2() }, mode: { value: 0 }, sc: { value: 1 }, mk: { value: null }, hi: { value: 0 }, pu: { value: 0 }, calmR: { value: 1 } } }); fx.mt = M(FXT); fx.mb = M(FXB); fx.mm = M(FXM(mobile ? 3 : 4)); const o = { type: T.HalfFloatType, depthBuffer: false }; fx.a = new T.WebGLRenderTarget(4, 4, o); fx.b = new T.WebGLRenderTarget(4, 4, o) }
-    if (fx.w !== w || fx.h !== h) { fx.w = w; fx.h = h; fx.src?.dispose(); fx.src = new T.FramebufferTexture(w, h); fx.src.minFilter = fx.src.magFilter = T.LinearFilter; const k = [Math.ceil(w / 2), Math.ceil(h / 2)]; fx.a.setSize(...k); fx.b.setSize(...k) }
-    const run = (m, src, tg, x, y) => { m.uniforms.t.value = src; m.uniforms.px.value.set(x, y); fx.q.material = m; renderer.setRenderTarget(tg); if (!tg) renderer.autoClear = false; renderer.render(fx.sc, fx.cam); renderer.autoClear = true };
-    renderer.copyFramebufferToTexture(fx.src); if (hi || fx.k) mask(Math.ceil(w / 1.5), Math.ceil(h / 1.5)); if (fx.k) run(fx.mt, fx.src, fx.a, 2 / w, 2 / h); if (fx.k) { run(fx.mb, fx.a.texture, fx.b, 2 / w, 0); run(fx.mb, fx.b.texture, fx.a, 0, 2 / h) }
-    const u = fx.mm.uniforms; u.g.value = fx.a.texture; u.mode.value = FXN[fx.k] || 0; u.mk.value = fx.m?.texture || null; u.hi.value = hi ? 1 : 0; u.pu.value = .5 + .5 * Math.sin(clock * 4); u.calmR.value = /dining|reception/.test(cur) && !/^plate/.test(rig.st) ? 1 : .35; u.sc.value = h / innerHeight; run(fx.mm, fx.src, null, 1 / w, 1 / h);
+  function paint(hi, part) {   // part＝"pre" なら下ごしらえだけ、数なら仕上げの一段だけ
+    const w = shared.uRes.value.x, h = shared.uRes.value.y; if (!fx.sc) { fx.sc = new T.Scene(); fx.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fx.q = new T.Mesh(new T.PlaneGeometry(2, 2)); fx.q.frustumCulled = false; fx.sc.add(fx.q); const M = f => new T.ShaderMaterial({ vertexShader: FXV, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, g: { value: null }, px: { value: new T.Vector2() }, mode: { value: 0 }, sc: { value: 1 }, mk: { value: null }, hi: { value: 0 }, pu: { value: 0 }, calmR: { value: 1 } } }); fx.M = M; fx.R = Q.R; fx.mt = M(FXT); fx.mb = M(FXB); fx.mm = M(FXM(Q.R)); const o = { type: T.HalfFloatType, depthBuffer: false }; fx.a = new T.WebGLRenderTarget(4, 4, o); fx.b = new T.WebGLRenderTarget(4, 4, o) }
+    if (fx.w !== w || fx.h !== h) { fx.w = w; fx.h = h; fx.src?.dispose?.(); fx.src = null; const k = [Math.ceil(w / 2), Math.ceil(h / 2)]; fx.a.setSize(...k); fx.b.setSize(...k) }
+    let SRC; const run = (m, src, tg, x, y) => { m.uniforms.t.value = src; m.uniforms.px.value.set(x, y); fx.q.material = m; renderer.setRenderTarget(tg); if (!tg) renderer.autoClear = false; renderer.render(fx.sc, fx.cam); renderer.autoClear = true };
+    const strip = typeof part === "number"; if (bg.on) SRC = bg.t.texture; else { if (!fx.src) { fx.src = new T.FramebufferTexture(w, h); fx.src.minFilter = fx.src.magFilter = T.LinearFilter } renderer.copyFramebufferToTexture(fx.src); SRC = fx.src } if (!strip && (hi || fx.k)) mask(Math.ceil(w / 1.5), Math.ceil(h / 1.5)); if (!strip && fx.k) run(fx.mt, SRC, fx.a, 2 / w, 2 / h); if (!strip && fx.k) { run(fx.mb, fx.a.texture, fx.b, 2 / w, 0); run(fx.mb, fx.b.texture, fx.a, 0, 2 / h) }
+    if (part === "pre") { fx.pu = .5 + .5 * Math.sin(clock * 4); renderer.setRenderTarget(null); return }
+    const u = fx.mm.uniforms; u.g.value = fx.a.texture; u.mode.value = FXN[fx.k] || 0; u.mk.value = fx.m?.texture || null; u.hi.value = hi ? 1 : 0; u.pu.value = strip ? fx.pu : .5 + .5 * Math.sin(clock * 4); u.calmR.value = /dining|reception/.test(cur) && !/^plate/.test(rig.st) ? 1 : .35; u.sc.value = h / innerHeight; if (strip) { const y0 = Math.floor(h * part / STRIP), y1 = Math.floor(h * (part + 1) / STRIP); bg.n.scissor.set(0, y0, w, y1 - y0); bg.n.scissorTest = true; run(fx.mm, SRC, bg.n, 1 / w, 1 / h); bg.n.scissorTest = false; renderer.setRenderTarget(null); return } run(fx.mm, SRC, bg.on ? bg.o : null, 1 / w, 1 / h);
+    if (bg.on) lay();
+  }
+  /* 題名を出したあとの、残りの仕込み。題名の画面が止まらないよう、こまかく休みながら進める */
+  const nap = () => new Promise(r => setTimeout(r, 0));
+  async function rest(prog) {
+    const F = Object.keys(FIG).filter(k => !figTex[k]), N = 76 + F.length * 2 + 12 + BLOODS.length; let n = 0; const up = (k = 1) => { n += k; prog(Math.min(1, n / N)); return nap() };
+    for (const [k, s] of BLOODS) { bloodTex(k, s); await up() } await Pack.load("rooms"); for (const r of ["reception", "kitchen", "butchery"]) { await loadRoom(r); rooms[r].on = rooms[r].g.visible = false; await up(4) } addDust("reception", 90); addDust("butchery", 60); addDust("kitchen", 50); for (const r of ORDER) if (rooms[r].dust) rooms[r].dust.scale.setScalar(Q.dust ? 1 : 0); vis([roomOf(rig.st)]);
+    await Pack.load("art"); for (const [k, v] of [["keel", "KEELART"], ["suvaka", "SUVAKA"], ["satan", "SATANART"]]) { const o = window[v] = JSON.parse(new TextDecoder().decode(PACK[k + ".json"])); for (const q of ["atlas", "shape", "face"]) if (PACK[k + "." + q]) o[q] = uri(PACK[k + "." + q]) }
+    for (const k of F) { await loadFig(k); await up(2) } await Pack.load("kit"); const A = Object.keys(PACK).filter(k => k.startsWith("a_")); for (let i = 0; i < A.length; i++) { await loadAsset(A[i].slice(2, -2)); n++; if (i % 4 === 3) await up(0) }
+  }
+  /* 初めて見る部屋で引っかからないよう、読み込みのうちに一度ずつ描いて、絵と計算の準備を済ませる */
+  async function warm() {
+    try { await Promise.race([renderer.compileAsync(scene, cam), new Promise(r => setTimeout(r, 12000))]) } catch (e) { }   // 計算の準備は、できる端末では裏で並べて済ませる
+    for (const r of ["reception", "dining", "kitchen", "butchery"]) {
+      await nap(); const st = rig.st, S = r === "reception" || r === "dining" ? ["tall", "suva"].map((k, i) => { const s = shade(k, r); s.G.position.copy(W(r, i, r === "dining" ? 4 : -3, 0)); s.u.uIn.value = 1; return s }) : []; const k0 = ink.k; ink.k = 1; moveTo(r, { cut: true }); mirN = 99; frame(.001); render(true); S.forEach(s => s.dispose()); moveTo(st, { cut: true }); ink.k = k0; mirN = 99; render(true);
+    }
   }
   const gl = () => renderer.getContext(); function flip(on) { const G = gl(); /* 上下を裏返すと面の表裏も入れ替わる */ scene.traverseVisible(o => { if (o.isMesh && o.material.uniforms?.uExp && o.material.side !== T.DoubleSide) { o.material.side = on ? T.BackSide : T.FrontSide } }) }
-  function loop(t) { requestAnimationFrame(loop); if (held) return; const fps = World.fps || 0; if (fps && t - last < 1000 / fps - 4) return; const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (document.hidden) return; frame(dt); if (dt > (fps ? 1.4 / fps : .034)) slow++; else slow = Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (q > 1) { q = Math.max(.8, q * .8); size(); if (fx.k && q > 1.1) slow = 40 } else noMir = true, mir.setSize(4, 4) } }
-  return { fade: (G, k) => G.traverse(o => { const m = o.material; if (!m) return; if (m.uniforms?.uFd) m.uniforms.uFd.value = k; else if (m.uniforms?.k) m.uniforms.k.value = 1 - k; else if (m.transparent) { o.userData.op ??= m.opacity; m.opacity = o.userData.op * (1 - k) } }), board, morph: (s, k) => { s.u.uA.value = figTex[k] }, lite: (m, r) => { m.userData.lite = [1, r, ""]; m.layers.enable(4) }, blood, deco, tentacle, tents, sigil, crestURL, painting, addEye, eyes, setFx(k) { fx.k = FXN[k] ? k : ""; if (renderer) size() }, setCalm(v) { calm = v }, get calm() { return calm }, init, W, V, T, rooms, use, setRoom, shade, wallShadow, wallIcon, moveTo, glance, yawTo, turnTo, loadBig, setBig, get big() { return big }, back: 8, moved: -9, rig, hit, unhit, pick, planeAt, toScreen, puff, bit, addFlame, flames, spr, TB, BURN, ST, scene: () => scene, cam: () => cam, get room() { return cur }, get time() { return clock }, onTick(f) { tick = f }, setLevel(v) { levelTo = v }, get level() { return level }, flash(v = 1) { shared.uFlash.value = v }, tex: () => ({ tGlow, tSoft, tFlame, tSmoke }), frame, hold(v) { held = v }, spin: 1, mobile, info: () => renderer.info, get stats() { return { q, noMir, calls: renderer.info.render.calls, tri: renderer.info.render.triangles } } };
+  function loop(t) { requestAnimationFrame(loop); if (held) return; const fps = Math.min(World.fps || 99, Q.fps || 99) % 99; if (t - last < 1000 / (fps || 60) - 4) return; const raw = (t - last) / 1000 || 0, dt = Math.min(.05, raw); last = t; if (document.hidden || raw > 1.5) return; frame(dt); if (!qa || !World.full || clock - (World.moved || 0) < 1.5) return; if (raw > (fps ? 1.35 / fps : .0225)) slow += raw; else slow = Math.max(0, slow - raw * .6); if (slow > 1.8 && qn > 0) { setQuality(qn - (raw > .09 && qn > 1 ? 2 : 1), true); World.moved = clock; World.onQuality?.(qn) } }   // 重い状態がつづいたら、一段ずつ軽くする
+  return { lights: () => shared.uLv, open, setQuality, get quality() { return qn }, get gpu() { try { const G = gl(), e = G.getExtension("WEBGL_debug_renderer_info"); return String(G.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : G.RENDERER)) } catch (e) { return "" } }, setInk(v) { inkV = v }, rest, snap, warm, fade: (G, k) => G.traverse(o => { const m = o.material; if (!m) return; if (m.uniforms?.uFd) m.uniforms.uFd.value = k; else if (m.uniforms?.k) m.uniforms.k.value = 1 - k; else if (m.transparent) { o.userData.op ??= m.opacity; m.opacity = o.userData.op * (1 - k) } }), board, morph: (s, k) => { s.u.uA.value = figTex[k] }, lite: (m, r) => { m.userData.lite = [1, r, ""]; m.layers.enable(4) }, blood, deco, tentacle, tents, sigil, crestURL, painting, addEye, eyes, setFx(k) { fx.k = FXN[k] ? k : ""; if (renderer) size() }, setCalm(v) { calm = v }, get calm() { return calm }, init, W, V, T, rooms, use, setRoom, shade, wallShadow, wallIcon, moveTo, glance, yawTo, turnTo, loadBig, setBig, loadHall, setHall, hall: false, get big() { return big }, back: 8, moved: -9, rig, hit, unhit, pick, planeAt, toScreen, puff, bit, addFlame, flames, spr, TB, BURN, ST, scene: () => scene, cam: () => cam, get room() { return cur }, get time() { return clock }, onTick(f) { tick = f }, setLevel(v) { levelTo = v }, get level() { return level }, flash(v = 1) { shared.uFlash.value = v }, tex: () => ({ tGlow, tSoft, tFlame, tSmoke }), frame, hold(v) { held = v }, spin: 1, mobile, info: () => renderer.info, get stats() { return { q, noMir, calls: renderer.info.render.calls, tri: renderer.info.render.triangles } } };
 })();

@@ -22,8 +22,6 @@ FIG.beel = { half: [[0,112],[40,117],[66,150],[64,190],[36,216],[46,232],[108,25
   extra: ["M70 262C104 206 146 122 188 66 200 136 198 232 164 306 130 322 96 302 70 262Z", "M18 124C24 92 44 64 74 50 62 72 46 94 36 126Z"] };
 FIG.mask = { half: [[0,58],[15,78],[40,128],[52,182],[40,222],[31,238],[72,262],[98,330],[106,430],[118,520],[142,600]], eyes: [[18,172]] };
 FIG.thin = { half: [[0,40],[18,45],[27,76],[21,106],[10,122],[10,190],[30,214],[54,240],[60,320],[58,430],[70,520],[90,600]], eyes: [[10,74]] };
-FIG.keel = { half: [[0,96],[56,98],[74,120],[62,146],[46,158],[44,194],[31,220],[29,236],[76,254],[102,300],[112,400],[120,500],[136,600]], eyes: [[17,180]],
-  extra: ["M48 152C74 142 88 112 82 70 106 102 108 148 72 176Z", "M38 188C54 232 58 300 50 366 38 330 28 262 32 208Z"] };
 /* ロウソクの客（仮の影）。wax＝ふだん、waxo＝頭が六本に開いたところ（クリオネの捕食を手本に）。目がないので blank */
 const SUIT = [[25, 232], [27, 244], [44, 250], [104, 270], [119, 292], [122, 400], [126, 500], [136, 600]];
 FIG.wax = { blank: 1, half: [[0, 74], [12, 70], [25, 62], [33, 68], [35, 110], [36, 205], [32, 222], ...SUIT], eyes: [[900, 160]],
@@ -54,3 +52,11 @@ function figure(key, plain) {
     <filter id="${id}w" x="-10%" y="-5%" width="120%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".02 .035" numOctaves="3" seed="${figN}"/><feDisplacementMap in="SourceGraphic" scale="9"/><feGaussianBlur stdDeviation=".7"/></filter></defs>
     <g mask="url(#${id}k)"><g filter="url(#${id}w)"><g fill="none" stroke="url(#${id}b)" stroke-width="5">${shape}</g><g fill="url(#${id}a)">${shape}</g></g>${eyes}</g></svg>`;
 }
+
+/* 色のついた絵の客。img＝床と壁の影に使う形、rig＝部品（puppet.js が動かす）、face＝札に使う小さな絵 */
+/* 背丈：帽子とツノを除いた頭のてっぺんで、スヴァカ 188cm、キール 182cm（実際の大きさは world.js と puppet.js の tall） */
+FIG.suva = { half: [[0, -20], [120, 600]], eyes: [[0, 0]], get img() { return SUVAKA.shape }, get rig() { return SUVAKA }, get face() { return SUVAKA.face } };
+/* tone＝絵の明るさ（赤・緑・青）。店の暗さになじむよう、すこし落としている。1 で元の色 */
+FIG.keel = { half: [[0, 11], [120, 600]], eyes: [[0, 0]], get img() { return KEELART.shape }, get rig() { return KEELART.by ? KEELART : Object.assign(KEELART, { by: KEEL_RIG, tone: [.72, .635, .60] }) } };
+/* 背丈は、耳とツノを除いた頭のてっぺんで193cm */
+FIG.satan = { half: [[0, 3], [120, 600]], eyes: [[0, 0]], get img() { return SATANART.shape }, get rig() { return SATANART.by ? SATANART : Object.assign(SATANART, { by: SATAN_RIG, tone: [.95, .86, .84] }) } };
