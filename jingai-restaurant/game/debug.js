@@ -18,8 +18,8 @@
 
   /* 題名 */
   const title0 = title; let taps = 0, last = 0;
-  title = function () {
-    leaveDbg(); title0(); const L = over.querySelector(".logo");
+  title = function (...a) {
+    leaveDbg(); title0(...a); const L = over.querySelector(".logo");
     if (L) L.onclick = () => { const t = Date.now(); taps = t - last < 900 ? taps + 1 : 1; last = t; if (taps >= 5 && !seen()) { taps = 0; store.set("dbg", true); sound.play("stamp"); title() } };
     if (seen()) { const m = over.querySelector(".menu"); m?.insertAdjacentHTML("beforeend", `<button id="o-dbg"><span>デバッグ</span><i></i><em>客を呼ぶ</em></button>`); if (m) $("#o-dbg").onclick = setup }
   };
@@ -33,7 +33,7 @@
   }
   async function open_() {
     if (soundOn() && !sound.on) sound.start(); label(); over.querySelectorAll("button").forEach(b => b.disabled = true); $("#d-go").textContent = "店を開けています"; await ready(D.n); if (D.n === 98) await loadHall(); enterDbg(); uncast(); const own = D.call && D.n !== 98, d0 = defOf(D.n), d = own ? { ...d0, guests: 0, vip: null, rush: 0, dark: 0, lost: 0, silent: 0, picky: 0 } : { ...d0 };
-    prep(d, D.n); btn.hidden = false; if (!own) return; S.named = null; S.waxAt = S.suvaAt = -1; S.lostOn = false; S.manual = true; hide(); running = true; toast("右上の「デバッグ」から、客を呼べます", 4200);
+    prep(d, D.n); btn.hidden = false; if (!own) return; S.named = null; S.waxAt = S.suvaAt = S.lapAt = S.sirAt = S.karaAt = -1; S.lostOn = false; S.manual = true; hide(); running = true; toast("右上の「デバッグ」から、客を呼べます", 4200);
   }
   /* 物語だけを見る */
   function tales() {
@@ -43,7 +43,7 @@
   }
 
   /* 営業中の画面 */
-  const SP = [["riddle", VIPS.riddle.name], ["haste", VIPS.haste.name], ["beel", VIPS.beel.name], ["suva1", "スヴァカ<small>はじめて</small>"], ["suva", "スヴァカ<small>二回目から</small>"], ...BOND.suva.eps.map((e, i) => [`sb${i}`, `スヴァカのおかわり<small>${i + 1}話「${e.title}」</small>`]), ["wax1", "ロウソクの客<small>はじめて</small>"], ["wax", "ロウソクの客<small>二回目から</small>"], ["named", "名札の客<small>名札の肉つき</small>"], ["lost", "迷い込んだ人間"]];
+  const SP = [["riddle", VIPS.riddle.name], ["haste", VIPS.haste.name], ["beel", VIPS.beel.name], ["suva1", "スヴァカ<small>はじめて</small>"], ["suva", "スヴァカ<small>二回目から</small>"], ...BOND.suva.eps.map((e, i) => [`sb${i}`, `スヴァカのおかわり<small>${i + 1}話「${e.title}」</small>`]), ["wax1", "カンデラ<small>はじめて</small>"], ["wax", "カンデラ<small>二回目から</small>"], ["lap1", "ラプラス<small>はじめて</small>"], ["lap", "ラプラス<small>二回目から</small>"], ["sir1", "シリウクス<small>はじめて</small>"], ["sir", "シリウクス<small>二回目から</small>"], ["kara1", "カラミキス<small>はじめて</small>"], ["kara", "カラミキス<small>二回目から</small>"], ["named", "名札の客<small>名札の肉つき</small>"], ["lost", "迷い込んだ人間"]];
   const EV = [["rush", "込み合う<small>三人まとめて</small>"], ["dark", "明かりを消す"], ["wind", "音楽を止める"], ["mad", "客を怒らせる"], ["dish", "料理を出す<small>注文どおりの皿</small>"], ["meat", "肉を出す<small>注文どおりの切り身</small>"]];
   function panel() {
     if (!running || !S) return; if (S.mode) return toast("いまの作業が終わってから"); running = false;
@@ -54,7 +54,7 @@
   const queue = () => S.guests.filter(g => /come|wait/.test(g.st)).length;
   /* いまの順番に、客を n 人ぶん割りこませる。あとの予定は、うしろへずらす */
   function insert(n, kind, dish) {
-    const i = S.come, mv = v => v >= i ? v + n : v; for (let k = 0; k < n; k++) { S.menu.splice(i, 0, dish || pick(S.def.menu)); S.kinds.splice(i, 0, kind) } S.def.guests += n; if (S.waxAt >= 0) S.waxAt = mv(S.waxAt); if (S.suvaAt >= 0) S.suvaAt = mv(S.suvaAt); if (S.named && S.named.st !== "gone") S.named.at = mv(S.named.at); if (S.rush && !S.rush.warn) S.rush.at = S.rush.at.map(mv); return i;
+    const i = S.come, mv = v => v >= i ? v + n : v; for (let k = 0; k < n; k++) { S.menu.splice(i, 0, dish || pick(S.def.menu)); S.kinds.splice(i, 0, kind) } S.def.guests += n; if (S.waxAt >= 0) S.waxAt = mv(S.waxAt); if (S.suvaAt >= 0) S.suvaAt = mv(S.suvaAt); if (S.lapAt >= 0) S.lapAt = mv(S.lapAt); if (S.sirAt >= 0) S.sirAt = mv(S.sirAt); if (S.karaAt >= 0) S.karaAt = mv(S.karaAt); if (S.sure >= 0) S.sure = mv(S.sure); if (S.named && S.named.st !== "gone") S.named.at = mv(S.named.at); if (S.rush && !S.rush.warn) S.rush.at = S.rush.at.map(mv); return i;
   }
   function call(k) {
     if (k === "lost") { if (S.lost && S.lost.st !== "gone") return toast("人間は、もう来ている"); S.lost = null; D.lost = true; return }
@@ -66,8 +66,8 @@
       const n = +k[2]; if (S.guests.some(g => g.reg === "suva")) return toast("その客は、もう来ている"); prog.suva ||= { n: 2, d: "bone" }; prog.bond = { suva: { ep: n, pick: ["hand", "sit"].slice(0, n) } }; prog.reg = { ...prog.reg, suva: { p: 12, n: 6 } }; if (!M.includes(epDish(epOf("suva", n)))) return toast("この夜の品書きに、おかわりの皿がない。第五夜からあとで試して", 3600);
       S.book = { suva: n }; S.bond = null; S.suvaAt = insert(1, ""); return void enter(S.come++);
     }
-    const m = /^(suva|wax)(1?)$/.exec(k);
-    if (m) { const [, w, one] = m; if (S.guests.some(g => g.reg === w)) return toast("その客は、もう来ている"); if (one) prog[w] = null; else prog[w] ||= { n: 2, hot: 0 }; if (w === "wax" && !one) { prog.wax.away = 0; P.ice.visible = P.iced.visible = true; fit() } const i = insert(1, ""); S[w + "At"] = i; enter(S.come++); if (d) S.guests.at(-1).dish = dishOf(d); return }
+    const m = /^(suva|wax|lap|sir|kara)(1?)$/.exec(k);
+    if (m) { const [, w, one] = m; if (S.guests.some(g => g.reg === w)) return toast("その客は、もう来ている"); if (/suva|kara/.test(w) && S.guests.some(g => g.reg === (w === "suva" ? "kara" : "suva"))) return toast("カラミキスは蜘蛛がこわいので、スヴァカとは同じ夜に来ない", 3600); if (one) prog[w] = null; else prog[w] ||= { n: 2, hot: 0 }; if (w === "wax" && !one) { prog.wax.away = 0; P.ice.visible = P.iced.visible = true; fit() } const i = insert(1, ""); S[w + "At"] = i; enter(S.come++); if (d) S.guests.at(-1).dish = dishOf(d); return }
     if (k === "named") {
       if (!job("taste")) return toast("名札の肉は、第三夜からの仕事"); if (S.named && S.named.st !== "gone") return toast("名札の肉は、もう届いている"); const L = Object.entries(NAMED).filter(([, N]) => M.includes(N.to ? REG[N.to].fav : N.dish)); if (!L.length) return toast("この夜の品書きに、合う名札がない");
       const [id, N] = pick(L), i = insert(1, ""), q = nmOf(id); q.done = null; q.n++; S.named = { id, cut: N.cut, to: N.to || pick(FIG_KEYS), dish: N.to ? REG[N.to].fav : N.dish, at: i, st: "hang", isNew: false }; enter(S.come++); return toast(`「${CUTS[N.cut].name}」に、「${N.name}」の名札が掛かった`, 3600);
@@ -81,7 +81,7 @@
     if (k === "dark") return S.dark ? toast("もう、消えている") : blackout();
     if (k === "wind") { if (!job("wind")) return toast("音楽が止まるのは、第五夜から"); S.wind = Math.min(S.wind, .001); return }
     if (!H.length) return toast("注文を聞いた客が、まだいない");
-    if (k === "mad") { if (World.rig.path) return; return void rage(H[0], "late") }
+    if (k === "mad") { S.cut = 0; if (World.rig.path) return; const g = H.find(g => !g.meek); if (!g) return toast("カンデラとラプラスは、怒らない"); return void rage(g, "late") }
     let n = 0; for (const g of H) { if (S.tray.length >= cap()) { toast("両手がふさがっている"); break } if (k === "dish" ? okDish(g) : S.tray.some(t => t.kind === "cut" && t.cut === g.dish.cut)) continue; const d = g.dish, p = d.cut === "blood" ? null : person(g.taste || undefined), it = { id: ++S.seq, kind: "cut", cut: d.cut, p, cq: 1 }; if (k === "dish") Object.assign(it, { kind: "dish", at: S.t, prep: d.prep, method: d.method, done: g.spec || "normal", kq: 1, finish: d.finish, fq: 1, ...(g.cold ? { cold: true } : {}) }); S.tray.push(it); S.sel = it.id; if (g.hide) g.hide = false; n++ }
     sig = ""; if (n) toast(k === "dish" ? "注文どおりの皿を、手に持った" : "注文どおりの切り身を、手に持った");
   }

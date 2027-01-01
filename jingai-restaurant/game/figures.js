@@ -52,8 +52,14 @@ function figure(key, plain) {
 FIG.suva = { half: [[0, -20], [120, 600]], eyes: [[0, 0]], get img() { return SUVAKA.shape }, get rig() { return SUVAKA }, get face() { return SUVAKA.face } };
 /* tone＝絵の明るさ（赤・緑・青）。店の暗さになじむよう、すこし落としている。1 で元の色 */
 FIG.keel = { half: [[0, 11], [120, 600]], eyes: [[0, 0]], get img() { return KEELART.shape }, get rig() { return KEELART.by ? KEELART : Object.assign(KEELART, { by: KEEL_RIG, tone: [.72, .635, .60] }) } };
-/* ロウソクの客。wax＝ふだん、waxo＝頭が開いたところ（影の形だけ。絵は同じ部品のまま、骨で開く）。目がないので blank。背丈は、頭のロウのてっぺんで186cm（仮） */
+/* カンデラ。wax＝ふだん、waxo＝頭が開いたところ（影の形だけ。絵は同じ部品のまま、骨で開く）。目がないので blank。背丈は、頭のロウのてっぺんで186cm（仮） */
 FIG.wax = { blank: 1, half: [[0, 26], [120, 600]], eyes: [[900, 160]], get img() { return WAXART.shape }, get rig() { return WAXART.by ? WAXART : Object.assign(WAXART, { by: WAX_RIG, tone: [.88, .79, .72] }) }, get face() { return WAXART.face } };
 FIG.waxo = { blank: 1, half: [[0, 4], [120, 600]], eyes: [[900, 160]], get img() { return WAXART.shapeo } };
+/* ラプラス。背丈は、ツノを除いた頭のてっぺんで187cm */
+FIG.lap = { half: [[0, 16], [120, 600]], eyes: [[900, 160]], blank: 1, get img() { return LAPART.shape }, get rig() { return LAPART.by ? LAPART : Object.assign(LAPART, { by: LAP_RIG, tone: [1.12, 1.02, 1.04] }) }, get face() { return LAPART.face } };
 /* 背丈は、耳とツノを除いた頭のてっぺんで193cm */
 FIG.satan = { half: [[0, 3], [120, 600]], eyes: [[0, 0]], get img() { return SATANART.shape }, get rig() { return SATANART.by ? SATANART : Object.assign(SATANART, { by: SATAN_RIG, tone: [.95, .86, .84] }) } };
+/* シリウクス。背丈は、耳を除いた頭のてっぺんで176cm。暗い服が闇に沈みきらないよう、すこし明るくしている */
+FIG.sir = { half: [[0, 30], [120, 600]], eyes: [[900, 160]], blank: 1, get img() { return SIRART.shape }, get rig() { return SIRART.by ? SIRART : Object.assign(SIRART, { by: SIR_RIG, tone: [1.5, 1.35, 1.4] }) }, get face() { return SIRART.face } };
+/* カラミキス。背丈は、ツノを除いた頭のてっぺんで148cm。明るい色なので、店の暗さに合わせて落としている */
+FIG.kara = { half: [[0, 30], [120, 600]], eyes: [[900, 160]], blank: 1, get img() { return KARAART.shape }, get rig() { return KARAART.by ? KARAART : Object.assign(KARAART, { by: KARA_RIG, tone: [.50, .525, .43] }) }, get face() { return KARAART.face } };

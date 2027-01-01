@@ -1,0 +1,7 @@
+    /* 楽器。店のテーマと、下の曲たちが使う */
+      const tab=(n,roll)=>{const w=new Float32Array(2049);for(let h=1;h<=n;h++)for(let i=0;i<=2048;i++)w[i]+=Math.pow(h,-roll)*Math.sin(P2*h*i/2048);return w},TV=tab(9,1.25),TC=tab(7,1.1);
+      /* 弓：弱くはじまり、のばすあいだにふくらんで、しぼむ。大きくとぶときは、下からすべりこむ（from＝前の音）。n＝何挺か */
+      const bow=(m,dur,o)=>{const d=len(dur+.24),n=o.n||2,g0=o.from?Math.max(-5,Math.min(5,o.from-m)):0;for(let q=0;q<n;q++){const f=mtof(m)*Math.pow(2,((q-(n-1)/2)*8+(R()-.5)*4)/1200),vr=5.1+R()*.7,vp=R()*6;let ph=R()*2048;for(let i=0;i<d.length;i++){const t=i/sr,sl=g0?Math.pow(2,g0*Math.exp(-t*30)*.35/12):1;ph+=2048*f*sl*(1+(o.vib||.005)*Math.min(1,Math.max(0,(t-.13)*3.5))*Math.sin(P2*vr*t+vp))/sr;while(ph>=2048)ph-=2048;const k=ph|0;d[i]+=(o.w[k]+(o.w[k+1]-o.w[k])*(ph-k))/n}}biq("lp",o.lp,.7)(d);const pk=Math.min(dur*.55,.7);return env(d,[[0,0],[.05,.72,1],[pk,1,1],[dur,.62,1],[dur+.22,0,1],[dur+9,0,1]])};
+      /* のばす弦：高さごとに長い音をひとつ作っておき、要る長さだけ切り出す */
+      const pad=(m,dur)=>{const src=once("pd"+m,()=>{const d=len(4.4);[-5,6].forEach(c=>{const f=mtof(m)*Math.pow(2,(c+(R()-.5)*3)/1200);for(let n=1;n<=9&&n*f<2400;n++)osc(d,n*f,(n%2?1:-1)*.6366/n)});return biq("lp",620,.7)(d)}),d=src.slice(0,Math.min(src.length,Math.ceil((dur+1)*sr)));return env(d,[[0,0],[.9,.026,1],[dur-.2,.026,1],[dur+.95,0,1],[dur+9,0,1]])};
+      const pluck=m=>once("pz"+m,()=>{const d=len(1),f=mtof(m);for(let h=1;h<=6;h++){const e=len(1);osc(e,f*h,1/(h*h*.8));env(e,[[0,0],[.005,1,1],[.95/Math.sqrt(h),.0005,0],[9,.0004,1]]);for(let i=0;i<d.length;i++)d[i]+=e[i]}return d});

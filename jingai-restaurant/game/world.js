@@ -14,7 +14,8 @@ const World = (() => {
   const ORDER = ["reception", "dining", "kitchen", "butchery"];
   const mobile = matchMedia("(pointer:coarse)").matches;
   let renderer, scene, cam, clock = 0, cur = "reception";
-  const rooms = {}, asset = {}, tex = {}, flames = [], shared = { uT: { value: 0 }, uFlick: { value: 1 }, uLv: { value: 1 }, uMirror: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uFlash: { value: 0 } };
+  const rooms = {}, asset = {}, tex = {}, flames = [], shared = { uT: { value: 0 }, uFlick: { value: 1 }, uLv: { value: 1 }, uMirror: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uFlash: { value: 0 }, uOut: { value: null } };
+  { /* 店の外の絵（out_art.js） */ const x = shared.uOut.value = new T.DataTexture(new Uint8Array([70, 14, 12, 255]), 1, 1); x.needsUpdate = true; if (window.OUT_ART) { const i = new Image(); i.onload = () => { const y = new T.Texture(i); y.wrapS = T.RepeatWrapping; y.generateMipmaps = false; y.minFilter = T.LinearFilter; y.needsUpdate = true; shared.uOut.value = y; window.OUT_ART = null } ; i.src = window.OUT_ART } }
   const PN = 4;
 
   /* ---------- 読み込み ---------- */
@@ -68,7 +69,7 @@ const World = (() => {
       gl_Position = projectionMatrix * viewMatrix * p; vS = gl_Position; }`;
   const fs = `
     precision highp float;
-    uniform sampler2D uMap, uLM, uEnv, uMirror; uniform vec3 uCol, uTint, uB0, uB1, uC; uniform float uTile, uRough, uExp, uT, uFlick, uLv, uGl, uFlash, uFd;
+    uniform sampler2D uMap, uLM, uEnv, uMirror, uOut; uniform vec3 uCol, uTint, uB0, uB1, uC; uniform float uTile, uRough, uExp, uT, uFlick, uLv, uGl, uFlash, uFd;
     uniform vec2 uRes; uniform vec2 uW; uniform vec3 uPP[${PN}], uPC[${PN}];
     #ifdef CUT
     uniform vec2 uCut; varying vec3 vL;
@@ -101,6 +102,13 @@ const World = (() => {
       vec3 col=vec3(0.); float NV=max(dot(N,Vd),0.);
       #ifdef EMIT
         col=al*uGl*mix(uLv,1.,.0);
+        #ifdef VIEW
+          // 窓と扉の外。オープニングで見える「実の内側」を、見ている向きから引く
+          vec3 dv=normalize(vP-cameraPosition); vec2 q=vP.xy; float up=(q.y-uW.x)/uW.y; dv.x+=.0016*sin(q.y*31.+uT*2.1)*smoothstep(.9,.0,up); dv.y+=.0016*sin(q.x*27.+q.y*13.-uT*2.6)*smoothstep(.9,.0,up);
+          col=texture2D(uOut,vec2(.5-atan(dv.x,dv.z)/6.28318,(dv.y/length(dv.xz)+.55)/1.6)).rgb; col=col*col*1.25+vec3(.010,.0012,.001);
+          for(int i=0;i<3;i++){ float fi=float(i); vec2 g=vec2(q.x*(9.+fi*7.)+sin(uT*.5+q.y*3.+fi)*.5,q.y*(4.+fi*2.)-uT*(.45+fi*.25)); vec2 c=floor(g); float e=h1(c+fi*9.); vec2 o=fract(g)-vec2(.2+.6*h1(c+3.),.2+.6*h1(c+7.)); col+=vec3(1.7,.5,.1)*step(.90,e)*smoothstep(.10,.0,length(o*vec2(1.,2.2)))*(.5+.5*sin(uT*4.+e*40.)); }
+          col+=col*vec3(3.,1.6,1.)*uFlash+vec3(.5,.10,.04)*uFlash*smoothstep(-.2,.9,up);
+        #endif
         #ifdef RAIN
           vec2 q=vP.xy; float up=(q.y-uW.x)/uW.y; float w=h1(floor(q*150.));
           float n=sin(q.x*2.1+uT*.17)*sin(q.y*1.7-uT*.23+q.x)+.6*sin(q.x*5.3-uT*.13)*sin(q.y*4.1-uT*.4)+.3*sin(q.x*13.+q.y*7.+uT*.3);
@@ -148,7 +156,7 @@ const World = (() => {
   function material(name, r, o = {}) {
     const m = MATS[name] || { c: [.5, .5, .5], r: .5, m: 0, e: 0, tile: 0 }, R = rooms[r], d = {}, tile = m.tile && o.lm;
     if (o.lm) d.LM = 1; if (o.vc) d.VC = 1; if (tile) d.TILE = 1; if (o.cut) d.CUT = 1;
-    if (m.e) { d.EMIT = 1; if (name === "frost") d.RAIN = 1 } else if (m.m > .5 || name === "mirror") d.METAL = 1; else if (m.r < .5) d.GLOSS = 1;
+    if (m.e) { d.EMIT = 1; if (name === "frost") d[r === "hall" ? "RAIN" : "VIEW"] = 1 } else if (m.m > .5 || name === "mirror") d.METAL = 1; else if (m.r < .5) d.GLOSS = 1;
     if (o.lm && /^(check|hfl|pq.)$/.test(name)) d.FLOOR = ".9"; if (o.lm && name === "bfl") d.FLOOR = ".8"; if (o.lm && name === "kfl") d.FLOOR = ".45";
     const mt = new T.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, defines: d, side: o.cut || !/^(paper|check|hfl|ktile|btile|kfl|bfl|ceil|plaster)$/.test(name) ? T.DoubleSide : T.FrontSide, uniforms: {
       uMap: { value: tile ? tex["t_" + name] : null }, uTile: { value: m.tile || 1 }, uCol: { value: tile ? new T.Color(1, 1, 1) : new T.Color(...m.c) }, uTint: { value: new T.Color(1, 1, 1) }, uRough: { value: name === "mirror" ? .16 : Math.max(.05, m.r) }, uGl: { value: Math.min(m.e, 6) * (name === "shade" ? .8 : 1) },
@@ -157,6 +165,28 @@ const World = (() => {
   }
   const glass = new T.MeshBasicMaterial({ color: 0xffd9b0, transparent: true, opacity: .14, depthWrite: false });
 
+  /* 卓の上を、奥に座る客に合わせて並べ直す（元の部屋は、手前に座る人の向きで並べてある）。フォークとナイフは半回転させて、客の手もとへ。グラスは客の右手、ナイフの先。燭台は、皿をさえぎらない脇。
+     SETY＝皿のまんなか（卓の中心から客のほうへ何 m か）。皿も血だまりも、これに合わせて置く */
+  const SETY = .22, CDL = [-.33, .2, .10, -.06, -.42], GLS = [.3, .16, .09, -.48, -.22], near2 = (dx, dy, q) => Math.abs(dx - q[0]) < q[2] && Math.abs(dy - q[1]) < q[2];
+  const SET = { dining: [[-2.35, 3.7], [.1, 5.35], [2.45, 3.9]], dining2: [[-2.35, 3.7], [-1.3, 6.55], [2.45, 3.9], [1.5, 6.8]], hall: [[-3.85, 5.4], [-1.95, 5.4], [1.95, 5.4], [3.85, 5.4], [-4.6, 9], [-2.4, 9], [2.4, 9], [4.6, 9]] };
+  function turnSet(o, L, k) {
+    o.updateMatrix(); const g = o.geometry = o.geometry.clone(), p = g.attributes.position, q = g.attributes.normal, n = p.count, P = new Float32Array(n * 3), v = V(0, 0, 0), w = V(0, 0, 0); let N = q && new Float32Array(n * 3), hit = 0;
+    for (let i = 0; i < n; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); if (N) w.fromBufferAttribute(q, i).transformDirection(o.matrix);
+      if (k !== "silver") { if (v.y > .748 && v.y < 1.05) for (const [x, y] of L) { const q = k === "glass" ? GLS : CDL; if (near2(v.x - x, -v.z - y, q)) { v.x += q[3]; v.z -= q[4]; hit++; break } } }
+      else if (v.y > .748 && v.y < .768) for (const [x, y] of L) { const dx = v.x - x, dy = -v.z - y; if (Math.abs(Math.abs(dx) - .24) < .03 && dy > -.38 && dy < -.06) { v.x = 2 * x - v.x; v.z = -(y - .12) - (y + SETY) - v.z; w.x *= -1; w.z *= -1; hit++; break } }
+      v.toArray(P, i * 3); if (N) w.toArray(N, i * 3);
+    }
+    g.setAttribute("position", new T.BufferAttribute(P, 3)); if (N) g.setAttribute("normal", new T.BufferAttribute(N, 3)); g.computeBoundingSphere(); g.boundingBox = null; o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1); o.userData.turned = hit;
+  }
+  /* 横の壁の額を、物と重ならない所へ掛けかえる（部屋に焼きこまれた真鍮の枠を動かす）。[左右, もとの y, もとの z, 新しい y, 新しい z] */
+  const REHANG = { dining: [[-1, 7.1, 2.35, 6.42, 2.6]], reception: [[-1, -4.55, 2.3, -4.22, 2.3], [1, -4.5, 2.3, -4.22, 2.3], [1, -.75, 2.3, -.47, 2.3]] };
+  function rehang(o, r) {
+    o.updateMatrix(); const X = r[0] === "d" ? 4.6 : 3.4, L = REHANG[r.replace("2", "")], g = o.geometry = o.geometry.clone(), p = g.attributes.position, P = new Float32Array(p.count * 3), v = V(0, 0, 0), im = o.matrix.clone().invert(); let n = 0;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); for (const [s, y, z, y1, z1] of L) if (X - v.x * s < .09 && X - v.x * s > -.02 && Math.abs(-v.z - y) < .4 && Math.abs(v.y - z) < .52) { v.z -= y1 - y; v.y += z1 - z; n++; break } v.applyMatrix4(im).toArray(P, i * 3) }
+    g.setAttribute("position", new T.BufferAttribute(P, 3)); g.computeBoundingSphere(); g.boundingBox = null; o.userData.rehung = n;
+  }
+  const onTable = (r, f) => (f[2] > .8 && f[2] < 1.02 && (SET[r] || []).some(([x, y]) => near2(f[0] - x, f[1] - y, CDL))) ? [f[0] + CDL[3], f[1] + CDL[4], f[2]] : f;
   async function loadRoom(r) {
     const R = rooms[r] = { g: new T.Group(), pp: Array.from({ length: PN }, () => V(0, -50, 0)), pc: Array.from({ length: PN }, () => V(0, 0, 0)), fl: [] };
     const b = BOX[r], a0 = W(r, b[0], b[3], 0), a1 = W(r, b[2], b[1], b[4]); R.b0 = a0; R.b1 = a1; R.c = W(r, ...PANO[r]);
@@ -165,10 +195,10 @@ const World = (() => {
     for (const o of list) {
       let n = o.name || o.parent.name; n = n.replace(/_\d+$/, ""); const lm = !!o.geometry.attributes.uv1;
       o.material = /glass|crystal/.test(n) ? glass : material(n, r, { lm }); o.userData.n = n; R[n] = o;
-      o.updateWorldMatrix(true, false); const m = o.matrixWorld.clone(); o.removeFromParent(); m.decompose(o.position, o.quaternion, o.scale); R.g.add(o);
+      o.updateWorldMatrix(true, false); const m = o.matrixWorld.clone(); o.removeFromParent(); m.decompose(o.position, o.quaternion, o.scale); R.g.add(o); if (/^(silver|wax|brass|glass)$/.test(n) && SET[r]) turnSet(o, SET[r], n); if (n === "brass" && REHANG[r.replace("2", "")]) rehang(o, r);
     }
     R.g.position.copy(W(r, 0, 0, 0)); scene.add(R.g);
-    for (const f of FLAMES[r]) if (f[2] > 0) R.fl.push(addFlame(r, W(r, ...f), (r === "kitchen" || r === "butchery") && f[2] > 2 ? "bulb" : "candle")); if (r === "hall") R.fl.forEach(f => { if (f.p.y > 4) { f.big = 2.4 } });
+    for (const f of FLAMES[r]) if (f[2] > 0) R.fl.push(addFlame(r, W(r, ...onTable(r, f)), (r === "kitchen" || r === "butchery") && f[2] > 2 ? "bulb" : "candle")); if (r === "hall") R.fl.forEach(f => { if (f.p.y > 4) { f.big = 2.4 } });
     R.own = new Set(R.g.children);
   }
   /* 店を広げる：奥行きのある客席に入れかえる。飾りは引っこし、奥の壁のものは壁といっしょに下がる */
@@ -611,7 +641,7 @@ varying vec3 C;uniform vec4 c1,c2;uniform vec2 uSp;float cir(vec4 r,float a){flo
     rig.yaw += (rig.dyaw + (calm ? 0 : rig.my * .055) - rig.yaw) * Math.min(1, dt * 7); rig.pit += (rig.dpit + (calm ? 0 : rig.mp * .035) - rig.pit) * Math.min(1, dt * 7); rig.shake *= Math.exp(-dt * 9);
 cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * rig.shake * .02;
     look.copy(rig.t).sub(cam.position); look.applyAxisAngle(V(0, 1, 0), -rig.yaw); side.set(-look.z, 0, look.x).normalize(); look.applyAxisAngle(side, -rig.pit); cam.lookAt(look.add(cam.position));
-    const as = cam.aspect, h = rig.fov * Math.PI / 180, need = 2 * Math.atan(Math.tan(h / 2) * 1.32); let f = as > 1.32 ? h : 2 * Math.atan(Math.tan(need / 2) / as * .80); cam.fov = Math.min(86, f * 180 / Math.PI); cam.updateProjectionMatrix();
+    const as = cam.aspect, h = rig.fov * Math.PI / 180, need = 2 * Math.atan(Math.tan(h / 2) * 1.32); let f = as > 1.32 ? h : 2 * Math.atan(Math.tan(need / 2) / as * .80); cam.fov = Math.min(World.op ? 70 : 86, f * 180 / Math.PI); cam.updateProjectionMatrix();
   }
   function turn(a, b, k) { if (k <= 0) return; const y1 = Math.atan2(a.x, a.z); let y2 = Math.atan2(b.x, b.z); while (y2 - y1 > Math.PI) y2 -= 2 * Math.PI; while (y2 - y1 < -Math.PI) y2 += 2 * Math.PI; const y = y1 + (y2 - y1) * k, p = Math.asin(a.y) + (Math.asin(b.y) - Math.asin(a.y)) * k; a.set(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)) }
 
@@ -666,12 +696,12 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
   const bg = { on: false, bad: false };   // cq＝客を描く細かさの上限
   /* canvas の大きさを変えると、中身が消えて真っ黒になる。変わるときだけ変え、すぐに描きなおす */
   let szKey = "";
-  function size() { const w = innerWidth, h = innerHeight, lim = m => Math.sqrt(m * 1e6 / Math.max(1, w * h)), dp = Math.max(devicePixelRatio, Q.ss || 0), bp = Math.min(dp, q, lim(Q.mp)), pr = fx.k ? Math.max(bp, Math.min(dp, cq, lim(Q.cp))) : bp, key = [w, h, pr, bp, !!fx.k].join(); if (key === szKey || !w || !h) return; const first = !szKey; szKey = key; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; shift = 0; cam.clearViewOffset(); cam.updateProjectionMatrix(); renderer.getDrawingBufferSize(shared.uRes.value); bg.on = !!fx.k && !bg.bad; bgN = 99; if (bg.on) shared.uRes.value.set(Math.floor(w * bp), Math.floor(h * bp)); const s = mobile ? .3 : .5; if (!noMir) mir.setSize(Math.round(shared.uRes.value.x * s), Math.round(shared.uRes.value.y * s)); mirN = 99; if (!first && !World.dry) { stepCam(0); render() } }
+  function size() { const w = innerWidth, h = innerHeight, lim = m => Math.sqrt(m * 1e6 / Math.max(1, w * h)), dp = Math.max(devicePixelRatio, Q.ss || 0), bp = Math.min(dp, q, lim(Math.min(Q.mp, World.opMp || 99))), pr = fx.k ? Math.max(bp, Math.min(dp, cq, lim(World.opMp || Q.cp))) : bp, key = [w, h, pr, bp, !!fx.k].join(); if (key === szKey || !w || !h) return; const first = !szKey; szKey = key; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); cam.aspect = w / h; shift = 0; cam.clearViewOffset(); cam.updateProjectionMatrix(); renderer.getDrawingBufferSize(shared.uRes.value); bg.on = !!fx.k && !bg.bad; bgN = 99; if (bg.on) shared.uRes.value.set(Math.floor(w * bp), Math.floor(h * bp)); const s = mobile ? .3 : .5; if (!noMir) mir.setSize(Math.round(shared.uRes.value.x * s), Math.round(shared.uRes.value.y * s)); mirN = 99; if (!first && !World.dry) { stepCam(0); render() } }
   let shift = 0, mirN = 99, mirR = "";
   let last = 0, slow = 0, noMir = false, held = false;
   function frame(dt) {
     { const to = World.shiftTo || 0; if (Math.abs(shift - to) > .3 || shift && !to) { shift = Math.abs(shift - to) < .6 ? to : shift + (to - shift) * Math.min(1, dt * 7); if (shift) cam.setViewOffset(innerWidth, innerHeight, 0, shift, innerWidth, innerHeight); else cam.clearViewOffset() } }   // スマホでは、下の札に隠れるぶんだけ景色を上へずらす
-    clock += dt; shared.uT.value = clock; uD.value += dt; tick?.(dt); stepCam(dt); stepLight(dt); for (const s of shades) stepShade(s, dt); stepEyes(dt); stepTents(dt); stepSigils(dt); for (const e of rooms.butchery.g.children) if (e.userData.n === "ember") e.material.uniforms.uGl.value = (.8 + .14 * Math.sin(clock * 5.3) * Math.sin(clock * 3.1)) * (1 - .85 * Math.min(1, (World.peep || 0) * 2)); World.peep = Math.max(0, (World.peep || 0) - dt * .4); if (World.door) World.door.material.opacity = .3 * (1 - Math.min(1, World.peep * 2)); for (const m of paints) m.material.color.setScalar(.12 + .5 * level);
+    clock += dt; shared.uT.value = clock; uD.value += dt; tick?.(dt); World.pre?.(dt); stepCam(dt); stepLight(dt); for (const s of shades) stepShade(s, dt); stepEyes(dt); stepTents(dt); stepSigils(dt); for (const e of rooms.butchery.g.children) if (e.userData.n === "ember") e.material.uniforms.uGl.value = (.8 + .14 * Math.sin(clock * 5.3) * Math.sin(clock * 3.1)) * (1 - .85 * Math.min(1, (World.peep || 0) * 2)); World.peep = Math.max(0, (World.peep || 0) - dt * .4); if (World.door) World.door.material.opacity = .3 * (1 - Math.min(1, World.peep * 2)); for (const m of paints) m.material.color.setScalar(.12 + .5 * level);
     if (pool) { let o = 0; for (const s of shades) o = Math.max(o, s.wallO); pool.material.opacity += (o * (.62 + .05 * Math.sin(clock * 9)) - pool.material.opacity) * Math.min(1, dt * 1.8); pool.visible = pool.material.opacity > .01 }
     for (const s of shades) { const u = s.wall.material.uniforms.uMix; u.value += ((s.iconTo || 0) - u.value) * Math.min(1, dt * 1.3) }
     for (let i = puffs.length; i--;) { const p = puffs[i]; p.t += dt; const k = p.t / p.l; if (k >= 1) { scene.remove(p.s); p.s.material.dispose(); puffs.splice(i, 1); continue } p.v.y -= p.gr * dt; p.s.position.addScaledVector(p.v, dt); p.s.scale.setScalar(p.z + p.g * k); p.s.material.opacity = p.a * Math.sin(Math.PI * Math.min(1, k * 1.05)) * (.35 + .65 * level) }
@@ -701,7 +731,7 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
     cam.layers.set(0); if (bg.on) back0(); else { renderer.render(scene, cam); paint(hi) } if (bg.on) { bg.on = !bg.bad; paint(hi) } over1();   // 客と炎は、描きなおした絵の上に、そのままの姿で重ねる（奥行きは残っている）
   }
   /* 床に映る店内 */
-  function mirror() { mirN = 0; mirR = cur; cam.layers.enableAll();
+  function mirror() { mirN = 0; mirR = cur; if (World.op) return; cam.layers.enableAll();
       mcam.copy(cam, false); const e = cam.matrixWorld.clone(), R = new T.Matrix4().makeScale(1, -1, 1); cam.updateMatrixWorld(); mcam.matrixAutoUpdate = false; mcam.matrixWorldAutoUpdate = false; mcam.matrixWorld.multiplyMatrices(R, cam.matrixWorld); mcam.matrixWorldInverse.copy(mcam.matrixWorld).invert(); mcam.projectionMatrix.copy(cam.projectionMatrix);
       const hide = []; for (const r of ORDER) for (const n of ["check", "hfl", "pqa", "pqb", "pqc", "carpet", "trim", "kfl", "bfl"]) { const m = rooms[r][n]; if (m && m.visible) { m.visible = false; hide.push(m) } } for (const m of noMirror) if (m.visible) { m.visible = false; hide.push(m) } for (const s of shades) { s.floor.userData.v = s.floor.visible; s.floor.visible = false }
       const tm = renderer.toneMapping; shared.uMirror.value = null; renderer.setRenderTarget(mir); flip(true); renderer.clear(); renderer.render(scene, mcam); flip(false); renderer.setRenderTarget(null); hide.forEach(m => m.visible = true); for (const s of shades) s.floor.visible = s.floor.userData.v; shared.uMirror.value = mir.texture;
@@ -727,7 +757,10 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
       float x=(c+2.*e+h-a-2.*d-f)*.5,y=(f+2.*g+h-a-2.*b-c)*.5; gl_FragColor=vec4(x*x,y*y,x*y,1.); }`, FXB = `
     precision highp float; varying vec2 v; uniform sampler2D t; uniform vec2 px; void main(){ vec4 s=vec4(0.); float w=0.; for(int i=-5;i<=5;i++){ float k=exp(-float(i*i)/12.); s+=texture2D(t,v+px*float(i))*k; w+=k; } gl_FragColor=s/w; }`;
   const FXM = R => `
-    precision highp float; varying vec2 v; uniform sampler2D t,g,mk; uniform vec2 px; uniform float mode,sc,calmR,hi,pu;
+    precision highp float; varying vec2 v; uniform sampler2D t,g,mk; uniform vec2 px; uniform float mode,sc,calmR,hi,pu,op,inn,foc,blr; uniform highp sampler2D z; uniform vec2 nf;
+    /* オープニングの線：奥行きの段を見て、輪郭は太く、柱や窓枠は中くらいに描く。1/距離は、平らな面の上ではまっすぐ変わるので、その折れだけを拾う */
+    highp float iz(vec2 o){ return (1.-texture2D(z,v+o*px).r*(nf.y-nf.x)/nf.y)/nf.x; }
+    float fold(highp float c,float r){ float m=0.; for(int i=0;i<4;i++){ float a=float(i)*.7854; vec2 q=vec2(cos(a),sin(a))*r; m=max(m,abs(iz(q)+iz(-q)-2.*c)/c); } return m; }
     float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float nz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y); }
     float lu(vec3 c){ return dot(c,vec3(.35,.5,.15)); }
@@ -742,8 +775,9 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
       if(mode<.5) o=texture2D(t,v).rgb;
       else if(mode<1.5){ c=kuwa(d,5.*sc); vec2 T=normalize(mix(vec2(.86,.5),d.xy*sign(d.x+.001),clamp(d.z*1.4,0.,1.))); vec2 N=vec2(-T.y,T.x); float a=hair(p,T,.26/sc),b=hair(p+N*1.8*sc,T,.26/sc),m=hair(p,T,.09/sc);
         float gr=clamp((a-b),-.35,.35); float lit=1.-.45*smoothstep(.45,.85,lu(c)); o=c*(1.+gr*.55*lit+(m-.5)*.30*lit); o=mix(vec3(lu(o)),o,1.2); o=pow(o,vec3(.93)); o+=gr*.022; }
-      else { c=kuwa(d,4.*sc); float L=lu(c),rd=smoothstep(.30,.75,(c.r-max(c.g,c.b))/(c.r+.04))*calmR,K=pow(L,mix(.62,.80,rd)); float st=floor(K*6.+.5+.5*(nz(p*.03/sc)-.5))/6.; K=mix(K,st,.6); o=c*(K/max(.02,L)); o=mix(vec3(lu(o)),o,1.05); o=mix(o,vec3(lu(o))*vec3(1.62,.80,.70)+vec3(.012,.0,.004),.62*rd); o=mix(o,o/(1.+.55*max(0.,o.r-.35)),rd); float pp=.93+.1*nz(p*.5/sc)+.05*nz(p*.07/sc); o=mix(o,o*vec3(1.06,1.,.9),.6)*pp+.035;
-        float ha=0.; float tn=pow(lu(texture2D(t,v).rgb),.6); ha=max(ha,hatch(p,.75,5.2*sc,.34,14.*sc)*smoothstep(.40,.26,tn)); ha=max(ha,hatch(p,2.3,5.8*sc,.32,14.*sc)*smoothstep(.27,.14,tn)); float lx=lu(texture2D(t,v+vec2(px.x,0.)*1.3*sc).rgb)-lu(texture2D(t,v-vec2(px.x,0.)*1.3*sc).rgb),ly=lu(texture2D(t,v+vec2(0.,px.y)*1.3*sc).rgb)-lu(texture2D(t,v-vec2(0.,px.y)*1.3*sc).rgb); float ln=smoothstep(.10,.34,length(vec2(lx,ly))/(.12+tn*.7))*(.7+.5*nz(p*.12/sc)); o=mix(o,vec3(.055,.03,.03),clamp(max(ha*.72*(1.-.85*max(M.r,M.g)),ln*(1.-smoothstep(.70,.90,tn))),0.,.94)); }
+      else { float cc=blr>0.?clamp(abs(iz(vec2(0.))-foc)*blr,0.,1.):0.; c=kuwa(d,4.*sc*(1.+1.7*cc)); float L=lu(c),rd=smoothstep(.30,.75,(c.r-max(c.g,c.b))/(c.r+.04))*calmR,K=pow(L,mix(.62,.80,rd)); float st=floor(K*6.+.5+.5*(nz(p*.03/sc)-.5))/6.; K=mix(K,st,.6); o=c*(K/max(.02,L)); o=mix(vec3(lu(o)),o,1.05); o=mix(o,vec3(lu(o))*vec3(1.62,.80,.70)+vec3(.012,.0,.004),.62*rd); o=mix(o,o/(1.+.55*max(0.,o.r-.35)),rd); float pp=.93+.1*nz(p*.5/sc)+.05*nz(p*.07/sc); o=mix(o,o*vec3(1.06,1.,.9),.6)*pp+.035;
+        float ha=0.; float tn=pow(lu(texture2D(t,v).rgb),.6); ha=max(ha,hatch(p,.75,5.2*sc,.34,14.*sc)*smoothstep(.40,.26,tn)); ha=max(ha,hatch(p,2.3,5.8*sc,.32,14.*sc)*smoothstep(.27,.14,tn)); float lx=lu(texture2D(t,v+vec2(px.x,0.)*1.3*sc).rgb)-lu(texture2D(t,v-vec2(px.x,0.)*1.3*sc).rgb),ly=lu(texture2D(t,v+vec2(0.,px.y)*1.3*sc).rgb)-lu(texture2D(t,v-vec2(0.,px.y)*1.3*sc).rgb); float ln=smoothstep(.10,.34,length(vec2(lx,ly))/(.12+tn*.7))*(.7+.5*nz(p*.12/sc)); float k0=1.,k1=1.; if(op>0.){ float cl=smoothstep(13.,5.,1./iz(vec2(0.))); k0=.5; k1=mix(mix(.42,.85,cl),.55,inn); o*=mix(1.,smoothstep(-.06,.30,tn),cl*.8*(1.-inn)); } o=mix(o,vec3(.055,.03,.03),clamp(max(ha*.72*k0*(1.-.85*max(M.r,M.g)),ln*k1*(1.-smoothstep(.70,.90,tn)))*(1.-.8*cc),0.,.94));
+        if(op>0.){ highp float c0=iz(vec2(0.)); float ds=1./c0,far=smoothstep(95.,34.,ds),wv=.72+.5*nz(p*.035/sc),near=1.+.35*smoothstep(12.,3.,ds); float a0=fold(c0,mix(2.5,1.9,inn)*sc*op*wv*near),b0=fold(c0,1.15*sc*op*wv*near),A=smoothstep(.05,.11,a0),B=smoothstep(.0035,.011,b0); if(inn>.5){ float bz=0.; for(int i=0;i<6;i++){ float an=float(i)*1.0472+.4; highp float q=iz(vec2(cos(an),sin(an))*6.5*sc*op); bz+=step(.045,abs(q-c0)/c0); } float cr=smoothstep(3.,5.,bz); A*=1.-.72*cr; B*=.75*(1.-.8*cr); } o=mix(o,vec3(.035,.014,.016),max(A*mix(.45,1.,far),B*.82*far)*(1.-.85*cc)); } }
       if(mode>.5){ float W=texture2D(mk,v).b,a=0.,b=1.; for(int i=0;i<8;i++){ float an=float(i)*.7854,q=texture2D(mk,v+vec2(cos(an),sin(an))*1.5*sc*px).b; a=max(a,q); b=min(b,q); }
         vec3 f=pow(o0,vec3(mix(.84,.70,smoothstep(.5,1.,W)))); f=mix(vec3(lu(f)),f,1.+.32*W); f*=vec3(1.04,1.,.95); f+=smoothstep(.62,.95,lu(f))*.07*W; f=mix(o,f,W*.86); if(mode>1.5) f=mix(f,vec3(.055,.03,.03),smoothstep(.2,.6,a-b)*.8); o=f; }
       if(hi>.5){ float A=0.,B=0.; for(int i=0;i<16;i++){ float an=float(i)*.3927; vec2 q=vec2(cos(an),sin(an))*sc*px; A=max(A,texture2D(mk,v+q*2.6).r); B=max(B,texture2D(mk,v+q*(3.4+pu)).g); }
@@ -758,12 +792,12 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
     const draw = (n, m) => { cam.layers.set(n); scene.overrideMaterial = m; renderer.render(scene, cam) }; renderer.setRenderTarget(fx.m); renderer.setClearColor(0, 1); renderer.clear(); renderer.autoClear = false; L.forEach((a, i) => { if (!a.length) return; draw(2 + i, maskM[i]); a.forEach(m => m.layers.disable(2 + i)) }); if (fx.k) draw(4, liteM); scene.overrideMaterial = null; renderer.autoClear = true; renderer.setRenderTarget(null); renderer.setClearColor(0x030102);
   }
   function paint(hi, part) {   // part＝"pre" なら下ごしらえだけ、数なら仕上げの一段だけ
-    const w = shared.uRes.value.x, h = shared.uRes.value.y; if (!fx.sc) { fx.sc = new T.Scene(); fx.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fx.q = new T.Mesh(new T.PlaneGeometry(2, 2)); fx.q.frustumCulled = false; fx.sc.add(fx.q); const M = f => new T.ShaderMaterial({ vertexShader: FXV, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, g: { value: null }, px: { value: new T.Vector2() }, mode: { value: 0 }, sc: { value: 1 }, mk: { value: null }, hi: { value: 0 }, pu: { value: 0 }, calmR: { value: 1 } } }); fx.M = M; fx.R = Q.R; fx.mt = M(FXT); fx.mb = M(FXB); fx.mm = M(FXM(Q.R)); const o = { type: T.HalfFloatType, depthBuffer: false }; fx.a = new T.WebGLRenderTarget(4, 4, o); fx.b = new T.WebGLRenderTarget(4, 4, o) }
+    const w = shared.uRes.value.x, h = shared.uRes.value.y; if (!fx.sc) { fx.sc = new T.Scene(); fx.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); fx.q = new T.Mesh(new T.PlaneGeometry(2, 2)); fx.q.frustumCulled = false; fx.sc.add(fx.q); const M = f => new T.ShaderMaterial({ vertexShader: FXV, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, g: { value: null }, px: { value: new T.Vector2() }, mode: { value: 0 }, sc: { value: 1 }, mk: { value: null }, hi: { value: 0 }, pu: { value: 0 }, calmR: { value: 1 }, op: { value: 0 }, inn: { value: 0 }, foc: { value: 0 }, blr: { value: 0 }, z: { value: null }, nf: { value: new T.Vector2(.1, 260) } } }); fx.M = M; fx.R = Q.R; fx.mt = M(FXT); fx.mb = M(FXB); fx.mm = M(FXM(Q.R)); const o = { type: T.HalfFloatType, depthBuffer: false }; fx.a = new T.WebGLRenderTarget(4, 4, o); fx.b = new T.WebGLRenderTarget(4, 4, o) }
     if (fx.w !== w || fx.h !== h) { fx.w = w; fx.h = h; fx.src?.dispose?.(); fx.src = null; const k = [Math.ceil(w / 2), Math.ceil(h / 2)]; fx.a.setSize(...k); fx.b.setSize(...k) }
     let SRC; const run = (m, src, tg, x, y) => { m.uniforms.t.value = src; m.uniforms.px.value.set(x, y); fx.q.material = m; renderer.setRenderTarget(tg); if (!tg) renderer.autoClear = false; renderer.render(fx.sc, fx.cam); renderer.autoClear = true };
     const strip = typeof part === "number"; if (bg.on) SRC = bg.t.texture; else { if (!fx.src) { fx.src = new T.FramebufferTexture(w, h); fx.src.minFilter = fx.src.magFilter = T.LinearFilter } renderer.copyFramebufferToTexture(fx.src); SRC = fx.src } if (!strip && (hi || fx.k)) mask(Math.ceil(w / 1.5), Math.ceil(h / 1.5)); if (!strip && fx.k) run(fx.mt, SRC, fx.a, 2 / w, 2 / h); if (!strip && fx.k) { run(fx.mb, fx.a.texture, fx.b, 2 / w, 0); run(fx.mb, fx.b.texture, fx.a, 0, 2 / h) }
     if (part === "pre") { fx.pu = .5 + .5 * Math.sin(clock * 4); renderer.setRenderTarget(null); return }
-    const u = fx.mm.uniforms; u.g.value = fx.a.texture; u.mode.value = FXN[fx.k] || 0; u.mk.value = fx.m?.texture || null; u.hi.value = hi ? 1 : 0; u.pu.value = strip ? fx.pu : .5 + .5 * Math.sin(clock * 4); u.calmR.value = /dining|reception/.test(cur) && !/^plate/.test(rig.st) ? 1 : .35; u.sc.value = h / innerHeight; if (strip) { const y0 = Math.floor(h * part / STRIP), y1 = Math.floor(h * (part + 1) / STRIP); bg.n.scissor.set(0, y0, w, y1 - y0); bg.n.scissorTest = true; run(fx.mm, SRC, bg.n, 1 / w, 1 / h); bg.n.scissorTest = false; renderer.setRenderTarget(null); return } run(fx.mm, SRC, bg.on ? bg.o : null, 1 / w, 1 / h);
+    const u = fx.mm.uniforms; u.g.value = fx.a.texture; u.mode.value = FXN[fx.k] || 0; u.mk.value = fx.m?.texture || null; u.hi.value = hi ? 1 : 0; u.pu.value = strip ? fx.pu : .5 + .5 * Math.sin(clock * 4); u.calmR.value = World.op ? World.opRed ?? .5 : /dining|reception/.test(cur) && !/^plate/.test(rig.st) ? 1 : .35; u.sc.value = h / innerHeight; u.op.value = bg.on && (World.op || World.line && (qn > 0 || World.line === 2)) ? Math.max(.75, Math.min(1.5, Math.min(innerWidth, innerHeight) / 620)) * (World.op ? 1 : .78) : 0; u.inn.value = World.op ? 0 : 1; u.z.value = u.op.value ? bg.t.depthTexture : null; u.nf.value.set(cam.near, cam.far); u.foc.value = World.focus?.[0] || 0; u.blr.value = World.focus && u.z.value ? World.focus[1] : 0; if (strip) { const y0 = Math.floor(h * part / STRIP), y1 = Math.floor(h * (part + 1) / STRIP); bg.n.scissor.set(0, y0, w, y1 - y0); bg.n.scissorTest = true; run(fx.mm, SRC, bg.n, 1 / w, 1 / h); bg.n.scissorTest = false; renderer.setRenderTarget(null); return } run(fx.mm, SRC, bg.on ? bg.o : null, 1 / w, 1 / h);
     if (bg.on) lay();
   }
   /* 題名を出したあとの、残りの仕込み。題名の画面が止まらないよう、こまかく休みながら進める */
@@ -771,7 +805,7 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
   async function rest(prog) {
     const F = Object.keys(FIG).filter(k => !figTex[k]), N = 76 + F.length * 2 + 12 + BLOODS.length; let n = 0; const up = (k = 1) => { n += k; prog(Math.min(1, n / N)); return nap() };
     for (const [k, s] of BLOODS) { bloodTex(k, s); await up() } await Pack.load("rooms"); for (const r of ["reception", "kitchen", "butchery"]) { await loadRoom(r); rooms[r].on = rooms[r].g.visible = false; await up(4) } addDust("reception", 90); addDust("butchery", 60); addDust("kitchen", 50); for (const r of ORDER) if (rooms[r].dust) rooms[r].dust.scale.setScalar(Q.dust ? 1 : 0); vis([roomOf(rig.st)]);
-    await Pack.load("art"); for (const [k, v] of [["keel", "KEELART"], ["suvaka", "SUVAKA"], ["satan", "SATANART"], ["wax", "WAXART"]]) { const o = window[v] = JSON.parse(new TextDecoder().decode(PACK[k + ".json"])); for (const q of ["atlas", "shape", "shapeo", "face"]) if (PACK[k + "." + q]) o[q] = uri(PACK[k + "." + q]) }
+    await Pack.load("art"); for (const [k, v] of [["keel", "KEELART"], ["suvaka", "SUVAKA"], ["satan", "SATANART"], ["wax", "WAXART"], ["lap", "LAPART"], ["sir", "SIRART"], ["kara", "KARAART"]]) { const o = window[v] = JSON.parse(new TextDecoder().decode(PACK[k + ".json"])); for (const q of ["atlas", "shape", "shapeo", "face"]) if (PACK[k + "." + q]) o[q] = uri(PACK[k + "." + q]) }
     for (const k of F) { await loadFig(k); await up(2) } await Pack.load("kit"); const A = Object.keys(PACK).filter(k => k.startsWith("a_")); for (let i = 0; i < A.length; i++) { await loadAsset(A[i].slice(2, -2)); n++; if (i % 4 === 3) await up(0) }
   }
   /* 初めて見る部屋で引っかからないよう、読み込みのうちに一度ずつ描いて、絵と計算の準備を済ませる */
@@ -783,5 +817,5 @@ cam.position.copy(rig.p); if (!calm) cam.position.y += (Math.random() - .5) * ri
   }
   const gl = () => renderer.getContext(); function flip(on) { const G = gl(); /* 上下を裏返すと面の表裏も入れ替わる */ scene.traverseVisible(o => { if (o.isMesh && o.material.uniforms?.uExp && o.material.side !== T.DoubleSide) { o.material.side = on ? T.BackSide : T.FrontSide } }) }
   function loop(t) { requestAnimationFrame(loop); if (held) return; const fps = Math.min(World.fps || 99, Q.fps || 99) % 99; if (t - last < 1000 / (fps || 60) - 4) return; const raw = (t - last) / 1000 || 0, dt = Math.min(.05, raw); last = t; if (document.hidden || raw > 1.5) return; frame(dt); if (!qa || !World.full || clock - (World.moved || 0) < 1.5) return; if (raw > (fps ? 1.35 / fps : .0225)) slow += raw; else slow = Math.max(0, slow - raw * .6); if (slow > 1.8 && qn > 0) { setQuality(qn - (raw > .09 && qn > 1 ? 2 : 1), true); World.moved = clock; World.onQuality?.(qn) } }   // 重い状態がつづいたら、一段ずつ軽くする
-  return { hangArt, lights: () => shared.uLv, open, setQuality, get quality() { return qn }, get gpu() { try { const G = gl(), e = G.getExtension("WEBGL_debug_renderer_info"); return String(G.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : G.RENDERER)) } catch (e) { return "" } }, setInk(v) { inkV = v }, rest, snap, warm, fade: (G, k) => G.traverse(o => { const m = o.material; if (!m) return; if (m.uniforms?.uFd) m.uniforms.uFd.value = k; else if (m.uniforms?.k) m.uniforms.k.value = 1 - k; else if (m.transparent) { o.userData.op ??= m.opacity; m.opacity = o.userData.op * (1 - k) } }), board, morph: (s, k) => { s.u.uA.value = figTex[k]; if (s.pup) s.pup.open = k === "waxo" ? 1 : 0 }, lite: (m, r) => { m.userData.lite = [1, r, ""]; m.layers.enable(4) }, blood, deco, tentacle, tents, sigil, crestURL, painting, addEye, eyes, setFx(k) { fx.k = FXN[k] ? k : ""; if (renderer) size() }, setCalm(v) { calm = v }, get calm() { return calm }, init, W, V, T, rooms, use, setRoom, shade, wallShadow, wallIcon, moveTo, glance, yawTo, turnTo, loadBig, setBig, loadHall, setHall, hall: false, get big() { return big }, back: 8, moved: -9, rig, hit, unhit, pick, planeAt, toScreen, puff, bit, addFlame, flames, spr, TB, BURN, ST, scene: () => scene, cam: () => cam, get room() { return cur }, get time() { return clock }, onTick(f) { tick = f }, setLevel(v) { levelTo = v }, get level() { return level }, flash(v = 1) { shared.uFlash.value = v }, tex: () => ({ tGlow, tSoft, tFlame, tSmoke }), frame, hold(v) { held = v }, spin: 1, mobile, info: () => renderer.info, get stats() { return { q, noMir, calls: renderer.info.render.calls, tri: renderer.info.render.triangles } } };
+  return { resize: size, SETY, hangArt, lights: () => shared.uLv, open, setQuality, get quality() { return qn }, get gpu() { try { const G = gl(), e = G.getExtension("WEBGL_debug_renderer_info"); return String(G.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : G.RENDERER)) } catch (e) { return "" } }, setInk(v) { inkV = v }, rest, snap, warm, fade: (G, k) => G.traverse(o => { const m = o.material; if (!m) return; if (m.uniforms?.uFd) m.uniforms.uFd.value = k; else if (m.uniforms?.k) m.uniforms.k.value = 1 - k; else if (m.transparent) { o.userData.op ??= m.opacity; m.opacity = o.userData.op * (1 - k) } }), board, morph: (s, k) => { s.u.uA.value = figTex[k]; if (s.pup) s.pup.open = k === "waxo" ? 1 : 0 }, lite: (m, r) => { m.userData.lite = [1, r, ""]; m.layers.enable(4) }, blood, deco, tentacle, tents, sigil, crestURL, painting, addEye, eyes, setFx(k) { fx.k = FXN[k] ? k : ""; if (renderer) size() }, setLine(v) { World.line = v; bgN = 99 }, setCalm(v) { calm = v }, get calm() { return calm }, init, W, V, T, rooms, use, setRoom, shade, wallShadow, wallIcon, moveTo, glance, yawTo, turnTo, loadBig, setBig, loadHall, setHall, hall: false, get big() { return big }, back: 8, moved: -9, rig, hit, unhit, pick, planeAt, toScreen, puff, bit, addFlame, flames, spr, TB, BURN, ST, scene: () => scene, cam: () => cam, get room() { return cur }, get time() { return clock }, onTick(f) { tick = f }, setLevel(v) { levelTo = v }, get level() { return level }, flash(v = 1) { shared.uFlash.value = v }, tex: () => ({ tGlow, tSoft, tFlame, tSmoke }), frame, hold(v) { held = v }, spin: 1, mobile, info: () => renderer.info, get stats() { return { q, noMir, calls: renderer.info.render.calls, tri: renderer.info.render.triangles } } };
 })();

@@ -1,6 +1,6 @@
 """店のデータを小分けにして packs/ と packs.js を作る。
    python3 pack.py 作業場所   作業場所には mesh/ meshl/（enc.mjs の出力）と in/（webp）、node_modules（fflate esbuild）が要る。
-   キールとスヴァカの絵は tools/keel/keel.js、tools/suvaka/suvaka.js、サタンは tools/satan/satan.js、ロウソクの客は tools/wax/wax.js（それぞれの build.py の出力）から取る"""
+   キールとスヴァカの絵は tools/keel/keel.js、tools/suvaka/suvaka.js、サタンは tools/satan/satan.js、ロウソクの客は tools/wax/wax.js、ラプラスは tools/lap/lap.js、シリウクスは tools/sir/sir.js、カラミキスは tools/kara/kara.js（それぞれの build.py の出力）から取る"""
 import sys,os,re,json,gzip,base64,hashlib,io,glob,shutil,subprocess
 from PIL import Image
 W=sys.argv[1];H=os.path.dirname(os.path.abspath(__file__));R=os.path.abspath(H+'/../..');OUT=R+'/packs';shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT)
@@ -29,7 +29,7 @@ for v in('full','lite'):
     L=v=='lite';D='/meshl/' if L else '/mesh/';img=lambda n:(small(rd(f'{W}/in/{n}.webp'),.5) if L and n.endswith('_lm') else rd(f'{W}/in/{n}.webp'))
     room=lambda r:[(r+'.m',rd(W+D+r+'.m')),(r+'_lm.webp',img(r+'_lm')),(r+'_env.webp',img(r+'_env'))]
     tiles=[(os.path.basename(f),rd(f)) for f in sorted(glob.glob(W+'/in/t_*.webp')) if '/t_h' not in f];HT=[(os.path.basename(f),rd(f)) for f in sorted(glob.glob(W+'/in/t_h*.webp'))];A=[]
-    for n in('keel','suvaka','satan','wax'):
+    for n in('keel','suvaka','satan','wax','lap','sir','kara'):
         j,w=art(n);A.append((n+'.json',json.dumps(j,separators=(',',':')).encode()))
         for k,b in w.items():A.append((f'{n}.{k}',small(b,.55,74) if L and k=='atlas' else b))
     kit=[(os.path.basename(f),rd(f)) for f in sorted(glob.glob(W+D+'a_*.m'))]

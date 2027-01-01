@@ -1,0 +1,7 @@
+/* 曲を wav に焼いて、点検する。使い方：node bake.js 出力先 曲…（theme（theme0〜theme10） ball last satan keel wax suva waltz nocturne box） */
+const fs=require("fs"),{build,p}=require("./put.js"),[,,out,...K]=process.argv,s=build(fs.readFileSync(p,"utf8"),true),f=s.slice(s.indexOf("  async function bakeTune("),s.indexOf("  const small=matchMedia"));const bake=(0,eval)("("+f.trim()+")");
+(async()=>{for(const k of K){globalThis.NOTES=[];globalThis.SECT=[];const r=await bake(k,24000,1,null),d=r.music,h=r.hiss,N=d.length,o=new Float32Array(N);let pk=0;for(let i=0;i<N;i++){o[i]=d[i]+(h?h[i%h.length]*.5:0);pk=Math.max(pk,Math.abs(o[i]))}
+  let c=0;const M=NOTES.filter(n=>n[3]),X=NOTES.filter(n=>!n[3]);for(const a of M)for(const b of X){const e=Math.min(a[0]+a[1],b[0]+b[1])-Math.max(a[0],b[0]),q=Math.abs(a[2]-b[2])%12;if(e>.45&&(q===1||q===11)){c++;console.log("  ぶつかり",k,a[0],a[2],b[2],e.toFixed(2)+"秒")}}
+  console.log(k,(N/24000).toFixed(1)+"秒","旋律の高さ",Math.min(...M.map(n=>n[2])),"〜",Math.max(...M.map(n=>n[2])),"ぶつかり",c);
+  const g=.82/pk,b=Buffer.alloc(44+N*2);b.write("RIFF",0);b.writeUInt32LE(36+N*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(24000,24);b.writeUInt32LE(48000,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(N*2,40);for(let i=0;i<N;i++)b.writeInt16LE(Math.round(o[i]*g*32767),44+i*2);fs.writeFileSync(`${out}/${k}.wav`,b);
+  fs.writeFileSync(`${out}/${k}.json`,JSON.stringify({d:+(N/24000).toFixed(2),s:SECT,n:M.map(n=>n.slice(0,3).map(x=>+x.toFixed(2)))}))}})();

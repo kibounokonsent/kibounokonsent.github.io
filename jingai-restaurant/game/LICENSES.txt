@@ -74,3 +74,22 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+----
+Instrument recordings used in the music (bgm/*.js)
+
+Sonatina Symphonic Orchestra, by Mattias Westlund and contributors
+https://github.com/peastman/sso
+Creative Commons Sampling Plus 1.0 (https://creativecommons.org/licenses/sampling+/1.0/)
+The recordings were pitched, mixed and combined into new, original music.
+
+VSCO 2: Community Edition and Versilian Community Sample Library (VCSL), by Versilian Studios
+https://github.com/sgossner/VSCO-2-CE
+https://github.com/sgossner/VCSL
+CC0 1.0 Universal (public domain)
+
+Celeste, by stamperadam (https://freesound.org/people/stamperadam/packs/6166)
+CC0 1.0 Universal (public domain)
+
+"忘れもののワルツ" (bgm/theme_*.js) uses only the CC0 recordings above, so it may also be used in advertising.
+The other pieces (satan, ball, last, keel, wax, suva) include Sonatina Symphonic Orchestra recordings:
+Sampling Plus does not allow them to be used in advertising for anything other than the work itself.

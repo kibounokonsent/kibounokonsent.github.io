@@ -75,7 +75,15 @@ main.js では、火の通る秒数が `DUR`、弱火の進み方が `LOW`、食
 - 軽くするための工夫：遠くの飾りの形を粗くする、床の映り込みを数こまに一度だけ描く、待っているあいだはスマホと紙の画面を毎秒30こまにする（`World.fps`）
 - 名のついた札（堕ちた人と天使族）は `data.js` の `NAMED` と `NM`。人物もせりふも仮です。一人足すときは、`cut` と `to`（関わりのある常連）、`tag`、`arrive`、`keel`、`say`、`after` を書きます
 - まちがえた皿をキールが食べてくれる回数とせりふは `data.js` の `FEED`。`max` を変えると回数が変わります
-- ロウソクの客は `data.js` の `WAX`（会話・注文・来はじめる夜・冷える秒数）と `REG.wax`（常連帳）。絵はコンセントさんの `tools/wax/wax.svg` と、服の `fuku.svg`。`tools/wax/build.py` で部品に分け（`wax.js`）、動きは `puppet.js` の `WAX_RIG`（`P.op`＝頭の開き）です。差し替えたら build.py のあと `tools/pack` で詰め直します
+- カンデラは `data.js` の `WAX`（会話・注文・来はじめる夜・冷える秒数）と `REG.wax`（常連帳）。絵はコンセントさんの `tools/wax/wax.svg` と、服の `fuku.svg`。`tools/wax/build.py` で部品に分け（`wax.js`）、動きは `puppet.js` の `WAX_RIG`（`P.op`＝頭の開き）です。差し替えたら build.py のあと `tools/pack` で詰め直します
+- ラプラスは `data.js` の `LAP`（会話・注文・来はじめる夜・予言のせりふ。どれも仮）と `REG.lap`（常連帳）。絵はコンセントさんの `tools/lap/lap.svg`。`tools/lap/build.py` で部品に分け（`lap.js`）、動きは `puppet.js` の `LAP_RIG`（`P.fold`＝翼のたたみ）です。注文とちがう皿を返すところは `main.js` の `lapBack`、つぎの客の注文を言い当てるところは `lapSee`
+- シリウクスは `data.js` の `SIR`（会話・しぐさの文・来はじめる夜）と `REG.sir`。絵はコンセントさんの `tools/sir/sir.svg`、部品は `tools/sir/build.py`、動きは `puppet.js` の `SIR_RIG`。注文は絵で見せる（`main.js` の `askCard`、絵は `img/memo_*.webp`＝`tools/sir/memo.py`）。いつか出る犬の悪魔とは、同じ夜に来させない
+- カラミキスは `data.js` の `KARA`（会話・注文・来はじめる夜・`kana`＝料理のひらがなの呼び名。せりふと来はじめる夜、店でのはたらきは仮）と `REG.kara`。文の終わりは、かならず「な行」にする。絵はコンセントさんの `tools/kara/kara.svg`、部品は `tools/kara/build.py`、動きは `puppet.js` の `KARA_RIG`（`p.sd`＝首をかしげる向き）。店にいるあいだ、ほかの客のいらだちをゆるめるのは `main.js` の `warmOn`。蜘蛛がこわいので、スヴァカと同じ夜には来させない
+- 揚げものの注文は、前の揚げものから二人あける（`main.js` の `SPARE`）
+- 客ごとの性分（待てる長さ・食べる早さ・卓の汚しかた）は `data.js` の `TEMPER`。皿の位置は `world.js` の `SETY`、燭台とグラスは `CDL`・`GLS`、花は `main.js` の `FLW`
+- オープニングの通しの曲は `bgm/opening.js`（`tools/bgm/real/opening.py`。場面の秒と組になっているので、物音（`scape.js`・`foley.py`）も一緒に焼いてある。`opening.js` の `CUT`〜`FIN` や `SHOT`（撮影台本）の秒を動かしたら曲も作り直す。CC0 の録音だけ）。景色は `tools/op/inside.py`（腐った実の内側）、からすは `tools/op/crow.py`（コンセントさんの `karasu.svg`）
+- オープニングは `opening.js`。語りの文と出る秒は `SAY`、カメラの道すじは `K`。絵は `op_art.js`（`tools/op/pack.py` で「龍の世界」の刹那の奈落の絵から作る）。戸口のサタンの影は `tools/satan/satan.svg` から作る。窓の影絵は `tools/op/guests.py`（キール・ラプラス・カンデラは本人の絵から、鹿と羊の客は仮）。店の外観は仮。音は `opening.js` の `Scape`（音の作り方）と `SCORE`（鳴らす秒）。流れるのは初めて開いたときだけで（`jr3-op`）、「設定」から何度でも見られる
+- せりふや地の文を足すときは `tools/text/STYLE.md` の決まりに合わせる。影の常連ごとの言いかたは `data.js` の `VOICE`
 
 ## 第一夜の案内と、店の強化の見た目
 - 第一夜だけ、キールが手順を一つずつ教えます。文は `data.js` の `COACH`（仮のせりふ）。「遊び方」からもう一度見られます。
@@ -100,7 +108,12 @@ main.js では、火の通る秒数が `DUR`、弱火の進み方が `LOW`、食
 いらなくなったら `debug.js` と、`index.html` の `<script src="debug.js">` の行を消してください。
 
 ## 音楽と軽さ
-- 城の舞踏会の曲は `sound.js` の `ball()`。旋律は `mA`・`mB`、和音は `cA`・`cB` に並べてあり、最後の曲（`last`）は同じ曲を半音上げて速くしたものです。
+- 曲はすべて自作です。譜面は `tools/bgm/theme.js`（店のテーマ）と `pieces.js`（舞踏会・サタン・キール・カンデラ・スヴァカ）、弾きかたは `inst.js`・`play.js`・`orch.js`。直したら `node tools/bgm/put.js` で `sound.js` に入ります。`node tools/bgm/bake.js 出力先 曲…` で wav に焼いて、音のぶつかりも点検できます
+- 店のテーマは、夜をこすごとに楽器が一つずつ加わります（`bar.js` の `layer()` が番号、加わる順は `tools/bgm/real/theme.py` の `MIX`）
+- 舞踏会の二曲と人物の曲は、録音された楽器で組んで mp3 にし、`bgm/*.js` に入れてあります。作りかたは `tools/bgm/real/`（`satan.py`＝サタン、`orch.py`＝ほか。素材を三つ取ってきて `SMP=置き場所` を指し、`score.js` → `orch.py`・`satan.py` → `pack.sh`）。音量は `sound.js` の `REAL`。読めないときだけ、`bakeTune` が計算の音で代わりに弾きます
+- 楽器の録音は Sonatina Symphonic Orchestra（CC Sampling Plus 1.0。クレジットが要り、この作品そのもの以外の広告には使えません）と、VSCO 2 CE・VCSL（CC0）。**「忘れもののワルツ」だけは CC0 の録音だけで弾いているので、宣伝・広告にも使えます**（`theme.py` に sso の録音を足さないこと。チェレスタは sso の箱に入っているが、もとが CC0）
+- 店のテーマも録音された楽器です。重ね（`bgm/theme_*.js`）を、夜ごとの混ぜぐあい（`tools/bgm/real/theme.py` の `MIX`）でゲームの中で一本にします。サタンの曲は `satan.py`（前の行進の版は `satan_march.py` に残してあります）
+- 曲の名は `data.js` の `DISC`。人物の曲は `sound.scene("keel")` で流れはじめ、`sound.scene(null)` で店の曲へもどります。会話の場面（せりふ四つ以上）では `tale()` が自動でかけます
 - 曲は `sound.js` の `bakeTune` が、開いたときに一曲ぶんまとめて作り、くり返し流します。演奏中は計算しません。
 - 景色はカメラが止まっているあいだ間引いて描き、客と炎だけを毎こま重ねます（`world.js` の `draw`）。
 - 部屋の切り替えの墨は `world.js` の `snap` と `ink`。長さは `ink.d`（秒）です。
@@ -111,3 +124,4 @@ main.js では、火の通る秒数が `DUR`、弱火の進み方が `LOW`、食
 - 2・5・7・8・11　ギュスターヴ・ドレ『失楽園』の挿絵、1866年（File:Paradise Lost 6／12／3／9.jpg、File:GustaveDoreParadiseLostSatanProfile.jpg）
 - 3・6　ピーテル・ブリューゲル（父）「反逆天使の墜落」部分、1562年（File:Pieter Bruegel the Elder - The Fall of the Rebel Angels (detail) - WGA03407.jpg）
 - 4・9・10　マルティン・ショーンガウアー「聖アントニウスの誘惑」（File:Schongauer Anthony.jpg）
+- カットインは `main.js` の `cutin(だれ, せりふ)`。絵は `img/cut_だれ.webp`（暗い顔）と `img/cut_だれ_eyes.webp`（光る目だけ）の二枚で、サタンのものは `tools/satan/cut.py` で作り直せます。サタンが客を止めるとき、一晩に一度だけ出ます
