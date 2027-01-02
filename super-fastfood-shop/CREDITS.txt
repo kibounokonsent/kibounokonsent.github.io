@@ -1,0 +1,11 @@
+使用素材とライブラリ（販売前の確認用）
+- three.js 0.180.0 … MITライセンス
+- 曲（audio/bgm.mp3、audio/boss.mp3）… このゲーム用の自作曲。音色は GeneralUser GS v2.0.3（S. Christian Collins）。
+  ライセンス上、作った曲の商用利用は可。ただし作者は、収録音の一部の出どころを完全には保証できないと書いている。
+  販売版では、出どころのはっきりした音源で録り直すとより安全。
+- 人体メッシュ・体型データ・骨組み … MakeHuman 公式リポジトリ（CC0）
+- 服・肌・髪・目の素材 … MakeHuman Team のシステム素材。2015年版の変換データ（npm: makehuman-data）を使用。
+  変換データ側の表記は AGPL3。同名のシステム素材は現在、公式サイトで CC0 として配布されている。
+  販売版では公式の CC0 配布版に差し替えること。
+- フォント … Dela Gothic One / M PLUS 1p（Google Fonts, SIL Open Font License）
+- 食材・店舗・街・制服・火・油・効果音・動き … このゲーム用に作成。店と街の形と光は Blender 5.3 で計算（Blenderで作った物の利用に制限はない）
