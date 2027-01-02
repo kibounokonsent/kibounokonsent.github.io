@@ -1,0 +1,2 @@
+"Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Taken from Meta Open Sound (https://github.com/facebookincubator/meta-open-sound). Changed: mixed to mono, resampled to 22050 Hz, high frequencies cut, bit depth lowered, trimmed, loops made seamless, encoded as MP3.
