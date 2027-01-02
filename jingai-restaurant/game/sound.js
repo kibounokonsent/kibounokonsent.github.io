@@ -515,5 +515,16 @@ const sound=(()=>{
   function drop(sec){if(!scS)return;const t=ctx.currentTime,{s,g}=scS;scS=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,sec/3);try{s.stop(t+sec*2)}catch(e){}}
   /* ぜんまい：切れると、音が沈みながら止まる。巻くと針を下ろし直し、つづきから流れる */
   let halt=false;function wound(v){if(halt===!v)return;halt=!v;if(!ctx||!on)return;halt?slow():cue(.3)}
-  return {start,stop,far,hold:rest0,wound,still,scene,get on(){return on},play,arrive,place,burn,setVol,vol,setTune,ready,hush(h){if(ctx&&on&&!held)h?ctx.suspend():ctx.resume()}};
+  /* 曲を聴く（album.js）：店の曲と物音を下げ、選んだ一曲だけを、部屋の響きをつけずに流す。pos0＝流しはじめた位置、d＝長さ */
+  const ost=(()=>{let G=null,cur=null,k0=null,id=0,loop=true,pos0=0,t0=0,d=0,done=null;
+    const cut=()=>{if(!cur)return;const t=ctx.currentTime,{g,L}=cur;cur=null;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.06);L.forEach(n=>{n.onended=null;try{n.stop(t+.4)}catch(e){}})};
+    const at=()=>{if(!cur)return pos0;const x=pos0+Math.max(0,ctx.currentTime-t0);return loop?x%d:Math.min(x,d)};
+    const quiet=v=>{const t=ctx.currentTime;[duckM,duckR].forEach(n=>{n.gain.cancelScheduledValues(t);n.gain.setTargetAtTime(v?0:1,t+(v?1.2:0),.3)});backBus.gain.setTargetAtTime(v?0:vol.back,t,.3)};
+    async function play(k,p=0){const my=++id;cut();k0=k;pos0=p;const o=await bake(k);if(my!==id||!G||!on)return false;const b=toBuf(o,"music"),g=gain(0),s=ctx.createBufferSource(),L=[s];d=b.duration;pos0=p%d;s.buffer=b;s.loop=loop;s.connect(g);
+      if(/^theme/.test(k)&&(o.hissB||o.hiss)){const h=ctx.createBufferSource(),hg=gain(.16);h.buffer=toBuf(o,"hiss");h.loop=true;h.connect(filt("lowpass",3800)).connect(hg).connect(g);h.start();L.push(h)}
+      g.connect(G);t0=ctx.currentTime+.06;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+.05);s.start(t0,pos0);s.onended=()=>{if(cur&&cur.L===L){cut();pos0=0;done?.()}};cur={g,L};return true}
+    return{enter(){halt||wound(false);if(!on)start();quiet(true);G=gain(vol.music*.9);G.connect(out)},
+      leave(){id++;cut();const q=G;G=null;setTimeout(()=>q?.disconnect(),900);quiet(false);wound(true)},
+      play,pause(){pos0=at();id++;cut()},at,get len(){return d},get on(){return!!cur},get key(){return k0},loop(v){const p=at();loop=v;if(cur)play(k0,p)},onend(f){done=f}}})();
+  return {ost,start,stop,far,hold:rest0,wound,still,scene,get on(){return on},play,arrive,place,burn,setVol,vol,setTune,ready,hush(h){if(ctx&&on&&!held)h?ctx.suspend():ctx.resume()}};
 })();
