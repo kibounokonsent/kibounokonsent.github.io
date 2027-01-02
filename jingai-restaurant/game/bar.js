@@ -53,7 +53,7 @@ function askPour() {
   pickBox("lost cask", "どれを注ぐ？", L.map(k => `<button data-k="${k}"><b>${drinkOf(k).name}</b><small>${drinkOf(k).how}${n.includes(k) ? `<em>　${n.filter(x => x === k).length}杯、頼まれている</em>` : ""}</small></button>`).join("") + `<button class="no" data-k="x"><b>もどる</b></button>`, k => { endMode(true); k === "x" ? sound.play("pick") : startPour(k) });
 }
 /* 杯で手がふさがったとき。頼まれていないものは、キールが飲む */
-function cupsFull() { const w = holds().filter(g => g.drink && !g.drink.ok).map(g => g.drink.k), i = S.cups.findIndex(c => !w.includes(c.k)); if (i < 0) return toast("杯は、四つまで。先に運ぼう"); S.cups.splice(i, 1); sig = ""; sound.play("pour"); toast("余った杯は、キールが飲んだ", 2200) }
+function cupsFull() { const w = holds().filter(g => g.drink && !g.drink.ok).map(g => g.drink.k), i = S.cups.findIndex(c => !w.includes(c.k)); if (i < 0) return toast("杯は四つまで。先に運ぼう"); S.cups.splice(i, 1); sig = ""; sound.play("pour"); toast("余った杯はキールが飲んだ", 2200) }
 async function startPour(k) {
   if (S.mode) return; if (S.cups.length >= BAR.max && !(S.toast && !S.toast.done)) return cupsFull();
   const D = drinkOf(k), m = S.mode = { kind: "pour", k, lock: true, tip: "", a: 0, f: 0, spill: 0, tilt: 0, ex: [], sed: k === "old" ? .50 + Math.random() * .24 : 9 }; sound.play("pick"); sound.place("dining");
@@ -78,7 +78,7 @@ function stepPour(m, dt) {
   const b = m.bar; b.firstChild.style.width = Math.min(1, m.a) * 100 + "%"; if (k === "fizz") { const s = b.querySelector("s"); s.style.left = m.a * 100 + "%"; s.style.width = Math.max(0, m.f) * 100 + "%" }
   if (!m.any || m.down || run || m.tilt > .3) return; if (k === "fizz" && m.a < m.goal - .05) return;
   const d = Math.abs(m.a - m.goal), dirty = m.a > m.sed; let q = d < .035 ? 1 : d < .09 ? .7 : .4; if (dirty) q = .25; q = Math.max(.25, q - m.spill * .2); m.end = m.lock = true; m.tip = ""; m.bar.remove(); c.fill(m.a, 0); sound.play(q === 1 ? "ready" : "plate"); P.lees.visible = P.lit.visible = false;
-  toast(dirty ? "澱が、まじってしまった" : q === 1 ? (k === "old" ? "澱を残して、きれいに注げた" : "ちょうど") : m.a < m.goal ? "少し足りない" : "少し多い", 1200);
+  toast(dirty ? "澱がまじってしまった" : q === 1 ? (k === "old" ? "澱を残して、きれいに注げた" : "ちょうど") : m.a < m.goal ? "少し足りない" : "少し多い", 1200);
   const s0 = S; setTimeout(() => { if (S !== s0 || S.mode !== m) return; endMode(true); if (S.toast && !S.toast.done) { S.toast.n++; S.toast.q += q; sig = ""; return S.toast.n >= BALL.toast ? toastAll() : startPour("fizz") } S.cups.push({ id: ++S.seq, k, q }); sig = ""; World.moveTo("dining") }, 750);
 }
 /* endMode から呼ばれる後片づけ */
@@ -155,7 +155,7 @@ function stepBall(dt) {
   if (S.dance) stepDance(dt); if (!S.def.ball) return; if (!S.toast.done) S.next = S.t + 2.5; if (World.room === "dining" && Math.random() < dt * 3) World.puff(W("dining", (Math.random() - .5) * 8, 3 + Math.random() * 7, 3.4), { c: 0xffb850, add: 1, a: .5, z: .012, g: .02, l: 4.5, vy: -.28 });
   if (S.host) for (const h of S.host) if (!h.g) { h.sh.mo = Math.sin(now * 5 + h.seat * 2) * Math.sin(now * .7 + h.seat * 1.7) > .55 ? .22 : 0; h.sh.ang = 0 }
   stepChat();
-  if (!S.last && S.toast.done && S.come >= S.def.guests - 4) { S.last = 1; bgm(); World.setLevel(.78); sound.play("bell", .3); toast("最後の曲が、始まった。注文が、さらに速くなる", 3000) }
+  if (!S.last && S.toast.done && S.come >= S.def.guests - 4) { S.last = 1; bgm(); World.setLevel(.78); sound.play("bell", .3); toast("最後の曲が始まった。注文がさらに速くなる", 3000) }
 }
 /* スヴァカとベルゼブブの話。主人公が広間にいて、手がふさがっていないときに始まる */
 function stepChat() {

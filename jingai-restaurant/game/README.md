@@ -126,3 +126,4 @@ main.js では、火の通る秒数が `DUR`、弱火の進み方が `LOW`、食
 - 3・6　ピーテル・ブリューゲル（父）「反逆天使の墜落」部分、1562年（File:Pieter Bruegel the Elder - The Fall of the Rebel Angels (detail) - WGA03407.jpg）
 - 4・9・10　マルティン・ショーンガウアー「聖アントニウスの誘惑」（File:Schongauer Anthony.jpg）
 - カットインは `main.js` の `cutin(だれ, せりふ)`。絵は `img/cut_だれ.webp`（暗い顔）と `img/cut_だれ_eyes.webp`（光る目だけ）の二枚で、サタンのものは `tools/satan/cut.py` で作り直せます。サタンが客を止めるとき、一晩に一度だけ出ます
+- `ogp.jpg` はリンクを貼ったときに出る絵。オープニングに出る店の外観を撮ったもの。登場人物は増えていくので、人物は並べない（`tools/ogp/` の `python3 ogp.py 3 39.6` → `python3 ogpc.py`）。置く場所を変えたら、`index.html` の og:url と og:image の住所も直す。

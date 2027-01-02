@@ -339,7 +339,7 @@ const Opening = (() => {
     World.live = true; World.fps = 0; if (!N.go) return; t += Math.min(dt, .1); const c = Math.min(t, N.len + 1); pose(c, N.cuts, N.len + 1, N.w + c); dress_(lamps(c));
     if (dt > .001) { N.lag += (dt - N.lag) * .06; if (N.lag > .034 && World.opMp > .36 && c > 1) { World.opMp *= .62; World.resize(); N.lag = .018 } }
     N.v.opacity = 1 - sm(.05, N.kind === "dawn" ? 1.5 : .7, c); if (c > .4 && NH.cook[0].visible && Math.abs(c - sm0) > .34) { sm0 = c; World.puff(V(294.3, 8.3, -2.1), { c: 0x3a2020, a: .5, z: .35, g: 1.1, vy: .75, l: 3.6 }) }
-    if (N.kind === "dawn") { TURN.dawn.forEach((a, i) => i && once(i, a, () => sound.play("match"))); once("l", 8.15, () => sound.play("ember")); N.nm?.classList.toggle("on", c < 4.5); N.ln?.classList.toggle("on", c > 5 && c < 9.3) }
+    if (N.kind === "dawn") { TURN.dawn.forEach((a, i) => i && once(i, a, () => sound.play("match"))); once("l", 8.15, () => sound.play("ember")); N.nm?.classList.toggle("on", c < 4.2); N.ln?.classList.toggle("on", c > 5.25 && c < 9.3) }
     if (N.kind === "open") { once("f", .75, () => sound.play("hang")); once("o", 1.7, () => { sound.play("creak"); sound.play("bell", .22, .2); sound.far(.8, 1.6) }) }
     if (N.kind === "dusk") { once("c", .1, () => sound.play("creak")); once("s", 2.4, () => sound.play("hang")); TURN.dusk.forEach((a, i) => a < 90 && once(i, a, () => sound.play("drop"))); once("l", 8.9, () => sound.play("drop")); once("m", 4.4, () => sound.far(.1, 5)); N.ln?.classList.toggle("on", c > (innerHeight > innerWidth ? 8.9 : 7.6)) }
     if (t >= N.len) N.out();
@@ -357,7 +357,8 @@ const Opening = (() => {
     const leave = () => { N = null; World.live = false; if (me.out_) { if (G) G.visible = false; rooms(true) } World.dry = true; setTimeout(() => World.dry = false, 90); World.moveTo(back, { cut: true }); e.remove(); sound.far(1, 1.2); next() };
     me.out = () => { if (end) return; end = 1; Ink.swap(leave) }; e.querySelector(".skip").onclick = () => { sound.play("pick"); me.out() };
     await Ink.swap(() => { hide(); game.classList.add("off"); document.body.append(e); if (kind !== "dusk") sound.far(kind === "dawn" ? .0 : .3, .5) }); if (end) return; const t0 = performance.now(); me.nm?.classList.add("on"); const rest_ = ms => new Promise(f => setTimeout(f, Math.max(0, ms - (performance.now() - t0))));
-    if (!full) { me.ln?.classList.add("on"); await rest_(2900); return me.out() }
+    /* 最軽量では景色を出さない。題と語りは同じ場所に書くので、題が消えてから語りを出す */
+    if (!full) { await rest_(1900); if (end) return; if (me.nm && me.ln) { me.nm.classList.remove("on"); await rest_(2950); if (end) return } me.ln?.classList.add("on"); await rest_(me.ln ? 6000 : 2900); return me.out() }
     try { await raise(); if (end) return; rooms(false); me.out_ = 1; for (const [x] of me.cuts) { pose(x + .2, me.cuts, me.len, me.w); dress_(lamps(x + .2)); World.frame(.001); await new Promise(f => setTimeout(f, 0)); if (end) return } } catch (x) { console.warn(x); return me.out() }
     if (kind === "dawn") await rest_(1300); if (end) return; t = 0; sm0 = 0; me.go = 1;
   }

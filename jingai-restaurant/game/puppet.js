@@ -479,8 +479,8 @@ const KARA_RIG = (() => {
       const s = SH[n]; if (s) { const [px, py, q] = s, up = n[0] === "a", r = Math.hypot(x - px, y - py), k = cl(r / 95), wv = P.wave * sin(t * 9) * 9 * (up ? 1 : .2) * k, a = ((up ? P.aa * (n === "aR" ? 1 - P.wave * .9 : 1) - (n === "aR" ? P.wave * 24 : 0) : -P.bb) + wv + sin(t * 1.1 - k * 1.5 + q) * 1.3 * k + P.slow * 2 * k * q) * D * q, [X, Y] = rot(x, y, px, py, a), p = body(px, py); return [X + p[0] - px, Y + p[1] - py - P.hold * (up ? 0 : 5) * k] }
       const h = HN[n]; if (h) { const k = cl(Math.abs(x - h[0]) / 55), [X, Y] = rot(x, y, h[0], h[1], (P.hair * 2.2 + sin(t * 1.3 + h[2]) * .5) * k * D); return head(X, Y, .1) }
       const e = EYE.exec(n); if (e) { /* 目は三枚の絵を切りかえる：開けた目・半目・閉じた目。使わない絵は、一点にたたむ */ const on = P.o > .74 ? "o" : P.o > .3 ? "i" : "z"; return e[1] === on ? head(x + P.ex * .35, y + P.ey * .25, .6) : head(112, 30, 0) }
-      /* 口：閉じているときは元の絵のまま。しゃべるときは「へ」の字の頂点はそのままに、三角形（▲）に開いて、底辺だけが上下する */
-      if (n === "mo" || n === "mv") { const on = P.mo > .16; if (on !== (n === "mv")) return head(112.6, 37, .7); return on ? head(112.6 + (x - 112.6) * (.86 + P.mo * .2), 36.1 + (y - 36.1) * (.3 + P.mo * .5), .7) : head(x, y, .7) }
+      /* 口：閉じているときは元の絵のまま。しゃべるときは三角形（▲）の小と大を切りかえる */
+      if (n === "mo" || n === "mv") { const on = P.mo > .16; if (on !== (n === "mv")) return head(112.6, 37, .7); return on ? head(112.6 + (x - 112.6) * .84, 36.1 + (y - 36.1) * (P.mo > .7 ? .58 : .40), .7) : head(x, y, .7) }
       if (n === "hd") { /* 毛の先は、頭より遅れる */ const k = cl((y - 22) / 24), z = k * k; x += (P.hair * 3.2 + sin(t * 1.4 + x * .15) * .35) * z; return head(x, y, .15 * (1 - z)) }
       if (n === "hs") return head(x, y, 0);
       if (n === "cf") { const k = cl((y - 40) / 48), z = k * k, a = head(x, y), b = body(x + (P.hair * 2.5 + P.slow * 1.5 + sin(t * 1.2 + x * .09) * .5) * z + (x - CX) * P.puff * .10 * k, y - P.puff * 1.2 * k), f = cl((y - 30) / 26); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] }
@@ -497,7 +497,8 @@ const KARA_RIG = (() => {
     go("aa", joy ? -16 : act === "eat" ? 30 : act === "shy" ? 34 : sit ? 26 : 10, 4); go("bb", act === "eat" ? 22 : act === "warm" || act === "shy" ? 16 : joy ? -8 : sit ? 8 : 0, 4.5); go("hold", act === "eat" ? 1 : 0, 5);
     p.nl -= dt; if (p.nl < 0) { const c = Math.random(); p.gx = (Math.random() - .5) * 2; p.gy = (Math.random() - .5) * 1.1; /* よく首をかしげる。かしげたまま、しばらくこちらを見て、反対へかしげなおす */ if (c < .78) { p.sd = Math.random() < .7 ? -(p.sd || 1) : p.sd || 1; p.gz = p.sd * (10 + Math.random() * 6); p.nl = 1.5 + Math.random() * 2 } else { p.gz = 0; p.nl = .6 + Math.random() * .9 } }
     const eat = act === "eat" ? 1 : 0; go("hx", eat ? 0 : p.gx + (m.hx || 0), 5); go("hy", (eat ? 1.7 + 1.1 * sin(t * 7) : p.gy) + (m.hy || 0), eat ? 14 : 5); go("hz", eat ? 0 : act === "ask" ? 15 * (p.sd || 1) : cl(p.gz + (m.hz || 0) * .4, -17, 17), 5.5); go("ex", cl(p.gx + (m.ex || 0), -1, 1), 9); go("ey", cl(p.gy, -1, 1), 9);
-    go("mo", mv ? cl(.52 + .48 * sin(t * 11) + .14 * sin(t * 4.3), .2, 1) : eat ? .5 + .5 * sin(t * 13) : joy && p.at > .9 ? .8 : 0, 15);
+    /* 口：伸び縮みさせず、閉・小・大の三枚を切りかえる（口パク）。ひとことごとに、すこし閉じて休む */
+    if (mv || eat) { if ((p.mt = (p.mt || 0) - dt) < 0) { p.mk = (p.mk || 0) + 1; const op = p.mk % 2, rest = !op && p.mk % 8 === 0; p.mq = op ? (Math.random() < .45 ? 1 : .5) : 0; p.mt = op ? .13 + Math.random() * .07 : rest ? .3 : .11 + Math.random() * .05 } P.mo = p.mq || 0 } else { p.mt = p.mq = 0; P.mo = joy && p.at > .9 ? .5 : 0 }
     p.bk -= dt; if (p.bk < -.15) p.bk = 1.6 + Math.random() * 3.4; go("o", cl(p.bk < 0 ? .05 : eat || joy && p.at > 1 ? .1 : act === "shy" || act === "warm" ? .55 : p.slp > 0 ? .55 : 1 + (m.o || 0), .05, 1.12), 26); p.ns = (p.ns ?? 6) - dt; if (p.ns < 0) { p.ns = 7 + Math.random() * 9; p.slp = 1.2 + Math.random() * 1.6 } p.slp = (p.slp || 0) - dt;
     const spr = (a, v, k, c, g) => { p[v] += (g - p[a] * k - p[v] * c) * dt; p[a] = cl(p[a] + p[v] * dt, -1.8, 1.8) }; spr("h", "hv", 46, 5, (P.hz - p.z0) / Math.max(dt, .004) * -.07 + s.vx * 11); p.z0 = P.hz; spr("c", "cv", 15, 2.6, s.vx * 16); P.hair = p.h; P.slow = p.c;
   }
