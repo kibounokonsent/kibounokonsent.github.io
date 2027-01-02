@@ -641,3 +641,7 @@ small.dn{display:block!important;margin:2px 0 0;line-height:1.35}
 @media(prefers-reduced-motion:reduce){.run .vinyl{animation:none}}
 @media(max-width:480px){.rc0{gap:10px}.rc0 b{font-size:15px;letter-spacing:-.01em}}
 @media(max-height:480px) and (orientation:landscape){.ost .sheet{width:min(440px,58vw)}.res.ost{padding-right:10px}}
+.cl:not(.still) .slp,.cl:not(.still) .env,.cl:not(.still) .sheet{will-change:transform,opacity}
+@media(orientation:portrait){.cl .sheet{animation-name:payv}@keyframes payv{from{opacity:0;transform:translateY(-46px)}to{transform:none}}}
+@media(max-height:480px) and (orientation:landscape){.ph #stove{z-index:12;grid-auto-flow:column;direction:rtl;gap:3px}.ph #stove .sv{direction:ltr}.ph .sv .gauge{width:34px;height:34px}.ph .sv .f{min-height:36px;line-height:1.2;font-size:12px}.ph .sv .f b{font-size:12.5px;line-height:1.25}.ph.kf #stove{display:none}}
+@media(orientation:portrait) and (max-width:700px){.ph #stove:has(.on~.on~.on~.on~.on){gap:3px}.ph #stove:has(.on~.on~.on~.on~.on) .gauge{width:27px;height:27px;margin:1px}.ph #stove:has(.on~.on~.on~.on~.on) .f{padding:0;font-size:12px}.ph #stove:has(.on~.on~.on~.on~.on) .f b{font-size:12px;letter-spacing:-.05em}}

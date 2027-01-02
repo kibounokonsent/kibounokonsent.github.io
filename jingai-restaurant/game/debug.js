@@ -10,7 +10,7 @@
 
   /* 本番の記録を守る */
   const set0 = store.set; store.set = (k, v) => { if (!(D.on && k === "prog")) set0(k, v) };
-  const enterDbg = () => { if (!D.on) { D.keep = JSON.stringify(prog); D.on = true } prog = JSON.parse(D.keep); prog.tut = 2; prog.sup = []; prog.buff = null; prog.clues = CLUES.map((_, i) => i); prog.money = 9999; if (D.up) prog.up = Object.keys(UPGRADES).flatMap(k => UPGRADES[k].cost.map(() => k)); if (D.reg) { prog.reg = prog.reg || {}; for (const k of FIG_KEYS) prog.reg[k] = { p: 9, n: 5 } } };
+  const enterDbg = () => { if (!D.on) { D.keep = JSON.stringify(prog); D.on = true } prog = JSON.parse(D.keep); prog.tut = 2; prog.sup = []; prog.buff = null; prog.clues = CLUES.map((_, i) => i); prog.money = 9999; prog.solo = {}; if (D.up) prog.up = Object.keys(UPGRADES).flatMap(k => UPGRADES[k].cost.map(() => k)); if (D.reg) { prog.reg = prog.reg || {}; for (const k of FIG_KEYS) prog.reg[k] = { p: 9, n: 5 } } };
   const leaveDbg = () => { if (!D.on) return; prog = JSON.parse(D.keep); D.on = false; D.lost = false; D.sp = 1; D.calm = false; btn.hidden = true };
 
   const btn = document.createElement("button"); btn.id = "b-dbg"; btn.textContent = "デバッグ"; btn.hidden = true; $("#b-sound").before(btn); btn.onclick = () => panel();
@@ -37,7 +37,7 @@
   }
   /* 物語だけを見る */
   function tales() {
-    const L = [...STORY.flatMap((s, i) => [[`${NIGHTS[i].name}の前`, s.before, i], [`${NIGHTS[i].name}のあと`, s.after, i]]), ["人外舞踏会の前", BALL.before, 98], ["城に着いたところ", BALL.arrive, 98], ["人外舞踏会のあと", BALL.after, 98], ["キールの夜の前", KNIGHT.before, 100], ...Object.entries({ best: "上機嫌", good: "ふつう", low: "不機嫌" }).map(([k, t]) => [`キールの夜のあと（${t}）`, KNIGHT.after[k], 100]), ...BOND.suva.eps.map((e, i) => [`スヴァカの話「${e.title}」`, { bond: i }, 4])].filter(x => x[1]);
+    const L = [[`パウィひとり「${SOLO.first.title}」`, SOLO.first, 0], ...NIGHTS.flatMap((d, i) => SOLO[i] ? [[`パウィひとり「${SOLO[i].title}」`, SOLO[i], i]] : []), ...STORY.flatMap((s, i) => [[`${NIGHTS[i].name}の前`, s.before, i], [`${NIGHTS[i].name}のあと`, s.after, i]]), ["人外舞踏会の前", BALL.before, 98], ["城に着いたところ", BALL.arrive, 98], ["人外舞踏会のあと", BALL.after, 98], ["キールの夜の前", KNIGHT.before, 100], ...Object.entries({ best: "上機嫌", good: "ふつう", low: "不機嫌" }).map(([k, t]) => [`キールの夜のあと（${t}）`, KNIGHT.after[k], 100]), ...BOND.suva.eps.map((e, i) => [`スヴァカの話「${e.title}」`, { bond: i }, 4])].filter(x => x[1]);
     show(`<div class="res"><div class="sheet dbg"><h2>物語を見る</h2><p>帳面の頁がすべてそろった状態で見ます。</p><div class="row tunes dbgr two">${L.map((x, i) => `<button data-i="${i}">${x[0]}</button>`).join("")}</div><div class="row"><button class="main" id="ok">もどる</button></div></div></div>`); $("#ok").onclick = setup;
     over.querySelectorAll("[data-i]").forEach(b => b.onclick = async () => { const [, st, n] = L[+b.dataset.i]; b.textContent = "お待ちください"; await ready(n); if (n === 98) await loadHall(); enterDbg(); uncast(); newNight({ ...defOf(n) }, n); S.night = n; if (st.bond != null) return bondTale("suva", st.bond, () => { title(); tales() }, 1); if (st === BALL.before) enterHall(false); tale(st, () => { title(); tales() }) });
   }

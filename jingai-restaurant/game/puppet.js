@@ -517,3 +517,60 @@ const KARA_RIG = (() => {
   const RIG = { pose, step, make, mesh, CX, H: 230.07, tall: 1.487, FEELS, READ, KEYS: [...new Set(Object.values(FEELS).flat().flatMap(Object.keys))] };
   return RIG;
 })();
+/* 主人公パウィ。座標は部品の表の単位（横 145、縦 218.6。tools/pawi）。お盆を抱えて正面を向いた姿
+   弱気なので、大きくは動かない。耳と頭の毛と翼としっぽが、気持ちより先に動く
+   bow＝おじぎ、start＝びくっとする、sway＝三拍子でゆれる、sniff＝においをかぐ、count＝手もとを見る、chew＝もぐもぐ、shake＝ふるえる */
+const PAWI_RIG = (() => {
+  const CX = 72.5, HIP = 150, D = Math.PI / 180, N = [72.5, 68], cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => (x = cl(x)) * x * (3 - 2 * x), sin = Math.sin, cos = Math.cos;
+  const rot = (x, y, cx, cy, r) => { const c = cos(r), s = sin(r), a = x - cx, b = y - cy; return [cx + a * c - b * s, cy + a * s + b * c] }, EYE = /^([oiz])([LR])$/, BARE = /^(bn|aC|aD|rf)$/, WORK = /^(bd|cf|pt|aL|aR)$/, WG = { wL: [58, 110, -1], wR: [87, 110, 1] }, EA = { eL: [57, 38, 1], eR: [88, 38, -1] };
+  function pose(P, t) {
+    const m = P.m || {}, bo = P.hop * 5 * Math.abs(sin(t * 8)) + (m.bo || 0) * Math.abs(sin(t * 7)), lean = (P.sw * .7 + (m.le || 0) + P.way * 5 * sin(t * 2.1)) * D, br = P.br, wk = P.wk, st = sin(P.ph), tr = P.shk * .35 * sin(t * 37);
+    const body = (x, y) => { const w = sm((215 - y) / 110), k = HIP - y, up = cl(k / 80); return [x + (P.sw * .6 + st * wk * 2.2 + P.way * 5 * sin(t * 2.1)) * w + (k > 0 ? sin(lean) * k : 0) + (x - CX) * br * .012 * sm(1 - Math.abs(y - 120) / 60) + tr * w, y + ((m.dy || 0) + P.bow * 7) * up - bo - br * .9 * up - Math.abs(st) * wk * 2.2 * w - P.way * 1.6 * Math.abs(sin(t * 3.15)) * w] };
+    const [nx, ny] = body(N[0], N[1]), hr = lean * .3 + P.hz * D, hc = cos(hr), hs = sin(hr), sq = 1 - P.bow * .10;
+    /* d＝奥ゆき。輪郭とつながる線（ほおの毛、耳、ツノ、頭の毛）は 0 にして、顔といっしょに動かし、いっしょに縮める。ずらすと線のつなぎ目が切れる */
+    const head = (x, y, d = 0) => { const a = x + P.hx * (1.6 + d * 2.2) - N[0], b = (y + P.hy * (1.4 + d * 1.7) + P.bow * (4 + d * 5) - N[1]) * sq; return [nx + a * hc - b * hs, ny + a * hs + b * hc] };
+    const arm = (x, y) => { const k = cl((118 - y) / 50, 0, 1), [a, b] = body(x, y + P.arm * 1.0 + .5 * sin(t * 1.9) * .6); return [a + P.hx * .5, b - P.up * 5] };
+    return (n, x, y) => {
+      const w = WG[n]; if (w) { const [px, py, q] = w, r = Math.hypot(x - px, y - py), k = cl(r / 55), a = (P.wing * 9 + P.flap * 16 * sin(t * 17 - k * 1.5) + 2.2 * k * sin(t * 1.2 - k * 1.7 + q)) * D * -q, [X, Y] = rot(px + (x - px) * (1 - P.fold * .22), y, px, py, a), p = body(px, py); return [X + p[0] - px, Y + p[1] - py] }
+      const e = EA[n]; if (e) { /* 耳：付け根（顔やツノの下に隠れているところ）は回さず、先へいくほど遅れて動く。ear が＋で上がり、−で下がる */ const [px, py, q] = e, r = Math.hypot(x - px, y - py), k = cl(r / 58), v = sm((r - 21) / 34), a = (P.ear * 16 * v + (P.hair * 7 * k) * v * q + (1.6 * sin(t * 1.5 - k * 1.8 + (q > 0 ? 0 : .7)) + P.tw * (q > 0 ? 1 : .3) * 7 * sin(t * 26)) * v) * D * q, [X, Y] = rot(x, y, px, py, a); return head(X, Y) }
+      const o = EYE.exec(n); if (o) { const on = P.o > .74 ? "o" : P.o > .3 ? "i" : "z"; return o[1] === on ? head(x, y, .1) : head(72.5, 52, 0) }
+      if (n === "mo" || n === "mv") { const on = P.mo > .2; return on === (n === "mv") ? head(72.6 + (x - 72.6) * (on ? .9 + P.mo * .2 : 1), 60.1 + (y - 60.1) * (on ? .6 + P.mo * .9 : 1), .2) : head(72.6, 60.5, .2) }
+      if (n === "tu") { const k = cl((26 - y) / 22), z = k * k; x += (P.hair * 5 + sin(t * 1.9 - k) * 1.1 + P.ear * 1.5) * z; return head(x, y) }
+      if (n === "bg") { const k = cl((y - 32) / 20); return head(x + P.hair * 1.6 * k * k, y, .15 * k) } if (n === "ck") return head(x, y); if (n === "ns") return head(x, y, .2); if (n === "hd") return head(x, y, 0);
+      if (BARE.test(n) ? !P.bare : P.bare && WORK.test(n)) return body(72.5, 100);   // 店で働くまえは、お盆も給仕の服もない。右の立ち絵の胴と腕にする
+      if (n === "aC") return arm(x, y); if (n === "aD") { /* さげた腕：ひじから先が、少し遅れてゆれる */ const [X, Y] = rot(x, y, 98, 101, (1.8 * sin(t * 1.3) - P.bow * 7 + P.up * 9 - P.hair * 4) * D), p = body(98, 101); return [X + p[0] - 98, Y + p[1] - 101] }
+      if (n === "rf") { /* 上の端はあごの下にもぐらせる。下げると、まんなかのくぼみが見える */ const f = cl((y - 70) / 22), a = head(x, y - 2.6 * (1 - f)), b = body(x, y); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] }
+      if (n === "pt" || n === "aL" || n === "aR") return arm(x, y);
+      if (n === "tl") { /* しっぽ：腰の右うしろから、左のひれへ。先ほど大きく遅れて振れる */ const k = cl((88 - x) / 78), z = k * k, a = (P.tail * 9 * sin(t * (2.2 + P.hop * 7) - k * 2.3) + 2.5 * sin(t * 1.1 - k * 2) - P.bow * 5) * z * D, [X, Y] = rot(x, y, 72, 165, a); const [bx, by] = body(x, Math.min(y, 150)); return [X + bx - x, Y + by - Math.min(y, 150)] }
+      if (n === "lL" || n === "lR") { const L = n === "lL", u = Math.max(0, L ? st : -st) * wk + P.way * Math.max(0, (L ? 1 : -1) * sin(t * 2.1)) * .35, k = cl((y - 135) / 80), p = body(x, y); return [p[0] + (L ? -1 : 1) * P.bow * .8 * (1 - k), p[1] - u * 10 * k * k] }
+      if (n === "cf") { const a = head(x, y), b = body(x, y), f = cl((y - 62) / 20); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] }
+      return body(x, y);
+    };
+  }
+  function step(p, s, look, dt, t) {
+    const P = p.P, mv = !!p.say || s.mo > .2, go = (k, v, r) => P[k] += (v - P[k]) * Math.min(1, dt * r); p.t += dt; p.at -= dt; if (p.at < 0) p.act = ""; const act = p.at > 0 ? p.act : ""; FEEL.step(RIG, p, mv, dt); const m = p.m;
+    go("sw", sin(t * .7) * .8 + sin(t * .31) * .5, 2); P.wk = s.wk || 0; P.ph = s.ph || 0; P.br = .5 - .5 * cos(t * 1.8); go("hop", act === "start" && p.at > 2 ? 1 : 0, 14); go("way", act === "sway" ? 1 : 0, 2.5); go("bow", act === "bow" ? 1 : m.bw || 0, 7); go("shk", act === "shake" || act === "start" ? 1 : 0, 9);
+    go("ear", act === "start" ? 1.7 : act === "sway" ? .5 : act === "bow" ? -.5 : cl(m.ea || 0, -1, 2), act === "start" ? 20 : 7); go("wing", act === "start" ? 1.5 : act === "sway" ? .6 : m.wi || 0, 6); go("flap", act === "start" && p.at > 1.9 ? 1 : 0, 10); go("fold", act === "bow" || act === "shake" ? 1 : cl(.25 - (m.wi || 0) * .5), 4); go("tail", act === "sway" || act === "chew" ? 1 : act === "bow" ? .1 : .35 + (m.ta || 0), 3); go("up", act === "start" ? 1 : act === "count" ? .6 : 0, 7); go("arm", act === "bow" ? 3 : 0, 6);
+    p.nl -= dt; if (p.nl < 0) { const c = Math.random(); p.gx = c < .35 ? 0 : (Math.random() - .5) * 2; p.gy = (Math.random() - .5) * .9; p.gz = (Math.random() - .5) * 7; p.nl = 1.1 + Math.random() * 2.3 }   // きょろきょろする
+    const chew = act === "chew", sn = act === "sniff", ct = act === "count"; go("hx", chew || ct ? 0 : sn ? .5 * sin(t * 1.7) : p.gx * .8 + (m.hx || 0), 5); go("hy", (chew ? .8 + .5 * sin(t * 8) : sn ? -1.1 + .35 * sin(t * 11) : ct ? 2 : p.gy) + (m.hy || 0), chew || sn ? 12 : 5); go("hz", p.gz * .7 + (m.hz || 0), 5);
+    if (mv || chew) { if ((p.mt = (p.mt || 0) - dt) < 0) { p.mk = (p.mk || 0) + 1; const op = p.mk % 2, rest = !op && p.mk % 8 === 0; p.mq = op ? .4 + Math.random() * .6 : 0; p.mt = op ? .11 + Math.random() * .06 : rest ? .26 : .09 + Math.random() * .04 } P.mo = p.mq || 0 } else { p.mt = p.mq = 0; P.mo = act === "start" && p.at > 2 ? .9 : 0 }
+    p.bk -= dt; if (p.bk < -.13) p.bk = 1.8 + Math.random() * 3; go("o", cl(act === "start" ? 1.1 : p.bk < 0 || act === "bow" || chew && p.at > .8 ? .05 : sn ? .5 : 1 + (m.o || 0), .05, 1.12), 26);
+    p.ns = (p.ns ?? 5) - dt; if (p.ns < 0) p.ns = 5 + Math.random() * 8; P.tw = p.ns < .28 ? 1 : 0;   // ときどき、片方の耳がぴくっとする
+    const spr = (a, v, k, c, g) => { p[v] += (g - p[a] * k - p[v] * c) * dt; p[a] = cl(p[a] + p[v] * dt, -1.6, 1.6) }; spr("h", "hv", 55, 5, (P.hz + P.way * 9 * sin(t * 2.1) - p.z0) / Math.max(dt, .004) * -.09 + s.vx * 11 - P.hop * 20 * sin(t * 9)); p.z0 = P.hz + P.way * 9 * sin(t * 2.1); P.hair = p.h;
+  }
+  const make = () => ({ P: { hx: 0, hy: 0, hz: 0, br: 0, sw: 0, o: 1, mo: 0, hop: 0, way: 0, bow: 0, shk: 0, ear: 0, wing: 0, flap: 0, fold: .25, tail: .35, up: 0, arm: 0, hair: 0, tw: 0, wk: 0, ph: 0 }, t: 0, act: "", at: 0, nl: 1, gx: 0, gy: 0, gz: 0, bk: 2, z0: 0, h: 0, hv: 0, m: {}, mv: {}, em: "base", eh: 0 });
+  function mesh(A) {
+    const V = [], uv = [], ix = [], gl = []; for (const [n, x, y, w, h, ax, ay, aw, ah] of A.parts) { const cell = /^(tl|e[LR])/.test(n) ? 6 : /^(w|hd|bd|l)/.test(n) ? 9 : /^m[ov]$/.test(n) ? 2 : 7, nx = Math.max(2, Math.min(24, Math.ceil(w / cell))), ny = Math.max(2, Math.min(24, Math.ceil(h / cell))), b = V.length, glow = /^[oi][LR]/.test(n) ? .25 : 0; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = i / nx, c = j / ny; V.push([n, x + w * a, y + h * c]); uv.push((ax + aw * a) / A.aw, 1 - (ay + ah * c) / A.ah); gl.push(glow) } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = b + j * (nx + 1) + i; ix.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2) } } return { V, uv, ix, gl };
+  }
+  /* ea＝耳（＋で上がる）、wi＝翼を開く、ta＝しっぽ、bw＝頭を下げる */
+  const FEELS = {
+    base: [{}, { hz: 4, hx: .3 }, { hz: -4, hx: -.3 }],
+    up: [{ ea: 1, o: .1, wi: .8, bo: 1.5, ta: .5 }, { ea: 1.2, o: .1, wi: .6, hz: 5, ta: .6 }],
+    low: [{ ea: -.7, hy: .9, o: -.45, dy: 2 }, { ea: -.6, hy: .8, o: -.45, hz: -5, dy: 2 }],
+    sorry: [{ ea: -.9, bw: .8, o: -1 }],
+    ask: [{ hz: 9, ea: .5, o: .08 }, { hz: -9, ea: .5, o: .08 }]
+  };
+  const READ = [["sorry", /すみませ|ごめん/], ["low", /^……|だめ|はあ/], ["up", /！|おいし|いい匂い|うわあ|よし/], ["ask", /？|かな。/]];
+  const RIG = { pose, step, make, mesh, CX, H: 218.6, tall: 1.769, FEELS, READ, KEYS: [...new Set(Object.values(FEELS).flat().flatMap(Object.keys))] };
+  return RIG;
+})();

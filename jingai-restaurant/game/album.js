@@ -30,7 +30,7 @@ const Album = (() => {
   /* [見出し, 添え書き, [[ボタンの名前, 場面, 夜の番号], …]] の組。見終わったものだけ */
   function scenes() {
     const L = [];
-    for (let i = 0; i < past(); i++) { L.push([NIGHTS[i].name, "", [["開店前", STORY[i].before, i], ["閉店後", STORY[i].after, i]]]); if (i === BALL.after8 - 1 && prog.ball != null) L.push(["人外舞踏会", "", [["店を出るまで", BALL.before, 98], ["城に着いて", BALL.arrive, 98], ["おわり", BALL.after, 98]]]) }
+    for (let i = 0; i < past(); i++) { L.push([NIGHTS[i].name, "", [[SOLO.first.title, i ? null : SOLO.first, 0], ["開店前", STORY[i].before, i], ["閉店後", STORY[i].after, i], SOLO[i] && prog.solo?.[i] ? [`ひとり「${SOLO[i].title}」`, SOLO[i], i] : ["", null]]]); if (i === BALL.after8 - 1 && prog.ball != null) L.push(["人外舞踏会", "", [["店を出るまで", BALL.before, 98], ["城に着いて", BALL.arrive, 98], ["おわり", BALL.after, 98]]]) }
     if (prog.knight != null) L.push(["キールの夜", "外伝", [["開店前", KNIGHT.before, 100], ["閉店後", KNIGHT.after[prog.knight >= 4 ? "best" : prog.knight >= 2 ? "good" : "low"], 100]]]);
     const met = Object.keys(FIRST).filter(k => prog[k]); if (met.length) L.push(["はじめての来店", "", met.map(k => [REG[k].name, { meet: k }, 5])]);
     for (const k in BOND) { const n = bondOf(k).ep; if (n) L.push([`${BOND[k].name}の話`, "閉店後", BOND[k].eps.slice(0, n).map((e, i) => [e.title, { bond: [k, i] }, 5])]) }

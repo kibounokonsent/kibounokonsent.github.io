@@ -305,6 +305,14 @@ const Opening = (() => {
       play(end);
     };
   }
+  /* 二回目からの来店。ブラウザは、画面を一度押すまで音を出させてくれない。題名を無音で見せないよう、先に一度押してもらい、題名といっしょに曲を始める
+     音を切っているときと、押さなくても音を出せるブラウザでは、出さない */
+  function knock(end) {
+    const K = window.AudioContext || window.webkitAudioContext; if (!K || !soundOn()) return;
+    show(`<div class="gate"><button id="op-go"><span>画面を押す</span><small>音が出ます</small></button></div>`); const G = over.querySelector(".gate"); let on = 0;
+    const go_ = () => { if (on || !G.isConnected) return; on = 1; if (soundOn() && !sound.on) sound.start(); end() }; G.onclick = go_;
+    try { const c = new K(), t = setInterval(() => { if (c.state === "running") go_(); else if (++n < 6 && !on) return; clearInterval(t); c.close?.() }, 60); let n = 0 } catch (e) {}
+  }
   /* ---------- 夜のはじめと終わり ----------
      オープニングで建てた店の外を、毎晩の幕開けと幕引きにも使う。一度建てたら、しまわずに隠しておく
      dawn＝開店まえ。灯りのない店に、窓がひとつずつともる（このあと、店の中の話へ）
@@ -364,5 +372,5 @@ const Opening = (() => {
   }
   /* 手のあいたときに、店の外の絵だけ先に読んでおく */
   const fetchArt = () => { if (can() && !go) art().catch(() => { }) };
-  return { play, gate, step, night, can, fetchArt, get night_() { return N },  SHOT, get heard() { return src ? X.currentTime - at0 : null }, seek(x) { t = x }, get t() { return t }, get on() { return go } };
+  return { play, gate, knock, step, night, can, fetchArt, get night_() { return N },  SHOT, get heard() { return src ? X.currentTime - at0 : null }, seek(x) { t = x }, get t() { return t }, get on() { return go } };
 })();

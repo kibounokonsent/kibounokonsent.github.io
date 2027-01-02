@@ -64,3 +64,5 @@ FIG.satan = { half: [[0, 3], [120, 600]], eyes: [[0, 0]], get img() { return SAT
 FIG.sir = { half: [[0, 30], [120, 600]], eyes: [[900, 160]], blank: 1, get img() { return SIRART.shape }, get rig() { return SIRART.by ? SIRART : Object.assign(SIRART, { by: SIR_RIG, tone: [1.5, 1.35, 1.4] }) }, get face() { return SIRART.face } };
 /* カラミキス。背丈は、ツノを除いた頭のてっぺんで148cm。明るい色なので、店の暗さに合わせて落としている */
 FIG.kara = { half: [[0, 30], [120, 600]], eyes: [[900, 160]], blank: 1, get img() { return KARAART.shape }, get rig() { return KARAART.by ? KARAART : Object.assign(KARAART, { by: KARA_RIG, tone: [.50, .525, .43] }) }, get face() { return KARAART.face } };
+/* 主人公パウィ。ひとりの場面（solo.js）にだけ出る。背丈は、ツノと頭の毛を除いた頭のてっぺんで157cm */
+FIG.pawi = { half: [[0, 62], [120, 600]], eyes: [[900, 160]], blank: 1, get img() { return PAWIART.shape }, get rig() { return PAWIART.by ? PAWIART : Object.assign(PAWIART, { by: PAWI_RIG, tone: [.80, .70, .66] }) }, get face() { return PAWIART.face } };
