@@ -310,13 +310,13 @@ const sound=(()=>{
     return{music:await horn(g),hiss:await horn(ck)};
   }
   const small=matchMedia("(pointer:coarse)").matches,SR=24000,baked={};
-  const CHARA=/^(satan|keel|wax|suva)$/;   // 人物の曲は短いので、一度作ったら取っておく
+  const CHARA=/^(satan|keel|wax|suva|lap|sir|kara|beel)$/;   // 人物の曲は短いので、一度作ったら取っておく
   function bake(k){
     if(k==="none")return Promise.resolve({});if(baked[k])return baked[k];if(small&&CHARA.test(k)&&k!=="satan")for(const q in baked)if(CHARA.test(q)&&q!=="satan")delete baked[q];for(const q in baked)if(!CHARA.test(q)&&!CHARA.test(k)&&!(/^(ball|last)$/.test(k)&&/^(ball|last)$/.test(q)))delete baked[q];
     if(REAL[k]||/^theme/.test(k))return baked[k]=real(k).catch(()=>{const p=synth(k);return p});
     return baked[k]=synth(k)}
   /* 録音された楽器で組んだ曲（bgm/*.js。作りかたは tools/bgm/real/）。数字は音量。読めないときは、下の synth が計算の音で代わりに弾く */
-  const REAL={satan:.56,ball:.46,last:.46,keel:.30,wax:.25,suva:.33};
+  const REAL={satan:.56,ball:.46,last:.46,keel:.30,wax:.25,suva:.33,lap:.28,sir:.33,kara:.25,beel:.34};
   const THEME=.46;   // 店のテーマの音量
   /* bgm/名前.js を読んで、[波形, …] にほどく。前後の余分を落として、くり返しのつなぎ目をぴったりに */
   async function unpack(k){

@@ -112,7 +112,7 @@ const chatOf = k => prog.chat?.[k] || [], canAsk = () => !prog.promise || prog.p
 function linger(g) {
   if (S.mode?.chat === g) { S.still = .3; return true }
   if (g.ch == null) {
-    const ok = CHAT.who[g.reg] && !g.vip && !g.host && !g.rush && !S.def.ball && !S.def.keel && !S.fin && !S.dark && !g.sh.dead && /great|good/.test(g.rank) && regLv(g.reg) > 0 && !g.fine && !(S.bond?.k === g.reg);
+    const ok = CHAT.who[g.reg] && g.kind !== "silent" && !g.vip && !g.host && !g.rush && !S.def.ball && !S.def.keel && !S.fin && !S.dark && !g.sh.dead && /great|good/.test(g.rank) && regLv(g.reg) > 0 && !g.fine && !(S.bond?.k === g.reg);
     g.ch = ok ? S.t + CHAT.wait : 0; if (ok) { g.sh.act?.("look", 2); if (World.room === "dining") sound.play("pick", .35); sig = "" }
   }
   return S.t < g.ch;
@@ -121,9 +121,9 @@ const canChat = g => g.ch > S.t && g.st === "eat" && !g.mad;
 async function chatTo(g) {
   if (!canChat(g) || S.mode || World.rig.path || S.guests.some(x => x.busy)) return; const s = S, C = CHAT.who[g.reg], N = REG[g.reg].name; g.ch = S.t + 30; g.busy = true; sound.play("pick"); await go("table" + g.seat); g.busy = false;
   if (S !== s || g.sh.dead || g.st !== "eat") return; if (S.mode || !running) { g.ch = S.t + 3; return }
-  const box = document.createElement("div"); box.className = "choose chat"; game.append(box); S.mode = { kind: "pick", lock: true, chat: g, tip: `${N}に声をかける`, el: box }; g.say = null; let told = 0;
+  const box = document.createElement("div"); box.className = "choose chat"; game.append(box); S.mode = { kind: "pick", lock: true, chat: g, tip: `${N}に声をかける`, el: box }; g.say = null; let told = 0; if (TUNED.includes(g.reg)) sound.scene(g.reg);
   const show_ = (txt, L, tone) => { const own = tone !== 0 && !/^（/.test(txt); if (own || g.sir) g.sh.feel?.(txt); if (own && !g.sir) { g.sh.mo = .32; setTimeout(() => { if (!g.sh.dead) g.sh.mo = 0 }, Math.min(2600, 300 + 70 * txt.length)) } box.innerHTML = `<div class="cs"><b>${N}</b><p>${txt}</p></div><div class="cb">${L.map(([t, , c], i) => `<button data-i="${i}" class="${c || ""}"><b>${t}</b></button>`).join("")}</div>`; box.onclick = e => { const b = e.target.closest("button"); if (!b) return; sound.play("pick"); L[+b.dataset.i][1]() } };
-  const bye = () => { if (S !== s) return; endMode(true); g.ch = 0; g.until = S.t + .2; sig = "" };
+  const bye = () => { sound.scene(null); if (S !== s) return; endMode(true); g.ch = 0; g.until = S.t + .2; sig = "" };
   const menu = txt => show_(txt, [...(canAsk() ? [["「また来てください」", ask]] : []), ...(told ? [] : [["話をする", talk]]), ["見送る", bye, "no"]]);
   const ask = () => { prog.promise = { k: g.reg }; store.set("prog", prog); g.sh.act?.("joy", 2.4); sound.play("write"); show_(C.yes, [["見送る", bye, "no"]]); toast(`つぎの夜、${N}がかならず来る`, 3000) };
   const talk = () => {

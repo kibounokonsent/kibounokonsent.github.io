@@ -88,7 +88,7 @@ function pourEnd() { if (!P.bottle) return; P.bottle.visible = P.pour.visible = 
 async function bringCup(g, c) {
   if (S.mode || g.busy) return; const s = S, D = drinkOf(c.k); S.cups = S.cups.filter(x => x !== c); g.drink.ok = 1; g.drink.q = c.q; sig = ""; S.mode = { kind: "serve", lock: true, tip: "" }; await World.moveTo("plate" + g.seat, { d: .8 }); if (S !== s) return;
   const [x, y] = World.TB[g.seat], o = g.cg = mkCup(c.k), to = W("dining", x - .32, y + .02, .752); o.fill(DRINKS.line); o.scale.setScalar(1.25); World.scene().add(o); o.position.copy(to).add(V(.08, .22, .3)); await glide(o, to, .5); sound.play("clink"); if (S !== s) return;
-  g.wt = (g.wt || 0) * (c.q >= .7 ? .45 : .7); const v = Math.round(D.pay * (c.q >= 1 ? 1.4 : c.q >= .7 ? 1 : .5)) + lv("cask") * 2; S.pay += v; S.wineN = (S.wineN || 0) + 1; g.sh.ang = 0; say(g, pick(c.q >= 1 ? D.great : c.q >= .7 ? D.good : c.q < .3 && c.k === "old" ? DRINKS.lees : DRINKS.poor), 3); coin("＋" + v); sound.play("coin"); if (g.suva) g.sh.act("joy", 2.4);
+  g.wt = (g.wt || 0) * (c.q >= .7 ? .45 : .7); const v = Math.round(D.pay * (c.q >= 1 ? 1.4 : c.q >= .7 ? 1 : .5)) + lv("cask") * 2; S.pay += v; S.wineN = (S.wineN || 0) + 1; g.sh.ang = 0; say(g, (g.kind === "silent" ? MUTE.drink : (VOICE[g.reg] || VOICE[g.who])?.drink)?.[c.q >= .7 ? 0 : 1] || pick(c.q >= 1 ? D.great : c.q >= .7 ? D.good : c.q < .3 && c.k === "old" ? DRINKS.lees : DRINKS.poor), 3); coin("＋" + v); sound.play("coin"); if (g.suva) g.sh.act("joy", 2.4);
   tween(1.6, k => o.fill(DRINKS.line * (1 - .55 * k)), k => k); await wait(1500); if (S !== s) return; if (S.mode?.kind === "serve") S.mode = null; if (/^plate/.test(World.rig.st)) World.moveTo("dining");
 }
 /* 注文に、飲み物をつける */
@@ -141,7 +141,7 @@ function ballOrder(i) {
   const vip = S.kinds[i] === "vip", free = S.host.filter(h => !h.g && h.rest < S.t), h = vip ? free.find(h => h.k === "beel") : pick(free.filter(h => h.k !== "beel")); if (!h) return false;
   const g = { id: ++S.seq, st: "hold", seat: h.seat, dish: dishOf(S.menu[i]), kind: vip ? "vip" : "", pen: 0, sh: h.sh, host: h, t0: S.t, wt: 0 }; h.g = g;
   if (!vip) spareFry(g, i); if (vip) Object.assign(g, { vip: VIPS.beel, who: "beel", list: S.vip.list, eaten: 0, dish: dishOf(S.vip.list[0]) }); else { if (REG[h.k]) { g.reg = h.k; g.lv = regLv(h.k) } if (h.k === "suva") g.suva = 1; if (g.dish.ask) g.spec = pick(["rare", "normal", "well"]) }
-  S.guests.push(g); S.asked++; giveDrink(g); const s = g.spec && DONE[g.spec]; say(g, (vip ? pick(BEEL.first).replaceAll("{d}", callOf(g.dish)) : g.suva ? pick(SUVA.order).replaceAll("{d}", callOf(g.dish)) : g.spec ? pick(LINES.picky).replaceAll("{d}", callOf(g.dish)).replaceAll("{s}", s) : `${callOf(g.dish)}を。`) + (g.drink ? `<br>${drinkOf(g.drink.k).name}も。` : ""), 3.4);
+  S.guests.push(g); S.asked++; giveDrink(g); const s = g.spec && DONE[g.spec]; say(g, (vip ? pick(BEEL.first).replaceAll("{d}", callOf(g.dish)) : g.suva ? pick(SUVA.order).replaceAll("{d}", callOf(g.dish)) : g.spec ? pick(ln(g, "picky")).replaceAll("{d}", callOf(g.dish)).replaceAll("{s}", s) : `${callOf(g.dish)}を。`) + (g.drink ? `<br>${drinkOf(g.drink.k).name}も。` : ""), 3.4);
   if (g.suva) g.sh.act("talk", 2.4); sound.play("write"); sound.play("hang"); if (World.room !== "dining" && !S.mode) toast(`${SEAT[g.seat]}の客が「${callOf(g.dish)}」を頼んだ`, 1800); return true;
 }
 function stepOrders() {

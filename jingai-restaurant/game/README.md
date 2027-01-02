@@ -111,6 +111,7 @@ main.js では、火の通る秒数が `DUR`、弱火の進み方が `LOW`、食
 - 曲はすべて自作です。譜面は `tools/bgm/theme.js`（店のテーマ）と `pieces.js`（舞踏会・サタン・キール・カンデラ・スヴァカ）、弾きかたは `inst.js`・`play.js`・`orch.js`。直したら `node tools/bgm/put.js` で `sound.js` に入ります。`node tools/bgm/bake.js 出力先 曲…` で wav に焼いて、音のぶつかりも点検できます
 - 店のテーマは、夜をこすごとに楽器が一つずつ加わります（`bar.js` の `layer()` が番号、加わる順は `tools/bgm/real/theme.py` の `MIX`）
 - 舞踏会の二曲と人物の曲は、録音された楽器で組んで mp3 にし、`bgm/*.js` に入れてあります。作りかたは `tools/bgm/real/`（`satan.py`＝サタン、`orch.py`＝ほか。素材を三つ取ってきて `SMP=置き場所` を指し、`score.js` → `orch.py`・`satan.py` → `pack.sh`）。音量は `sound.js` の `REAL`。読めないときだけ、`bakeTune` が計算の音で代わりに弾きます
+- 常連の曲（`bgm/lap.js`・`sir.js`・`kara.js`・`beel.js`）は `tools/bgm/real/regulars.py` → `pack_reg.sh`。CC0 の録音だけ。曲がある常連は `main.js` の `TUNED`、音量は `sound.js` の `REAL`、曲名は `data.js` の `DISC`
 - 楽器の録音は Sonatina Symphonic Orchestra（CC Sampling Plus 1.0。クレジットが要り、この作品そのもの以外の広告には使えません）と、VSCO 2 CE・VCSL（CC0）。**「忘れもののワルツ」だけは CC0 の録音だけで弾いているので、宣伝・広告にも使えます**（`theme.py` に sso の録音を足さないこと。チェレスタは sso の箱に入っているが、もとが CC0）
 - 店のテーマも録音された楽器です。重ね（`bgm/theme_*.js`）を、夜ごとの混ぜぐあい（`tools/bgm/real/theme.py` の `MIX`）でゲームの中で一本にします。サタンの曲は `satan.py`（前の行進の版は `satan_march.py` に残してあります）
 - 曲の名は `data.js` の `DISC`。人物の曲は `sound.scene("keel")` で流れはじめ、`sound.scene(null)` で店の曲へもどります。会話の場面（せりふ四つ以上）では `tale()` が自動でかけます

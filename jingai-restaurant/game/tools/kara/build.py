@@ -15,7 +15,7 @@ with sync_playwright() as p:
         g.evaluate("L=>{const S=new Set(L);PP.forEach((e,i)=>e.style.display=S.has(i)?'':'none')}",L);return Image.open(io.BytesIO(g.screenshot(omit_background=True))).convert('RGBA')
     for n,L,s in P:
         x0,y0,x1,y1=bb(L);m=2/s;x0-=m;y0-=m;i=shot(L,x0,y0,x1-x0+m,y1-y0+m,s);k=i.getchannel('A').point(lambda a:255 if a>3 else 0).getbbox();im[n]=i.crop(k);box[n]=(x0+k[0]/s,y0+k[1]/s,(k[2]-k[0])/s,(k[3]-k[1])/s)
-    AL=[i for i in range(149) if i not in HIDE];face=shot(AL,CX-45,-3,90,106,3.58);full=shot(AL,0,0,W0,H,4)
+    AL=[i for i in range(150) if i not in HIDE];face=shot(AL,CX-45,-3,90,106,3.58);full=shot(AL,0,0,W0,H,4)
     q=256/1.32*K;W2=256/q;H2=384/q;sh=shot(AL,CX-W2/2,H-H2,W2,H2,q*4).resize((256,384),Image.LANCZOS);b.close()
 pad=4;AW=2048;L=sorted(im,key=lambda n:-im[n].height);sky=[(0,0,AW)];pos={}
 def fit(bw):

@@ -67,7 +67,7 @@
       S.book = { suva: n }; S.bond = null; S.suvaAt = insert(1, ""); return void enter(S.come++);
     }
     const m = /^(suva|wax|lap|sir|kara)(1?)$/.exec(k);
-    if (m) { const [, w, one] = m; if (S.guests.some(g => g.reg === w)) return toast("その客は、もう来ている"); if (/suva|kara/.test(w) && S.guests.some(g => g.reg === (w === "suva" ? "kara" : "suva"))) return toast("カラミキスは蜘蛛がこわいので、スヴァカとは同じ夜に来ない", 3600); if (one) prog[w] = null; else prog[w] ||= { n: 2, hot: 0 }; if (w === "wax" && !one) { prog.wax.away = 0; P.ice.visible = P.iced.visible = true; fit() } const i = insert(1, ""); S[w + "At"] = i; enter(S.come++); if (d) S.guests.at(-1).dish = dishOf(d); return }
+    if (m) { const [, w, one] = m; if (S.guests.some(g => g.reg === w)) return toast("その客は、もう来ている"); if (/suva|kara/.test(w) && S.guests.some(g => g.reg === (w === "suva" ? "kara" : "suva"))) return toast("カラミキスは蜘蛛がこわいので、スヴァカとは同じ夜に来ない", 3600); if (one) prog[w] = null; else prog[w] ||= { n: 2, hot: 0 }; if (w === "wax" && !one) { prog.wax.away = 0; P.ice.visible = P.iced.visible = true; fit() } const i = insert(1, ""); S[w + "At"] = i; enter(S.come++); if (d && !(w === "kara" && !KARA.kana[d])) S.guests.at(-1).dish = dishOf(d); return }
     if (k === "named") {
       if (!job("taste")) return toast("名札の肉は、第三夜からの仕事"); if (S.named && S.named.st !== "gone") return toast("名札の肉は、もう届いている"); const L = Object.entries(NAMED).filter(([, N]) => M.includes(N.to ? REG[N.to].fav : N.dish)); if (!L.length) return toast("この夜の品書きに、合う名札がない");
       const [id, N] = pick(L), i = insert(1, ""), q = nmOf(id); q.done = null; q.n++; S.named = { id, cut: N.cut, to: N.to || pick(FIG_KEYS), dish: N.to ? REG[N.to].fav : N.dish, at: i, st: "hang", isNew: false }; enter(S.come++); return toast(`「${CUTS[N.cut].name}」に、「${N.name}」の名札が掛かった`, 3600);
@@ -81,7 +81,7 @@
     if (k === "dark") return S.dark ? toast("もう、消えている") : blackout();
     if (k === "wind") { if (!job("wind")) return toast("音楽が止まるのは、第五夜から"); S.wind = Math.min(S.wind, .001); return }
     if (!H.length) return toast("注文を聞いた客が、まだいない");
-    if (k === "mad") { S.cut = 0; if (World.rig.path) return; const g = H.find(g => !g.meek); if (!g) return toast("カンデラとラプラスは、怒らない"); return void rage(g, "late") }
+    if (k === "mad") { S.cut = 0; if (World.rig.path) return; const g = H.find(g => !g.meek); if (!g) return toast(`${[...new Set(H.map(g => REG[g.reg].name))].join("と")}は、怒らない`); return void rage(g, "late") }
     let n = 0; for (const g of H) { if (S.tray.length >= cap()) { toast("両手がふさがっている"); break } if (k === "dish" ? okDish(g) : S.tray.some(t => t.kind === "cut" && t.cut === g.dish.cut)) continue; const d = g.dish, p = d.cut === "blood" ? null : person(g.taste || undefined), it = { id: ++S.seq, kind: "cut", cut: d.cut, p, cq: 1 }; if (k === "dish") Object.assign(it, { kind: "dish", at: S.t, prep: d.prep, method: d.method, done: g.spec || "normal", kq: 1, finish: d.finish, fq: 1, ...(g.cold ? { cold: true } : {}) }); S.tray.push(it); S.sel = it.id; if (g.hide) g.hide = false; n++ }
     sig = ""; if (n) toast(k === "dish" ? "注文どおりの皿を、手に持った" : "注文どおりの切り身を、手に持った");
   }

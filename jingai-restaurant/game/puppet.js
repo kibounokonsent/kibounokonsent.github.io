@@ -463,7 +463,7 @@ const SIR_RIG = (() => {
 /* カラミキス。座標は元の SVG の単位（横 222、縦 230）。部品は tools/kara
    子どものようで、じっとしていない。羽をゆっくり開いたり閉じたりして、体の毛がふくらんだりしぼんだりする。腕は四本（a＝上、b＝下）
    wave＝上の腕をふる、joy＝羽をばたばたさせて小さくはねる、eat＝下の腕で抱えて食べる、ask＝首をかしげる、warm＝毛をふくらませる、shy＝羽をすぼめる
-   口は小さな「へ」の字。うれしいと、ひっくり返って笑った形になる */
+   口は小さな「へ」の字（mo）。しゃべるときは、三角形（mv）に開く */
 const KARA_RIG = (() => {
   const CX = 112, HIP = 150, D = Math.PI / 180, N = [112, 42], cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, sm = x => (x = cl(x)) * x * (3 - 2 * x), sin = Math.sin, cos = Math.cos;
   const rot = (x, y, cx, cy, r) => { const c = cos(r), s = sin(r), a = x - cx, b = y - cy; return [cx + a * c - b * s, cy + a * s + b * c] };
@@ -479,7 +479,8 @@ const KARA_RIG = (() => {
       const s = SH[n]; if (s) { const [px, py, q] = s, up = n[0] === "a", r = Math.hypot(x - px, y - py), k = cl(r / 95), wv = P.wave * sin(t * 9) * 9 * (up ? 1 : .2) * k, a = ((up ? P.aa * (n === "aR" ? 1 - P.wave * .9 : 1) - (n === "aR" ? P.wave * 24 : 0) : -P.bb) + wv + sin(t * 1.1 - k * 1.5 + q) * 1.3 * k + P.slow * 2 * k * q) * D * q, [X, Y] = rot(x, y, px, py, a), p = body(px, py); return [X + p[0] - px, Y + p[1] - py - P.hold * (up ? 0 : 5) * k] }
       const h = HN[n]; if (h) { const k = cl(Math.abs(x - h[0]) / 55), [X, Y] = rot(x, y, h[0], h[1], (P.hair * 2.2 + sin(t * 1.3 + h[2]) * .5) * k * D); return head(X, Y, .1) }
       const e = EYE.exec(n); if (e) { /* 目は三枚の絵を切りかえる：開けた目・半目・閉じた目。使わない絵は、一点にたたむ */ const on = P.o > .74 ? "o" : P.o > .3 ? "i" : "z"; return e[1] === on ? head(x + P.ex * .35, y + P.ey * .25, .6) : head(112, 30, 0) }
-      if (n === "mo") return head(112 + (x - 112) * (1 + P.mo * .25), 36.7 + (y - 36.7) * P.ms * (1 + P.mo * 1.5), .7);
+      /* 口：閉じているときは元の絵のまま。しゃべるときは「へ」の字の頂点はそのままに、三角形（▲）に開いて、底辺だけが上下する */
+      if (n === "mo" || n === "mv") { const on = P.mo > .16; if (on !== (n === "mv")) return head(112.6, 37, .7); return on ? head(112.6 + (x - 112.6) * (.86 + P.mo * .2), 36.1 + (y - 36.1) * (.3 + P.mo * .5), .7) : head(x, y, .7) }
       if (n === "hd") { /* 毛の先は、頭より遅れる */ const k = cl((y - 22) / 24), z = k * k; x += (P.hair * 3.2 + sin(t * 1.4 + x * .15) * .35) * z; return head(x, y, .15 * (1 - z)) }
       if (n === "hs") return head(x, y, 0);
       if (n === "cf") { const k = cl((y - 40) / 48), z = k * k, a = head(x, y), b = body(x + (P.hair * 2.5 + P.slow * 1.5 + sin(t * 1.2 + x * .09) * .5) * z + (x - CX) * P.puff * .10 * k, y - P.puff * 1.2 * k), f = cl((y - 30) / 26); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f] }
@@ -496,13 +497,13 @@ const KARA_RIG = (() => {
     go("aa", joy ? -16 : act === "eat" ? 30 : act === "shy" ? 34 : sit ? 26 : 10, 4); go("bb", act === "eat" ? 22 : act === "warm" || act === "shy" ? 16 : joy ? -8 : sit ? 8 : 0, 4.5); go("hold", act === "eat" ? 1 : 0, 5);
     p.nl -= dt; if (p.nl < 0) { const c = Math.random(); p.gx = (Math.random() - .5) * 2; p.gy = (Math.random() - .5) * 1.1; /* よく首をかしげる。かしげたまま、しばらくこちらを見て、反対へかしげなおす */ if (c < .78) { p.sd = Math.random() < .7 ? -(p.sd || 1) : p.sd || 1; p.gz = p.sd * (10 + Math.random() * 6); p.nl = 1.5 + Math.random() * 2 } else { p.gz = 0; p.nl = .6 + Math.random() * .9 } }
     const eat = act === "eat" ? 1 : 0; go("hx", eat ? 0 : p.gx + (m.hx || 0), 5); go("hy", (eat ? 1.7 + 1.1 * sin(t * 7) : p.gy) + (m.hy || 0), eat ? 14 : 5); go("hz", eat ? 0 : act === "ask" ? 15 * (p.sd || 1) : cl(p.gz + (m.hz || 0) * .4, -17, 17), 5.5); go("ex", cl(p.gx + (m.ex || 0), -1, 1), 9); go("ey", cl(p.gy, -1, 1), 9);
-    go("mo", mv ? .5 + .5 * sin(t * 12) * sin(t * 4.1) : eat ? .5 + .5 * sin(t * 14) : 0, 16); go("ms", joy || (m.sm || 0) > .5 ? -1.25 : 1, 9);
+    go("mo", mv ? cl(.52 + .48 * sin(t * 11) + .14 * sin(t * 4.3), .2, 1) : eat ? .5 + .5 * sin(t * 13) : joy && p.at > .9 ? .8 : 0, 15);
     p.bk -= dt; if (p.bk < -.15) p.bk = 1.6 + Math.random() * 3.4; go("o", cl(p.bk < 0 ? .05 : eat || joy && p.at > 1 ? .1 : act === "shy" || act === "warm" ? .55 : p.slp > 0 ? .55 : 1 + (m.o || 0), .05, 1.12), 26); p.ns = (p.ns ?? 6) - dt; if (p.ns < 0) { p.ns = 7 + Math.random() * 9; p.slp = 1.2 + Math.random() * 1.6 } p.slp = (p.slp || 0) - dt;
     const spr = (a, v, k, c, g) => { p[v] += (g - p[a] * k - p[v] * c) * dt; p[a] = cl(p[a] + p[v] * dt, -1.8, 1.8) }; spr("h", "hv", 46, 5, (P.hz - p.z0) / Math.max(dt, .004) * -.07 + s.vx * 11); p.z0 = P.hz; spr("c", "cv", 15, 2.6, s.vx * 16); P.hair = p.h; P.slow = p.c;
   }
-  const make = () => ({ P: { hx: 0, hy: 0, hz: 0, br: 0, sw: 0, ex: 0, ey: 0, o: 1, mo: 0, ms: 1, hop: 0, puff: 0, fold: .35, wing: 0, flap: 0, wave: 0, aa: 10, bb: 0, hold: 0, hair: 0, slow: 0, wk: 0, ph: 0 }, t: 0, act: "", at: 0, nl: 1, gx: 0, gy: 0, gz: 0, bk: 2, z0: 0, h: 0, hv: 0, c: 0, cv: 0, m: {}, mv: {}, em: "base", eh: 0 });
+  const make = () => ({ P: { hx: 0, hy: 0, hz: 0, br: 0, sw: 0, ex: 0, ey: 0, o: 1, mo: 0, hop: 0, puff: 0, fold: .35, wing: 0, flap: 0, wave: 0, aa: 10, bb: 0, hold: 0, hair: 0, slow: 0, wk: 0, ph: 0 }, t: 0, act: "", at: 0, nl: 1, gx: 0, gy: 0, gz: 0, bk: 2, z0: 0, h: 0, hv: 0, c: 0, cv: 0, m: {}, mv: {}, em: "base", eh: 0 });
   function mesh(A) {
-    const V = [], uv = [], ix = [], gl = []; for (const [n, x, y, w, h, ax, ay, aw, ah] of A.parts) { const cell = /^w/.test(n) ? 10 : /^(hd|[oiz][LR]|cf|n)/.test(n) ? 5 : n === "mo" ? 1.5 : 8, nx = Math.max(2, Math.min(26, Math.ceil(w / cell))), ny = Math.max(2, Math.min(26, Math.ceil(h / cell))), b = V.length, glow = /^[oi][LR]/.test(n) ? .3 : 0; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = i / nx, c = j / ny; V.push([n, x + w * a, y + h * c]); uv.push((ax + aw * a) / A.aw, 1 - (ay + ah * c) / A.ah); gl.push(glow) } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = b + j * (nx + 1) + i; ix.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2) } } return { V, uv, ix, gl };
+    const V = [], uv = [], ix = [], gl = []; for (const [n, x, y, w, h, ax, ay, aw, ah] of A.parts) { const cell = /^w/.test(n) ? 10 : /^(hd|[oiz][LR]|cf|n)/.test(n) ? 5 : /^m[ov]$/.test(n) ? 1.5 : 8, nx = Math.max(2, Math.min(26, Math.ceil(w / cell))), ny = Math.max(2, Math.min(26, Math.ceil(h / cell))), b = V.length, glow = /^[oi][LR]/.test(n) ? .3 : 0; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const a = i / nx, c = j / ny; V.push([n, x + w * a, y + h * c]); uv.push((ax + aw * a) / A.aw, 1 - (ay + ah * c) / A.ah); gl.push(glow) } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = b + j * (nx + 1) + i; ix.push(q, q + nx + 1, q + 1, q + 1, q + nx + 1, q + nx + 2) } } return { V, uv, ix, gl };
   }
   /* 気持ちごとの姿勢。sm＝笑う、pf＝毛がふくらむ、fo＝羽をすぼめる、bo＝はずむ */
   const FEELS = {

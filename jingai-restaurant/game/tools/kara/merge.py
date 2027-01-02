@@ -11,4 +11,8 @@ with sync_playwright() as p:
       const SET={r:[mk([103,104],105),mk([21,22],23),mk([63],64)],l:[mk([121,122],105),mk([40,41],23),mk([81],64)]};for(const k in SET)for(const s of SET[k])log.push(s[1],s[2]);
       const root=a.querySelector('g'),put=(i,S)=>{const e=PA[i],w=document.createElementNS('http://www.w3.org/2000/svg','g');/* 元の入れ子に変形はないので、そのまま差しこむ */e.parentNode.insertBefore(w,e);S.forEach(s=>w.append(s[0]))};put(122,SET.r);put(141,SET.l);[122,123,124,141,142,143].forEach(i=>PA[i].remove());
       a.querySelector('defs').insertAdjacentHTML('beforeend',b.querySelector('defs').innerHTML);return[a.outerHTML,JSON.stringify(log),a.querySelectorAll('path').length]}""");b.close()
+# 開いた口（三角形）。元の口と同じ場所・同じ線の色。しゃべるときだけ出す
+V='<path d="M241.45,53.45Q242,52.75 242.55,53.45L244.25,56.35Q244.55,56.95 243.9,57L240.1,57Q239.45,56.95 239.75,56.35Z" fill="#3b2024" stroke="#444444" stroke-width=".42" stroke-linejoin="round"/>'
+i=out[0].rindex('<path');j=out[0].index('</path>',i)+7 if '</path>' in out[0][i:] else out[0].index('/>',i)+2
+out[0]=out[0][:j]+V+out[0][j:];out[2]+=1
 open('kara_all.svg','w').write(out[0]);print(out[1:])
