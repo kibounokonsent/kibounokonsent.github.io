@@ -11,7 +11,7 @@
 
     "use strict";
 
-    const PLACES = ["gate", "dragon", "angels", "life", "knowledge", "book", "tree"];
+    const PLACES = ["gate", "ryu", "angels", "life", "knowledge", "book", "tree"];
 
     const frame = document.getElementById("eden-frame");
 
@@ -29,10 +29,10 @@
     };
 
     // 場所ごとの曲。大樹を登るページ（tree）は、登った高さに合わせて自分で決める
-    const MOOD = { angels: "jesu", knowledge: "blend", life: "blend", dragon: "joy", book: "joy", gate: "joy" };
+    const MOOD = { angels: "jesu", knowledge: "blend", life: "blend", ryu: "joy", book: "joy", gate: "joy" };
 
     function placeFromHash() {
-        const h = location.hash.replace("#", "");
+        const h = location.hash.replace("#", "").replace(/^dragon$/, "ryu");     // 前の住所からも開ける
         return PLACES.includes(h) && h !== "tree" ? h : "gate";
     }
 

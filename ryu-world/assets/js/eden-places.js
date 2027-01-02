@@ -12,7 +12,7 @@
    ========================================================= */
 
 const EDEN_PLACES = [
-    { id: "dragon",    name: "龍の間",   en: "THE SLEEPING DRAGON", glyph: "dragon" },
+    { id: "ryu",       name: "龍の間",   en: "THE SLEEPING RYŪ", glyph: "dragon" },
     { id: "angels",    name: "天使たち", en: "THE ANGELS",          glyph: "angel" },
     { id: "life",      name: "生命の樹", en: "TREE OF LIFE",        glyph: "life" },
     { id: "knowledge", name: "知恵の樹", en: "TREE OF KNOWLEDGE",   glyph: "knowledge" },

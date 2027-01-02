@@ -21,7 +21,7 @@ window.EDEN_PEOPLE = [
     {
         key: "layer-1", place: "第一層　龍の間", go: "tree#layer-1",
         places: [
-            ["龍の間へ入る", "dragon"],
+            ["龍の間へ入る", "ryu"],
             ["龍の書", "book", [
                 ["第一章　悠久の龍", "book#ch1"],
                 ["第二章　楽園", "book#ch2"],
@@ -44,7 +44,7 @@ window.EDEN_PEOPLE = [
                     "龍は無数に在る。けれど、真なる龍は楽園に眠る一体だけ。\nほかはその抜け殻で、倒れてもまた現れる。"
                 ],
                 quote: { text: "二つにして一つ。\n一つにして無数なり。", from: "龍の書　第一章「悠久の龍」" },
-                link: ["龍の間へ", "../dragon/index.html"]
+                link: ["龍の間へ", "../ryu/index.html"]
             }
         ]
     },
